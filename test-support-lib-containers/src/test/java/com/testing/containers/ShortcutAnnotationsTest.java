@@ -1,0 +1,52 @@
+package com.testing.containers;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+import java.lang.annotation.Annotation;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Target;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.core.annotation.AnnotationUtils;
+
+import com.testing.containers.annotations.EnableArtemisOnlyTest;
+import com.testing.containers.annotations.EnableDynamodbOnlyTest;
+import com.testing.containers.annotations.EnablePostgresOnlyTest;
+import com.testing.containers.annotations.EnableRedisOnlyTest;
+import com.testing.containers.annotations.EnableSqsOnlyTest;
+import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.annotations.EnableValkeyOnlyTest;
+import com.testing.containers.annotations.EnableWireMockOnlyTest;
+import com.testing.containers.enums.ContainerType;
+
+/**
+ * Every container type has a shortcut annotation that enables exactly that type and can be placed on a class or on a method.
+ */
+class ShortcutAnnotationsTest {
+  private static Stream<Arguments> shortcutAnnotations() {
+    return Stream.of(
+        Arguments.of(EnableArtemisOnlyTest.class, ContainerType.ARTEMIS),
+        Arguments.of(EnableDynamodbOnlyTest.class, ContainerType.DYNAMODB),
+        Arguments.of(EnablePostgresOnlyTest.class, ContainerType.POSTGRES),
+        Arguments.of(EnableRedisOnlyTest.class, ContainerType.REDIS),
+        Arguments.of(EnableSqsOnlyTest.class, ContainerType.SQS),
+        Arguments.of(EnableValkeyOnlyTest.class, ContainerType.VALKEY),
+        Arguments.of(EnableWireMockOnlyTest.class, ContainerType.WIREMOCK));
+  }
+
+  @ParameterizedTest
+  @MethodSource("shortcutAnnotations")
+  void shouldEnableExactlyItsContainerTypeOnClassesAndMethods(Class<? extends Annotation> shortcutAnnotation, ContainerType containerType) {
+    EnableTestContainers enableTestContainers = AnnotationUtils.findAnnotation(shortcutAnnotation, EnableTestContainers.class);
+    Target target = shortcutAnnotation.getAnnotation(Target.class);
+
+    assertNotNull(enableTestContainers);
+    assertArrayEquals(new ContainerType[] {containerType}, enableTestContainers.value());
+    assertNotNull(target);
+    assertArrayEquals(new ElementType[] {ElementType.TYPE, ElementType.METHOD}, target.value());
+  }
+}
