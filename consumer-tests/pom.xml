@@ -31,6 +31,24 @@
     <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
   </properties>
 
+  <profiles>
+    <!-- The profiles select the Spring Boot version of spring-boot-app. The project with spring-boot-starter-parent exists for Spring Boot 3.5 only -->
+    <profile>
+      <id>boot-3.5</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <modules>
+        <module>spring-boot-parent-app</module>
+      </modules>
+    </profile>
+
+    <!-- Declared here as well, so that choosing it switches the default profile above off -->
+    <profile>
+      <id>boot-4.2</id>
+    </profile>
+  </profiles>
+
   <build>
     <pluginManagement>
       <plugins>

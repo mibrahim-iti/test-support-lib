@@ -121,5 +121,5 @@ flowchart LR
 |---------------------|-----------------------------------------------------------------------------------------------------|
 | `verify`            | The library compiles without warnings, its tests pass, coverage and SpotBugs are clean. Required   |
 | `verify-arm64`      | The same on arm64, so every image starts on Apple Silicon as well                                   |
-| `consumer-boot-3.5` | A Spring Boot 3.5 service and a project without Spring Boot can use the library                     |
-| `consumer-boot-4.2` | The same on Spring Boot 4.2                                                                         |
+| `consumer-boot-3.5` | Spring Boot 3.5 services with and without the Boot parent, and a plain project, can use the library |
+| `consumer-boot-4.2` | A Spring Boot 4.2 service and a plain project can use the library                                   |

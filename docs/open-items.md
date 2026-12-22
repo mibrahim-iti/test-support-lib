@@ -29,7 +29,6 @@ cannot be stopped.
 ## For services that use the library
 
 - The library is not published to a repository; it has the fixed version `1.0.0` although breaking changes went in.
-- The setup with `spring-boot-starter-parent` on Spring Boot 3.5 is documented and not tested.
 - A service cannot change an image version, add environment variables or add a container type of its own without changing the library.
 - The constant for a private registry in `CommonTestContainers` could be replaced by the setting Testcontainers already has.
 - Everything the library needs is a compile dependency, so a service gets Spring Boot's test starter and WireMock whether it uses them or not.
