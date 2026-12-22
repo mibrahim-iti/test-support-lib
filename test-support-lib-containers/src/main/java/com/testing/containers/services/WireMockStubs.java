@@ -9,11 +9,11 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationUtils;
-import org.wiremock.integrations.testcontainers.WireMockContainer;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.WireMockConfig;
+import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.AnnotationConfigRegistry;
 import com.testing.containers.registry.ContainerRegistry;
@@ -50,7 +50,7 @@ public final class WireMockStubs {
 
     WireMockContainer wireMockContainer = ContainerRegistry.getWireMock();
     // With the static client pointed at the container, tests can add their own stubs through WireMock.stubFor(...)
-    WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getMappedPort(8080));
+    WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getPort());
 
     AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
