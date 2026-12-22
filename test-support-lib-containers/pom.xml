@@ -14,22 +14,8 @@
   <artifactId>test-support-lib-containers</artifactId>
   <packaging>jar</packaging>
 
-  <dependencyManagement>
-    <dependencies>
-      <!-- Import Testcontainers BOM for version management -->
-      <dependency>
-        <groupId>org.testcontainers</groupId>
-        <artifactId>testcontainers-bom</artifactId>
-        <version>${testcontainers.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-
-    </dependencies>
-  </dependencyManagement>
-
   <dependencies>
-    <!-- Runtime dependencies (transitive to services) -->
+    <!-- Every dependency has compile scope on purpose: a service adds this library with test scope and gets all of them for its tests -->
     <dependency>
       <groupId>org.springframework</groupId>
       <artifactId>spring-context</artifactId>
@@ -40,7 +26,7 @@
       <artifactId>jspecify</artifactId>
     </dependency>
 
-    <!-- Testcontainers (transitive to services) -->
+    <!-- Testcontainers -->
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers</artifactId>
