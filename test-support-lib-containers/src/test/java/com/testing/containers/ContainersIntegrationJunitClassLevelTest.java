@@ -1,7 +1,8 @@
 package com.testing.containers;
 
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,27 +14,29 @@ import com.testing.containers.registry.ContainerRegistry;
 @EnableTestContainers({ContainerType.ARTEMIS, ContainerType.DYNAMODB, ContainerType.POSTGRES, ContainerType.SQS})
 class ContainersIntegrationJunitClassLevelTest {
   @Test
-  void shouldStartOnlyArtemisContainer() {
-    assertNotNull(ContainerRegistry.getArtemis());
+  void shouldNotStartAContainerThatWasNotAskedFor() {
+    ContainerNotEnabledException notEnabled = assertThrowsExactly(ContainerNotEnabledException.class, ContainerRegistry::getWireMock);
+
+    assertEquals("wiremock container is not enabled", notEnabled.getMessage());
   }
 
   @Test
-  void shouldStartOnlyDynamoDbContainer() {
-    assertNotNull(ContainerRegistry.getDynamoDb());
+  void shouldStartArtemisContainer() {
+    assertTrue(ContainerRegistry.getArtemis().isRunning());
   }
 
   @Test
-  void shouldStartOnlyPostgresContainer() {
-    assertNotNull(ContainerRegistry.getSqs());
+  void shouldStartDynamoDbContainer() {
+    assertTrue(ContainerRegistry.getDynamoDb().isRunning());
   }
 
   @Test
-  void shouldStartOnlySqsContainer() {
-    assertNotNull(ContainerRegistry.getSqs());
+  void shouldStartPostgresContainer() {
+    assertTrue(ContainerRegistry.getPostgres().isRunning());
   }
 
   @Test
-  void shouldStartOnlyWireMockContainer() {
-    assertThrowsExactly(ContainerNotEnabledException.class, ContainerRegistry::getWireMock, "WIREMOCK container is not enabled");
+  void shouldStartSqsContainer() {
+    assertTrue(ContainerRegistry.getSqs().isRunning());
   }
 }

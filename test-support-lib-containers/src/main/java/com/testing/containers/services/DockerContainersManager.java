@@ -16,6 +16,7 @@ import com.testing.containers.common.CommonTestContainers;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
+import com.testing.containers.registry.SystemPropertyRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
@@ -75,8 +76,7 @@ public final class DockerContainersManager {
 
     AwsEmulatorContainer container = runningOrNewAwsEmulator();
     for (ContainerType awsService : awsServices) {
-      ContainerRegistry.register(awsService, container);
-      PropertyConfigurationService.configureAwsService(awsService, container);
+      register(awsService, container);
     }
   }
 
@@ -87,8 +87,7 @@ public final class DockerContainersManager {
 
     ArtemisContainer container = CommonTestContainers.artemis();
     container.start();
-    ContainerRegistry.register(ContainerType.ARTEMIS, container);
-    PropertyConfigurationService.configureArtemis(container);
+    register(ContainerType.ARTEMIS, container);
   }
 
   private static void initPostgres() {
@@ -98,8 +97,7 @@ public final class DockerContainersManager {
 
     PostgreSQLContainer container = CommonTestContainers.postgres();
     container.start();
-    ContainerRegistry.register(ContainerType.POSTGRES, container);
-    PropertyConfigurationService.configurePostgres(container);
+    register(ContainerType.POSTGRES, container);
   }
 
   private static void initRedis() {
@@ -109,8 +107,7 @@ public final class DockerContainersManager {
 
     GenericContainer<?> container = CommonTestContainers.redis();
     container.start();
-    ContainerRegistry.register(ContainerType.REDIS, container);
-    PropertyConfigurationService.configureRedis(container);
+    register(ContainerType.REDIS, container);
   }
 
   private static void initValkey() {
@@ -120,8 +117,7 @@ public final class DockerContainersManager {
 
     GenericContainer<?> container = CommonTestContainers.valkey();
     container.start();
-    ContainerRegistry.register(ContainerType.VALKEY, container);
-    PropertyConfigurationService.configureRedis(container);
+    register(ContainerType.VALKEY, container);
   }
 
   private static void initWireMock() {
@@ -131,8 +127,7 @@ public final class DockerContainersManager {
 
     WireMockContainer container = CommonTestContainers.wiremock();
     container.start();
-    ContainerRegistry.register(ContainerType.WIREMOCK, container);
-    PropertyConfigurationService.configureWireMock(container);
+    register(ContainerType.WIREMOCK, container);
   }
 
   /**
@@ -141,14 +136,18 @@ public final class DockerContainersManager {
   private static AwsEmulatorContainer runningOrNewAwsEmulator() {
     for (ContainerType awsService : ContainerType.awsServices()) {
       if (ContainerRegistry.isEnabled(awsService)) {
-        return (AwsEmulatorContainer) ContainerRegistry.get(awsService);
+        return ContainerRegistry.getAwsEmulator(awsService);
       }
     }
 
     AwsEmulatorContainer container = CommonTestContainers.awsEmulator();
     container.start();
-    PropertyConfigurationService.configureAwsEmulator(container);
     return container;
+  }
+
+  private static void register(ContainerType containerType, GenericContainer<?> container) {
+    ContainerRegistry.register(containerType, container);
+    SystemPropertyRegistry.set(ContainerProperties.of(containerType));
   }
 
   private static void rejectRedisTogetherWithValkey(Set<ContainerType> containerTypes) {

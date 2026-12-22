@@ -29,6 +29,8 @@ public final class ContainerRegistry {
     enabled.clear();
     // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
     AnnotationConfigRegistry.clear();
+    // The addresses of the stopped containers must not reach the test classes that run next
+    SystemPropertyRegistry.restore();
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
@@ -45,12 +47,24 @@ public final class ContainerRegistry {
     return (ArtemisContainer) get(ContainerType.ARTEMIS);
   }
 
+  /**
+   * The emulator that serves the given AWS service. Every AWS service is served by the same emulator.
+   *
+   * @throws IllegalArgumentException when the type is not an AWS service
+   */
+  public static AwsEmulatorContainer getAwsEmulator(ContainerType awsService) {
+    if (!awsService.isAwsService()) {
+      throw new IllegalArgumentException(awsService.getName() + " is not an AWS service");
+    }
+    return (AwsEmulatorContainer) get(awsService);
+  }
+
   public static AwsEmulatorContainer getDynamoDb() {
-    return (AwsEmulatorContainer) get(ContainerType.DYNAMODB);
+    return getAwsEmulator(ContainerType.DYNAMODB);
   }
 
   public static AwsEmulatorContainer getParameterStore() {
-    return (AwsEmulatorContainer) get(ContainerType.PARAMETER_STORE);
+    return getAwsEmulator(ContainerType.PARAMETER_STORE);
   }
 
   public static PostgreSQLContainer getPostgres() {
@@ -58,19 +72,19 @@ public final class ContainerRegistry {
   }
 
   public static AwsEmulatorContainer getS3() {
-    return (AwsEmulatorContainer) get(ContainerType.S3);
+    return getAwsEmulator(ContainerType.S3);
   }
 
   public static AwsEmulatorContainer getSecretsManager() {
-    return (AwsEmulatorContainer) get(ContainerType.SECRETS_MANAGER);
+    return getAwsEmulator(ContainerType.SECRETS_MANAGER);
   }
 
   public static AwsEmulatorContainer getSns() {
-    return (AwsEmulatorContainer) get(ContainerType.SNS);
+    return getAwsEmulator(ContainerType.SNS);
   }
 
   public static AwsEmulatorContainer getSqs() {
-    return (AwsEmulatorContainer) get(ContainerType.SQS);
+    return getAwsEmulator(ContainerType.SQS);
   }
 
   public static WireMockContainer getWireMock() {

@@ -15,6 +15,11 @@ import com.testing.containers.services.DockerContainersManager;
 
 class DockerContainersManagerTest {
   @Test
+  void shouldNotTreatAnotherContainerAsAnAwsService() {
+    assertThrowsExactly(IllegalArgumentException.class, () -> ContainerRegistry.getAwsEmulator(ContainerType.POSTGRES));
+  }
+
+  @Test
   void shouldRegisterShutdownHook() throws ReflectiveOperationException {
     Field field = DockerContainersManager.class.getDeclaredField("SHUTDOWN_HOOK");
     field.setAccessible(true);
