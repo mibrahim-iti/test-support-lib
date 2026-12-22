@@ -177,6 +177,17 @@ class ClassLevelContainersTest {
 
 On a plain JUnit class the annotations can also stand on single methods. The containers then live for that method only.
 
+### The registry
+
+`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getArtemis()`, `getWireMock()`, and for the AWS
+services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()` and
+`getLambda()`. The AWS methods all return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials.
+
+- Redis and Valkey have no method of their own: `ContainerRegistry.get(ContainerType.REDIS)` returns the Testcontainers `GenericContainer`.
+- `ContainerRegistry.isEnabled(type)` says whether the current test asked for a container.
+- Asking for a container that the test did not enable throws `ContainerNotEnabledException`.
+- `WireMockContainer` is the library's own class, `com.testing.containers.common.WireMockContainer`, with `getBaseUrl()` and `getPort()`.
+
 ## WireMock
 
 ```java
