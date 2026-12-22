@@ -38,6 +38,9 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
     if (!classLevelUsed && AnnotationUtils.findAnnotation(extensionContext.getRequiredTestMethod(), EnableTestContainers.class) != null) {
       ContainerRegistry.cleanup();
+    } else if (!extensionContext.getRequiredTestClass().isAnnotationPresent(SpringBootTest.class)) {
+      // On a Spring test class the listener takes care of the stubs of a method
+      WireMockStubs.removeMethodStubs();
     }
   }
 
@@ -70,14 +73,15 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
           "It's not possible to use @EnableTestContainers annotation in the method level for a class annotated with @SpringBootTest");
     }
 
-    if (!classLevelUsed) {
-      EnableTestContainers methodAnnotations = AnnotationUtils.findAnnotation(extensionContext.getRequiredTestMethod(), EnableTestContainers.class);
+    EnableTestContainers methodAnnotations = AnnotationUtils.findAnnotation(extensionContext.getRequiredTestMethod(), EnableTestContainers.class);
 
-      if (methodAnnotations != null) {
-        Set<ContainerType> containerTypes = ContainerType.setOf(methodAnnotations.value());
-        DockerContainersManager.init(containerTypes);
-        WireMockStubs.apply(extensionContext.getRequiredTestMethod());
-      }
+    if (!classLevelUsed && methodAnnotations != null) {
+      Set<ContainerType> containerTypes = ContainerType.setOf(methodAnnotations.value());
+      DockerContainersManager.init(containerTypes);
+      WireMockStubs.apply(extensionContext.getRequiredTestMethod());
+    } else if (!testClass.isAnnotationPresent(SpringBootTest.class)) {
+      // The containers of the class run already: a method can still declare stubs of its own, which last for that method
+      WireMockStubs.applyMethodStubs(extensionContext.getRequiredTestMethod());
     }
   }
 }

@@ -28,6 +28,15 @@ public final class AnnotationConfigRegistry {
     }
   }
 
+  /**
+   * Forgets the given configs again, for example the ones of a test method that has ended.
+   */
+  public static void unregisterWireMockConfig(List<WireMockConfig> configs) {
+    for (WireMockConfig config : configs) {
+      wireMockConfigs.remove(config);
+    }
+  }
+
   public static void verifyRequests() {
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
       WireMock.verify(WireMock.getRequestedFor(WireMock.urlEqualTo(wireMockConfig.path())));

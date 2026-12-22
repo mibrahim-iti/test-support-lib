@@ -34,6 +34,12 @@ class WireMockIntegrationTest {
   }
 
   @Test
+  @WireMockConfig(path = "/api/greeting", status = 500)
+  void shouldAnswerWithTheStatusOfTheMethodForThatMethodOnly() throws IOException, InterruptedException {
+    assertEquals(500, statusOf("/api/greeting"));
+  }
+
+  @Test
   void shouldAnswerWithTheStubbedStatus() throws IOException, InterruptedException {
     assertEquals(200, statusOf("/api/greeting"));
     assertEquals(404, statusOf("/api/missing"));

@@ -10,7 +10,9 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.AnnotationUtils;
 
+import com.github.tomakehurst.wiremock.client.MappingBuilder;
 import com.github.tomakehurst.wiremock.client.WireMock;
+import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.common.WireMockContainer;
@@ -22,6 +24,11 @@ import com.testing.containers.registry.ContainerRegistry;
  * Prepares the WireMock container for a test class or test method: it points the static WireMock client at the container and stubs the declared paths.
  */
 public final class WireMockStubs {
+  private static final String WIREMOCK_NOT_ENABLED = "@WireMockConfig needs the WIREMOCK container, which is not enabled for ";
+  // The stubs of the test method that runs now, kept so that they can be removed when the method ends
+  private static final List<WireMockConfig> methodConfigs = new ArrayList<>();
+  private static final List<StubMapping> methodStubs = new ArrayList<>();
+
   private WireMockStubs() {
     throw new IllegalStateException("You must not instantiate that class");
   }
@@ -34,6 +41,41 @@ public final class WireMockStubs {
     apply(testMethod, AnnotationUtils.findAnnotation(testMethod, EnableTestContainers.class));
   }
 
+  /**
+   * Stubs the paths declared on a test method whose WireMock container runs for the whole class. The stubs come on top of the ones of the class: for a path
+   * that both declare, the method wins. They last until {@link #removeMethodStubs()}.
+   *
+   * @throws IllegalStateException when the method declares paths and the WireMock container does not run
+   */
+  public static void applyMethodStubs(Method testMethod) {
+    List<WireMockConfig> wireMockConfigs = new ArrayList<>(AnnotatedElementUtils.findMergedRepeatableAnnotations(testMethod, WireMockConfig.class));
+    if (wireMockConfigs.isEmpty()) {
+      return;
+    }
+    if (!ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
+      throw new IllegalStateException(WIREMOCK_NOT_ENABLED + testMethod);
+    }
+
+    AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
+    methodConfigs.addAll(wireMockConfigs);
+    for (WireMockConfig wireMockConfig : wireMockConfigs) {
+      // WireMock answers with the stub that was added last, so this one goes before a stub of the class for the same path
+      methodStubs.add(WireMock.stubFor(stubOf(wireMockConfig)));
+    }
+  }
+
+  /**
+   * Removes the stubs that {@link #applyMethodStubs(Method)} added, so the next test method sees only the stubs of the class.
+   */
+  public static void removeMethodStubs() {
+    for (StubMapping methodStub : methodStubs) {
+      WireMock.removeStub(methodStub);
+    }
+    methodStubs.clear();
+    AnnotationConfigRegistry.unregisterWireMockConfig(methodConfigs);
+    methodConfigs.clear();
+  }
+
   private static void apply(AnnotatedElement testClassOrMethod, @Nullable EnableTestContainers enableTestContainers) {
     List<WireMockConfig> wireMockConfigs = new ArrayList<>();
     if (enableTestContainers != null) {
@@ -43,7 +85,7 @@ public final class WireMockStubs {
 
     if (!ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
       if (!wireMockConfigs.isEmpty()) {
-        throw new IllegalStateException("@WireMockConfig needs the WIREMOCK container, which is not enabled for " + testClassOrMethod);
+        throw new IllegalStateException(WIREMOCK_NOT_ENABLED + testClassOrMethod);
       }
       return;
     }
@@ -54,7 +96,11 @@ public final class WireMockStubs {
 
     AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
-      WireMock.stubFor(WireMock.any(WireMock.urlEqualTo(wireMockConfig.path())).willReturn(WireMock.aResponse().withStatus(wireMockConfig.status())));
+      WireMock.stubFor(stubOf(wireMockConfig));
     }
+  }
+
+  private static MappingBuilder stubOf(WireMockConfig wireMockConfig) {
+    return WireMock.any(WireMock.urlEqualTo(wireMockConfig.path())).willReturn(WireMock.aResponse().withStatus(wireMockConfig.status()));
   }
 }
