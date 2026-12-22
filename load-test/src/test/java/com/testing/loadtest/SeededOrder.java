@@ -2,7 +2,6 @@ package com.testing.loadtest;
 
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.Random;
 
 import org.junit.jupiter.api.ClassDescriptor;
 import org.junit.jupiter.api.ClassOrderer;
@@ -17,7 +16,8 @@ public class SeededOrder implements ClassOrderer {
   public void orderClasses(ClassOrdererContext context) {
     Comparator<ClassDescriptor> finalStateLast = Comparator.comparing(descriptor -> descriptor.getTestClass() == FinalStateTest.class);
 
-    Collections.shuffle(context.getClassDescriptors(), new Random(Long.getLong("load.seed", 1L)));
+    // Inside a ClassOrderer the simple name Random means ClassOrderer.Random, so the one of java.util is written out
+    Collections.shuffle(context.getClassDescriptors(), new java.util.Random(Long.getLong("load.seed", 1L)));
     context.getClassDescriptors().sort(finalStateLast);
   }
 }
