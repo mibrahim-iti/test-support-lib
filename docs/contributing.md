@@ -9,6 +9,7 @@ mvn verify                                    # the library: tests with real con
 mvn install -DskipTests                       # put the library into the local Maven repository
 mvn --file consumer-tests/pom.xml verify      # the consumer projects on Spring Boot 3.5
 mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2
+mvn --file consumer-tests/pom.xml verify -Dtest-support-lib.keep-containers=true   # the same tests with kept containers
 ```
 
 The build needs Docker and Java 25.

@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
@@ -26,7 +27,8 @@ public final class ContainerRegistry {
   }
 
   /**
-   * Stops every container and forgets it. A container that cannot be stopped does not keep the others running: all of them are stopped and forgotten first.
+   * Stops every container and forgets it, including the ones that were kept after {@link #release()}. A container that cannot be stopped does not keep the
+   * others running: all of them are stopped and forgotten first.
    *
    * @throws IllegalStateException when a container could not be stopped
    */
@@ -58,6 +60,14 @@ public final class ContainerRegistry {
       failures.stream().skip(1).forEach(failure::addSuppressed);
       throw failure;
     }
+  }
+
+  /**
+   * A container of the given type that was started earlier and still runs, whether a test class uses it at the moment or not.
+   */
+  public static Optional<GenericContainer<?>> findRunning(ContainerType containerType) {
+    GenericContainer<?> container = containers.get(containerType);
+    return container != null && container.isRunning() ? Optional.of(container) : Optional.empty();
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
@@ -125,5 +135,16 @@ public final class ContainerRegistry {
   public static synchronized void register(ContainerType type, GenericContainer<?> container) {
     containers.put(type, container);
     enabled.put(type, Boolean.TRUE);
+  }
+
+  /**
+   * Ends the use of every container without stopping it. No container is enabled afterwards; {@link #findRunning(ContainerType)} still finds them, and
+   * {@link #cleanup()} stops them.
+   */
+  public static void release() {
+    enabled.clear();
+    AnnotationConfigRegistry.clear();
+    // The next test class gets the properties of the containers it asks for, not of everything that still runs
+    SystemPropertyRegistry.restore();
   }
 }

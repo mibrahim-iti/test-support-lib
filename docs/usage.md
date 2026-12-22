@@ -179,6 +179,36 @@ class OrderClientTest {
 - The static WireMock client points at the container, so a test can add richer stubs with `WireMock.stubFor(...)`.
 - `AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested.
 
+## Keeping containers for the whole test run
+
+By default containers stop when the test class or test method that started them ends, and a Spring test class gets an application context of its own.
+A service with many integration test classes pays for that with a container start and a context start per class.
+
+One setting changes it. Put a file `test-support-lib.properties` into `src/test/resources`:
+
+```properties
+test-support-lib.keep-containers=true
+```
+
+or pass it for a single run, which wins over the file: `mvn verify -Dtest-support-lib.keep-containers=true`.
+
+With the setting:
+
+- A container keeps running when its test class ends. The next class that asks for the same container type gets that container, at the same address.
+  Containers stop when the JVM exits.
+- Spring test classes with the same containers and the same configuration share one application context, the way Spring test classes without
+  containers do.
+- A class still sees only what it asked for: `ContainerRegistry` and the properties cover the containers of the current class, not everything that runs.
+- The WireMock container is emptied when a class ends: its stubs and its recorded requests.
+
+What the tests of the service have to take care of:
+
+- Data stays. Rows, queue messages, buckets and cache keys of one class are there for the next one, so tests clean up after themselves or use names of
+  their own.
+- A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
+  runs.
+- `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
+
 ## Properties
 
 Each property is set as a system property and in the Spring context of a `@SpringBootTest` class. When the containers stop, the system properties go

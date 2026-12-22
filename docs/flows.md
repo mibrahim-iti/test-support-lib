@@ -73,6 +73,10 @@ flowchart TD
 If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
 test class stops what did start.
 
+With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.release()` does not stop the containers. It empties the
+WireMock container, marks every container as not in use and puts the system properties back. `init()` of the next test class finds a kept container
+through `ContainerRegistry.findRunning()` and sets its properties again. The Spring listener then does not discard the application context.
+
 If a container cannot be stopped, the cleanup still stops the others, forgets all of them and puts the system properties back. Then it throws an
 `IllegalStateException` with the first failure as its cause and the further ones as suppressed exceptions.
 

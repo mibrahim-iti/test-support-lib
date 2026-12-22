@@ -92,6 +92,12 @@ jobs:
       - name: Test the consumer projects
         run: mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
 
+      # The same tests again with the containers kept between test classes. Surefire hands the property to the JVM that runs the tests.
+      - name: Test the consumer projects with kept containers
+        run: >-
+          mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
+          -Dtest-support-lib.keep-containers=true
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v6
