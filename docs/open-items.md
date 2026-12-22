@@ -2,19 +2,18 @@
 
 What is known and not done yet. Most of it comes from a review of the code on 22 December 2026 by four reviewers who read the code and could not run it.
 An item marked "verified" can be read in the code; an item marked "suspected" rests on how a framework is believed to behave. None of them has a failing
-test yet.
+test yet. Three items of the review are closed and no longer listed: `@Nested` classes, two shortcut annotations on one class, and a container that
+cannot be stopped.
 
 ## Correctness
 
 | Item                                                                                                                        | State     |
 |-----------------------------------------------------------------------------------------------------------------------------|-----------|
-| `@Nested` classes: the first nested class that ends stops the containers of the outer class                                | Suspected |
-| Two shortcut annotations on one class or method start only one of them, without a message                                   | Verified  |
-| If stopping a container throws, the remaining containers are not stopped and the registry still reports them as enabled     | Verified  |
 | The registry does not check whether an enabled container still runs, so a crashed container is not replaced                 | Verified  |
 | Cleanup stops every container and takes no lock, so test classes must not run in parallel inside one JVM                    | Verified  |
 | Spring is detected through `@SpringBootTest` only; slice tests such as `@DataJpaTest` and composed annotations are not seen | Verified  |
 | An interrupt while containers start is only reported after every start has ended                                            | Verified  |
+| A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account  | Verified  |
 
 ## Performance
 
@@ -22,6 +21,7 @@ test yet.
   far. Keeping containers for the whole test run, and resetting their state between classes, would remove most of it. An estimate for 100 test classes
   that use PostgreSQL: 4 to 6 minutes of container restarts and 8 to 33 minutes of context rebuilds. Not measured.
 - Containers that a method enables are started for every method. They could live until the class ends.
+- Containers that a `@Nested` class adds live until the outermost class ends. They could stop with the nested class.
 - Services can run Surefire with several forks today; each fork has its own containers.
 
 ## For services that use the library

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -18,7 +19,8 @@ import com.testing.containers.enums.ContainerType;
 import com.testing.containers.extensions.JupiterContainersExtension;
 
 /**
- * Class-level and method-level containers must not be combined, because the cleanup after the method stops all containers.
+ * Class-level and method-level containers must not be combined, because the cleanup after the method stops all containers. A {@code @Nested} class counts
+ * with the class around it.
  */
 class JupiterContainersExtensionTest {
   private static ExtensionContext contextFor(Class<?> testClass) {
@@ -35,7 +37,7 @@ class JupiterContainersExtensionTest {
   }
 
   @ParameterizedTest
-  @ValueSource(classes = {DirectClassLevel.class, InheritedMethodLevel.class, ComposedClassLevel.class})
+  @ValueSource(classes = {DirectClassLevel.class, InheritedMethodLevel.class, ComposedClassLevel.class, DirectClassLevel.NestedMethodLevel.class})
   void shouldRejectClassLevelCombinedWithMethodLevel(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
@@ -43,7 +45,7 @@ class JupiterContainersExtensionTest {
   }
 
   @ParameterizedTest
-  @ValueSource(classes = {SpringBootMethodLevel.class, SpringBootComposedMethodLevel.class})
+  @ValueSource(classes = {SpringBootMethodLevel.class, SpringBootComposedMethodLevel.class, SpringBootMethodLevel.NestedMethodLevel.class})
   void shouldRejectMethodLevelOnSpringBootTest(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
@@ -60,6 +62,13 @@ class JupiterContainersExtensionTest {
   static class DirectClassLevel {
     @EnableTestContainers({ContainerType.WIREMOCK})
     void methodWithContainers() {
+    }
+
+    @Nested
+    class NestedMethodLevel {
+      @EnableTestContainers({ContainerType.WIREMOCK})
+      void methodWithContainers() {
+      }
     }
   }
 
@@ -78,6 +87,13 @@ class JupiterContainersExtensionTest {
   static class SpringBootMethodLevel {
     @EnableTestContainers({ContainerType.WIREMOCK})
     void methodWithContainers() {
+    }
+
+    @Nested
+    class NestedMethodLevel {
+      @EnableTestContainers({ContainerType.WIREMOCK})
+      void methodWithContainers() {
+      }
     }
   }
 

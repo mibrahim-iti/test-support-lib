@@ -3,17 +3,13 @@ package com.testing.containers.services;
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.core.annotation.AnnotationUtils;
 
 import com.github.tomakehurst.wiremock.client.MappingBuilder;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
-import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
@@ -33,12 +29,30 @@ public final class WireMockStubs {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
-  public static void apply(Class<?> testClass) {
-    apply(testClass, AnnotationUtils.findAnnotation(testClass, EnableTestContainers.class));
-  }
+  /**
+   * Stubs the paths declared on a test class or on a test method that starts its own containers. The stubs last as long as the WireMock container.
+   *
+   * @throws IllegalStateException when paths are declared and the WireMock container does not run
+   */
+  public static void apply(AnnotatedElement testClassOrMethod) {
+    List<WireMockConfig> wireMockConfigs = new ArrayList<>(EnabledContainers.wireMockConfigsOf(testClassOrMethod));
+    wireMockConfigs.addAll(AnnotatedElementUtils.findMergedRepeatableAnnotations(testClassOrMethod, WireMockConfig.class));
 
-  public static void apply(Method testMethod) {
-    apply(testMethod, AnnotationUtils.findAnnotation(testMethod, EnableTestContainers.class));
+    if (!ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
+      if (!wireMockConfigs.isEmpty()) {
+        throw new IllegalStateException(WIREMOCK_NOT_ENABLED + testClassOrMethod);
+      }
+      return;
+    }
+
+    WireMockContainer wireMockContainer = ContainerRegistry.getWireMock();
+    // With the static client pointed at the container, tests can add their own stubs through WireMock.stubFor(...)
+    WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getPort());
+
+    AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
+    for (WireMockConfig wireMockConfig : wireMockConfigs) {
+      WireMock.stubFor(stubOf(wireMockConfig));
+    }
   }
 
   /**
@@ -74,30 +88,6 @@ public final class WireMockStubs {
     methodStubs.clear();
     AnnotationConfigRegistry.unregisterWireMockConfig(methodConfigs);
     methodConfigs.clear();
-  }
-
-  private static void apply(AnnotatedElement testClassOrMethod, @Nullable EnableTestContainers enableTestContainers) {
-    List<WireMockConfig> wireMockConfigs = new ArrayList<>();
-    if (enableTestContainers != null) {
-      wireMockConfigs.addAll(Arrays.asList(enableTestContainers.wireMockConfig()));
-    }
-    wireMockConfigs.addAll(AnnotatedElementUtils.findMergedRepeatableAnnotations(testClassOrMethod, WireMockConfig.class));
-
-    if (!ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
-      if (!wireMockConfigs.isEmpty()) {
-        throw new IllegalStateException(WIREMOCK_NOT_ENABLED + testClassOrMethod);
-      }
-      return;
-    }
-
-    WireMockContainer wireMockContainer = ContainerRegistry.getWireMock();
-    // With the static client pointed at the container, tests can add their own stubs through WireMock.stubFor(...)
-    WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getPort());
-
-    AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
-    for (WireMockConfig wireMockConfig : wireMockConfigs) {
-      WireMock.stubFor(stubOf(wireMockConfig));
-    }
   }
 
   private static MappingBuilder stubOf(WireMockConfig wireMockConfig) {
