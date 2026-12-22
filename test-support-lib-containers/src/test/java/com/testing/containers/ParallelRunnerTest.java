@@ -11,6 +11,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.LockSupport;
 
 import org.junit.jupiter.api.Test;
 
@@ -36,10 +37,11 @@ class ParallelRunnerTest {
 
   @Test
   void shouldKeepTheInterruptWhenTheCallerIsInterrupted() {
+    // The task is still running when the caller starts to wait, because a wait for a task that has already ended does not notice the interrupt
+    Runnable slowTask = () -> LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(500));
     Thread.currentThread().interrupt();
     try {
-      assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(List.of(() -> {
-      })));
+      assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(List.of(slowTask)));
       assertTrue(Thread.currentThread().isInterrupted());
     } finally {
       // The flag must not leak into the tests that run after this one
