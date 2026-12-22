@@ -7,6 +7,7 @@ integrations under a single, extensible annotation model. The library automatica
 
 - **Unified Annotation Model**: Single `@EnableTestContainers` annotation to manage multiple container types
 - **Automatic Lifecycle Management**: Containers are automatically started before tests and cleaned up after
+- **Parallel Start**: The containers of a test start side by side on virtual threads, so the wait is as long as the slowest start
 - **Selective Container Activation**: Enable only the containers you need, for a test class or for a single test method
 - **Spring Boot Integration**: Seamless integration with Spring Boot test framework
 - **Works Without Spring**: The same annotations work on plain JUnit test classes

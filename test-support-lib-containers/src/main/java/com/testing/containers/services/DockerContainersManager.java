@@ -1,5 +1,6 @@
 package com.testing.containers.services;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
@@ -46,16 +47,18 @@ public final class DockerContainersManager {
     try {
       rejectRedisTogetherWithValkey(containerTypes);
 
-      // Initialize single containers
-      containerTypes.forEach(containerType -> {
+      List<Runnable> starts = new ArrayList<>();
+      for (ContainerType containerType : containerTypes) {
         Runnable action = INIT_ACTIONS.get(containerType);
         if (Objects.nonNull(action)) {
-          action.run();
+          starts.add(action);
         }
-      });
-
+      }
       // The AWS services have no action of their own: one emulator serves all of them
-      initAwsEmulator(containerTypes);
+      starts.add(() -> initAwsEmulator(containerTypes));
+
+      // The containers start side by side, so the wait is as long as the slowest start and not as long as all starts together
+      ParallelRunner.run(starts);
     } finally {
       lock.unlock();
     }
