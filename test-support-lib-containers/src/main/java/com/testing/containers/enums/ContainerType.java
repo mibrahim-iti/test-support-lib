@@ -5,7 +5,7 @@ import java.util.EnumSet;
 import java.util.Set;
 
 public enum ContainerType {
-  POSTGRES("postgres"), REDIS("redis"), ARTEMIS("artemis"),
+  POSTGRES("postgres"), REDIS("redis"), VALKEY("valkey"), ARTEMIS("artemis"),
   DYNAMODB("dynamodb"), SQS("sqs"), WIREMOCK("wiremock");
 
   private final String name;
