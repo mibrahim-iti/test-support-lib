@@ -1,0 +1,76 @@
+name: Load test
+
+# Runs many generated test classes in one JVM, once with containers that stop after every class and once with kept containers. It takes minutes, so it is
+# started by hand; a pull request runs it only when the load test itself changes.
+on:
+  workflow_dispatch:
+    inputs:
+      classes:
+        description: Number of generated test classes
+        default: "120"
+      seed:
+        description: Seed for the scenarios and for the order they run in
+        default: "1"
+  pull_request:
+    paths:
+      - load-test/**
+      - .github/workflows/load-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  load:
+    name: load-${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: amd64
+            runner: ubuntu-latest
+          - name: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      CLASSES: ${{ inputs.classes || '120' }}
+      SEED: ${{ inputs.seed || '1' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Install the library
+        run: mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+
+      - name: Generate the scenarios
+        run: java load-test/Generate.java "$CLASSES" "$SEED"
+
+      # Both runs start with the dependencies downloaded, the classes compiled and the images pulled, so their times can be compared
+      - name: Compile the scenarios and pull the images
+        run: |
+          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -DskipTests
+          sed -n 's/^ *[A-Z_]*("\([^"]*\)", "\([^"]*\)").*/\1:\2/p' \
+            test-support-lib-containers/src/main/java/com/testing/containers/enums/ContainerImage.java | xargs -n 1 docker pull --quiet
+
+      - name: Run with containers that stop after every class
+        run: load-test/run.sh default
+
+      - name: Run with kept containers
+        if: always()
+        run: load-test/run.sh kept -Dtest-support-lib.keep-containers=true
+
+      - name: Upload the logs and the test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: load-test-${{ matrix.name }}
+          path: |
+            load-test/target/*.log
+            load-test/target/surefire-reports-*/
+          if-no-files-found: ignore

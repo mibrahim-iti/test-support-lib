@@ -251,6 +251,9 @@ What the tests of the service have to take care of:
 - A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
   runs.
 - `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
+- Spring keeps up to 32 application contexts, and each has a connection pool of its own on the same kept database. A service whose test classes ask
+  for many different sets of containers can run out of database connections; a small pool for tests, such as
+  `spring.datasource.hikari.maximum-pool-size: 2`, avoids that.
 
 ### Fresh containers for one class
 

@@ -18,6 +18,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 12  | [Containers live until the outermost annotated class ends](0012-containers-until-the-outermost-class-ends.md) |
 | 13  | [Containers can be kept for the whole test run](0013-kept-containers.md)                                  |
 | 14  | [A test class can ask for fresh containers](0014-fresh-containers.md)                                     |
+| 15  | [A generated load test, started by hand](0015-load-test.md)                                               |
 
 ## Adding a record
 
