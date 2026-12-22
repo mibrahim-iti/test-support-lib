@@ -92,6 +92,18 @@ jobs:
       - name: Test the consumer projects
         run: mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
 
+      # The same tests again with the containers kept between test classes. Surefire hands the property to the JVM that runs the tests.
+      - name: Test the consumer projects with kept containers
+        run: >-
+          mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
+          -Dtest-support-lib.keep-containers=true
+
+      # And with the setting taken from the configuration of the application: application-kept.yaml of the profile "kept"
+      - name: Test the Spring consumer project with containers kept through a Spring profile
+        run: >-
+          mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
+          --projects spring-boot-app -Dspring.profiles.active=kept
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v6

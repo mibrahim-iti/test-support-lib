@@ -1,0 +1,34 @@
+package com.testing.consumer.plain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import com.testing.containers.annotations.EnableValkeyOnlyTest;
+import com.testing.containers.enums.ContainerType;
+import com.testing.containers.registry.ContainerRegistry;
+import com.testing.containers.services.LibrarySettings;
+
+/**
+ * Two test classes extend this one, so they ask for the same container. With {@code test-support-lib.keep-containers} they share it; without it each class
+ * gets its own.
+ */
+@EnableValkeyOnlyTest
+abstract class SharedContainerCheck {
+  // What the classes that ran so far have seen. They run in one JVM, in an order that is not fixed.
+  private static final List<String> containerIds = new ArrayList<>();
+
+  @Test
+  void shouldShareTheContainerWithTheOtherClassOnlyWhenContainersAreKept() {
+    containerIds.add(ContainerRegistry.get(ContainerType.VALKEY).getContainerId());
+    if (containerIds.size() < 2) {
+      // The class that runs first has nothing to compare with
+      return;
+    }
+
+    assertEquals(LibrarySettings.keepContainers().orElse(false), containerIds.get(0).equals(containerIds.get(1)), "same container");
+  }
+}

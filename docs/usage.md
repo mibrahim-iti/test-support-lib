@@ -179,6 +179,47 @@ class OrderClientTest {
 - The static WireMock client points at the container, so a test can add richer stubs with `WireMock.stubFor(...)`.
 - `AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested.
 
+## Keeping containers for the whole test run
+
+By default containers stop when the test class or test method that started them ends, and a Spring test class gets an application context of its own.
+A service with many integration test classes pays for that with a container start and a context start per class.
+
+One setting changes it: `test-support-lib.keep-containers=true`. The library looks for it in this order, and the first place that has it decides:
+
+1. A system property, for a single run: `mvn verify -Dtest-support-lib.keep-containers=true`.
+2. For a Spring test class, the configuration of the application as Spring resolves it: `application.yml`, the file of an active profile such as
+   `application-test.yml`, `@TestPropertySource`, or the environment variable `TEST_SUPPORT_LIB_KEEP_CONTAINERS`.
+3. A file `test-support-lib.yml`, `test-support-lib.yaml` or `test-support-lib.properties` in `src/test/resources`.
+
+```yaml
+test-support-lib:
+  keep-containers: true
+```
+
+The setting has to be the same for the whole test run, because a kept container must not be stopped by a later class. Two rules follow:
+
+- A test class that has no setting goes with the run: it keeps its containers once an earlier class has kept them. So a class without Spring works
+  next to Spring test classes that take the setting from `application.yml`.
+- A test class whose setting is `false` after an earlier class kept its containers fails with an `IllegalStateException`. This happens when only some
+  classes activate the profile that has the setting. Put it where every class sees it.
+
+With the setting:
+
+- A container keeps running when its test class ends. The next class that asks for the same container type gets that container, at the same address.
+  Containers stop when the JVM exits.
+- Spring test classes with the same containers and the same configuration share one application context, the way Spring test classes without
+  containers do.
+- A class still sees only what it asked for: `ContainerRegistry` and the properties cover the containers of the current class, not everything that runs.
+- The WireMock container is emptied when a class ends: its stubs and its recorded requests.
+
+What the tests of the service have to take care of:
+
+- Data stays. Rows, queue messages, buckets and cache keys of one class are there for the next one, so tests clean up after themselves or use names of
+  their own.
+- A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
+  runs.
+- `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
+
 ## Properties
 
 Each property is set as a system property and in the Spring context of a `@SpringBootTest` class. When the containers stop, the system properties go

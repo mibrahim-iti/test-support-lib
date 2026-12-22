@@ -90,6 +90,20 @@ public final class WireMockStubs {
     methodConfigs.clear();
   }
 
+  /**
+   * Removes every stub and every recorded request from the WireMock container, so a test class that gets this container next finds it empty.
+   */
+  public static void reset() {
+    methodStubs.clear();
+    methodConfigs.clear();
+
+    if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
+      WireMockContainer wireMockContainer = ContainerRegistry.getWireMock();
+      WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getPort());
+      WireMock.reset();
+    }
+  }
+
   private static MappingBuilder stubOf(WireMockConfig wireMockConfig) {
     return WireMock.any(WireMock.urlEqualTo(wireMockConfig.path())).willReturn(WireMock.aResponse().withStatus(wireMockConfig.status()));
   }

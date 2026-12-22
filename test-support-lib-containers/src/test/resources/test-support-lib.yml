@@ -1,0 +1,3 @@
+# Read by LibrarySettings. The tests of the library itself expect containers to stop when a test class ends.
+test-support-lib:
+  keep-containers: false

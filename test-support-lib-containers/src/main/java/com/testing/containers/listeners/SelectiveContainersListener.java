@@ -2,19 +2,31 @@ package com.testing.containers.listeners;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
 
-import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
 import com.testing.containers.services.EnabledContainers;
+import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
 public class SelectiveContainersListener implements TestExecutionListener {
   // The @Nested classes that have ended while the containers of the class around them still run. Their contexts are discarded when those containers stop.
   private static final List<TestContext> endedNestedClasses = new ArrayList<>();
+
+  /**
+   * The setting as this test class sees it. Its application context knows {@code application.yml} and the active profiles; without a context, for example
+   * when every test of the class is disabled, only the system property and the files of the library are left.
+   */
+  private static Optional<Boolean> keepContainersSetting(TestContext testContext) {
+    if (testContext.hasApplicationContext()) {
+      return LibrarySettings.keepContainers(testContext.getApplicationContext().getEnvironment());
+    }
+    return LibrarySettings.keepContainers();
+  }
 
   @Override
   public void afterTestClass(TestContext testContext) {
@@ -26,23 +38,27 @@ public class SelectiveContainersListener implements TestExecutionListener {
       return;
     }
 
-    // A context holds the addresses of containers that stop here, so it must not be reused from the context cache
-    if (EnabledContainers.isPresent(testClass)) {
-      testContext.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
-    }
-    for (TestContext endedNestedClass : endedNestedClasses) {
-      endedNestedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+    // A context holds the addresses of containers that stop here, so it must not be reused from the context cache. Kept containers keep their addresses,
+    // and Spring can hand the context to the next test class with the same configuration.
+    Optional<Boolean> keepContainers = keepContainersSetting(testContext);
+    if (!DockerContainersManager.keepsContainers(keepContainers)) {
+      if (EnabledContainers.isPresent(testClass)) {
+        testContext.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+      }
+      for (TestContext endedNestedClass : endedNestedClasses) {
+        endedNestedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+      }
     }
     endedNestedClasses.clear();
 
-    ContainerRegistry.cleanup();
+    DockerContainersManager.release(keepContainers);
   }
 
   @Override
   public void afterTestMethod(TestContext testContext) {
     // Containers declared on the class live until afterTestClass; only method-level containers end with their method.
     if (EnabledContainers.isPresent(testContext.getTestMethod())) {
-      ContainerRegistry.cleanup();
+      DockerContainersManager.release(keepContainersSetting(testContext));
     } else {
       WireMockStubs.removeMethodStubs();
     }

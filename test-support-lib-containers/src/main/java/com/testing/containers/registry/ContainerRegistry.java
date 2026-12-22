@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
@@ -20,13 +22,16 @@ import com.testing.containers.exceptions.ContainerNotEnabledException;
 public final class ContainerRegistry {
   private static final ConcurrentMap<ContainerType, GenericContainer<?>> containers = new ConcurrentHashMap<>();
   private static final ConcurrentMap<ContainerType, Boolean> enabled = new ConcurrentHashMap<>();
+  // Whether a test class has ended and left its containers running since the last time everything was stopped
+  private static final AtomicBoolean keptAfterRelease = new AtomicBoolean();
 
   private ContainerRegistry() {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
   /**
-   * Stops every container and forgets it. A container that cannot be stopped does not keep the others running: all of them are stopped and forgotten first.
+   * Stops every container and forgets it, including the ones that were kept after {@link #release()}. A container that cannot be stopped does not keep the
+   * others running: all of them are stopped and forgotten first.
    *
    * @throws IllegalStateException when a container could not be stopped
    */
@@ -48,6 +53,7 @@ public final class ContainerRegistry {
 
     containers.clear();
     enabled.clear();
+    keptAfterRelease.set(false);
     // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
     AnnotationConfigRegistry.clear();
     // The addresses of the stopped containers must not reach the test classes that run next
@@ -58,6 +64,14 @@ public final class ContainerRegistry {
       failures.stream().skip(1).forEach(failure::addSuppressed);
       throw failure;
     }
+  }
+
+  /**
+   * A container of the given type that was started earlier and still runs, whether a test class uses it at the moment or not.
+   */
+  public static Optional<GenericContainer<?>> findRunning(ContainerType containerType) {
+    GenericContainer<?> container = containers.get(containerType);
+    return container != null && container.isRunning() ? Optional.of(container) : Optional.empty();
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
@@ -118,6 +132,13 @@ public final class ContainerRegistry {
     return (WireMockContainer) get(ContainerType.WIREMOCK);
   }
 
+  /**
+   * Whether an earlier test class has ended with {@link #release()}, so its containers may still run and a Spring context may still hold their addresses.
+   */
+  public static boolean holdsKeptContainers() {
+    return keptAfterRelease.get();
+  }
+
   public static boolean isEnabled(ContainerType type) {
     return Boolean.TRUE.equals(enabled.get(type));
   }
@@ -125,5 +146,17 @@ public final class ContainerRegistry {
   public static synchronized void register(ContainerType type, GenericContainer<?> container) {
     containers.put(type, container);
     enabled.put(type, Boolean.TRUE);
+  }
+
+  /**
+   * Ends the use of every container without stopping it. No container is enabled afterwards; {@link #findRunning(ContainerType)} still finds them, and
+   * {@link #cleanup()} stops them.
+   */
+  public static void release() {
+    keptAfterRelease.set(true);
+    enabled.clear();
+    AnnotationConfigRegistry.clear();
+    // The next test class gets the properties of the containers it asks for, not of everything that still runs
+    SystemPropertyRegistry.restore();
   }
 }

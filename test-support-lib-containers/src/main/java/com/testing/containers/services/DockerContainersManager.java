@@ -4,22 +4,23 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
-import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.common.CommonTestContainers;
-import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.registry.SystemPropertyRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
+  private static final String MIXED_SETTINGS = LibrarySettings.KEEP_CONTAINERS + " is false for the test class that ends now, and an earlier test class kept"
+      + " its containers. The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml";
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
   private static final Thread SHUTDOWN_HOOK = new Thread(ContainerRegistry::cleanup, "test-containers-shutdown");
   private static final ReentrantLock lock = new ReentrantLock(true);
@@ -27,11 +28,11 @@ public final class DockerContainersManager {
   static {
     Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);
 
-    INIT_ACTIONS.put(ContainerType.ARTEMIS, DockerContainersManager::initArtemis);
-    INIT_ACTIONS.put(ContainerType.POSTGRES, DockerContainersManager::initPostgres);
-    INIT_ACTIONS.put(ContainerType.REDIS, DockerContainersManager::initRedis);
-    INIT_ACTIONS.put(ContainerType.VALKEY, DockerContainersManager::initValkey);
-    INIT_ACTIONS.put(ContainerType.WIREMOCK, DockerContainersManager::initWireMock);
+    INIT_ACTIONS.put(ContainerType.ARTEMIS, () -> init(ContainerType.ARTEMIS, CommonTestContainers::artemis));
+    INIT_ACTIONS.put(ContainerType.POSTGRES, () -> init(ContainerType.POSTGRES, CommonTestContainers::postgres));
+    INIT_ACTIONS.put(ContainerType.REDIS, () -> init(ContainerType.REDIS, CommonTestContainers::redis));
+    INIT_ACTIONS.put(ContainerType.VALKEY, () -> init(ContainerType.VALKEY, CommonTestContainers::valkey));
+    INIT_ACTIONS.put(ContainerType.WIREMOCK, () -> init(ContainerType.WIREMOCK, CommonTestContainers::wiremock));
   }
 
   private DockerContainersManager() {
@@ -39,7 +40,8 @@ public final class DockerContainersManager {
   }
 
   /**
-   * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new.
+   * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
+   * container that was kept after {@link #release(Optional)} is used again and not started a second time.
    *
    * @throws IllegalStateException when REDIS and VALKEY would run at the same time
    */
@@ -65,6 +67,54 @@ public final class DockerContainersManager {
     }
   }
 
+  /**
+   * Whether the containers outlive the test class that ends now. A class without the setting goes with the test run: it keeps its containers when an earlier
+   * class kept them, because a Spring context of that class may still hold their addresses.
+   *
+   * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
+   * @throws IllegalStateException when the setting is {@code false} and an earlier test class kept its containers
+   */
+  public static boolean keepsContainers(Optional<Boolean> keepContainers) {
+    boolean earlierClassKeptContainers = ContainerRegistry.holdsKeptContainers();
+    boolean keep = keepContainers.orElse(earlierClassKeptContainers);
+
+    if (!keep && earlierClassKeptContainers) {
+      throw new IllegalStateException(MIXED_SETTINGS);
+    }
+    return keep;
+  }
+
+  /**
+   * Ends the use of the containers by a test class or test method. They stop, unless they are kept, see {@link #keepsContainers(Optional)}: then they keep
+   * running for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
+   *
+   * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
+   * @throws IllegalStateException when a container could not be stopped, or when the setting contradicts an earlier test class
+   */
+  public static void release(Optional<Boolean> keepContainers) {
+    lock.lock();
+    try {
+      if (keepsContainers(keepContainers)) {
+        WireMockStubs.reset();
+        ContainerRegistry.release();
+      } else {
+        ContainerRegistry.cleanup();
+      }
+    } finally {
+      lock.unlock();
+    }
+  }
+
+  private static void init(ContainerType containerType, Supplier<? extends GenericContainer<?>> newContainer) {
+    if (ContainerRegistry.isEnabled(containerType)) {
+      return;
+    }
+
+    // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
+    GenericContainer<?> container = ContainerRegistry.findRunning(containerType).orElseGet(() -> start(newContainer.get()));
+    register(containerType, container);
+  }
+
   private static void initAwsEmulator(Set<ContainerType> containerTypes) {
     List<ContainerType> awsServices = containerTypes.stream()
         .filter(ContainerType::isAwsService)
@@ -80,63 +130,14 @@ public final class DockerContainersManager {
     }
   }
 
-  private static void initArtemis() {
-    if (ContainerRegistry.isEnabled(ContainerType.ARTEMIS)) {
-      return;
-    }
-
-    ArtemisContainer container = CommonTestContainers.artemis();
-    container.start();
-    register(ContainerType.ARTEMIS, container);
-  }
-
-  private static void initPostgres() {
-    if (ContainerRegistry.isEnabled(ContainerType.POSTGRES)) {
-      return;
-    }
-
-    PostgreSQLContainer container = CommonTestContainers.postgres();
-    container.start();
-    register(ContainerType.POSTGRES, container);
-  }
-
-  private static void initRedis() {
-    if (ContainerRegistry.isEnabled(ContainerType.REDIS)) {
-      return;
-    }
-
-    GenericContainer<?> container = CommonTestContainers.redis();
-    container.start();
-    register(ContainerType.REDIS, container);
-  }
-
-  private static void initValkey() {
-    if (ContainerRegistry.isEnabled(ContainerType.VALKEY)) {
-      return;
-    }
-
-    GenericContainer<?> container = CommonTestContainers.valkey();
-    container.start();
-    register(ContainerType.VALKEY, container);
-  }
-
-  private static void initWireMock() {
-    if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
-      return;
-    }
-
-    WireMockContainer container = CommonTestContainers.wiremock();
-    container.start();
-    register(ContainerType.WIREMOCK, container);
-  }
-
   /**
-   * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well.
+   * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well, also when it was kept from an
+   * earlier test class.
    */
   private static AwsEmulatorContainer runningOrNewAwsEmulator() {
     for (ContainerType awsService : ContainerType.awsServices()) {
-      if (ContainerRegistry.isEnabled(awsService)) {
-        return ContainerRegistry.getAwsEmulator(awsService);
+      if (ContainerRegistry.findRunning(awsService).orElse(null) instanceof AwsEmulatorContainer emulator) {
+        return emulator;
       }
     }
 
@@ -157,5 +158,10 @@ public final class DockerContainersManager {
     if (redis && valkey) {
       throw new IllegalStateException("REDIS and VALKEY are configured through the same Spring properties, so only one of them can run at a time");
     }
+  }
+
+  private static GenericContainer<?> start(GenericContainer<?> container) {
+    container.start();
+    return container;
   }
 }

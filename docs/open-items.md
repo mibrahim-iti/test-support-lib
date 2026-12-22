@@ -17,10 +17,11 @@ cannot be stopped.
 
 ## Performance
 
-- Containers stop and the Spring context is rebuilt after every test class. For a service with many integration test classes this is the largest cost by
-  far. Keeping containers for the whole test run, and resetting their state between classes, would remove most of it. An estimate for 100 test classes
-  that use PostgreSQL: 4 to 6 minutes of container restarts and 8 to 33 minutes of context rebuilds. Not measured.
-- Containers that a method enables are started for every method. They could live until the class ends.
+- By default containers stop and the Spring context is rebuilt after every test class. `test-support-lib.keep-containers=true` removes both; it is opt-in
+  because data then stays between classes. What it saves for a real service is not measured.
+- With kept containers a class cannot ask for fresh ones yet. A class that needs an empty database has to clean up itself.
+- With kept containers nothing but WireMock is reset between classes.
+- A kept container that crashed is replaced by a new one at a new address; a Spring context that was built with the old address is not discarded.
 - Containers that a `@Nested` class adds live until the outermost class ends. They could stop with the nested class.
 - Services can run Surefire with several forks today; each fork has its own containers.
 
