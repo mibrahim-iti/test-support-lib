@@ -12,11 +12,24 @@ import org.junit.jupiter.api.Test;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
+import com.testing.containers.services.LibrarySettings;
 
 class DockerContainersManagerTest {
   @Test
   void shouldNotTreatAnotherContainerAsAnAwsService() {
     assertThrowsExactly(IllegalArgumentException.class, () -> ContainerRegistry.getAwsEmulator(ContainerType.POSTGRES));
+  }
+
+  @Test
+  void shouldRefuseToStartWithASettingThatCannotBeRead() {
+    System.setProperty(LibrarySettings.KEEP_CONTAINERS, "maybe");
+    try {
+      assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.init(EnumSet.of(ContainerType.POSTGRES)));
+    } finally {
+      System.clearProperty(LibrarySettings.KEEP_CONTAINERS);
+    }
+
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.POSTGRES));
   }
 
   @Test

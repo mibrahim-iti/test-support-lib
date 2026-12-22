@@ -1,11 +1,15 @@
 package com.testing.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.env.MockEnvironment;
 
 import com.testing.containers.services.LibrarySettings;
@@ -21,6 +25,15 @@ class LibrarySettingsTest {
   }
 
   @Test
+  void shouldAcceptTrueAndFalseInAnyCaseAndWithSpaces() {
+    System.setProperty(LibrarySettings.KEEP_CONTAINERS, " TRUE ");
+    assertEquals(Optional.of(true), LibrarySettings.keepContainers());
+
+    System.setProperty(LibrarySettings.KEEP_CONTAINERS, "False");
+    assertEquals(Optional.of(false), LibrarySettings.keepContainers());
+  }
+
+  @Test
   void shouldFollowTheFileWhenNothingElseHasTheSetting() {
     assertEquals(Optional.of(false), LibrarySettings.keepContainers());
     assertEquals(Optional.of(false), LibrarySettings.keepContainers(new MockEnvironment()));
@@ -31,6 +44,23 @@ class LibrarySettingsTest {
     MockEnvironment environment = new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "true");
 
     assertEquals(Optional.of(true), LibrarySettings.keepContainers(environment));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"yes", "on", "1", ""})
+  void shouldRejectAValueThatIsNeitherTrueNorFalse(String value) {
+    System.setProperty(LibrarySettings.KEEP_CONTAINERS, value);
+
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, LibrarySettings::keepContainers);
+
+    assertTrue(failure.getMessage().contains(LibrarySettings.KEEP_CONTAINERS), failure.getMessage());
+  }
+
+  @Test
+  void shouldRejectSuchAValueFromTheApplicationContextAsWell() {
+    MockEnvironment environment = new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "yes");
+
+    assertThrowsExactly(IllegalStateException.class, () -> LibrarySettings.keepContainers(environment));
   }
 
   @Test

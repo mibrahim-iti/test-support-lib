@@ -44,6 +44,14 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
   }
 
   /**
+   * On a Spring test class with containers, the listener of the library starts and stops them and takes care of the stubs. A Spring test class without
+   * containers has no such listener.
+   */
+  private static boolean leavesTheWorkToTheListener(Class<?> testClass) {
+    return isSpringTest(testClass) && hasClassLevelContainers(testClass);
+  }
+
+  /**
    * Whether this extension keeps containers running for the whole class. On a Spring test class the listener does that.
    */
   private static boolean runsClassLevelContainers(Class<?> testClass) {
@@ -65,8 +73,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
       DockerContainersManager.release(LibrarySettings.keepContainers());
-    } else if (!isSpringTest(testClass)) {
-      // On a Spring test class the listener takes care of the stubs of a method
+    } else if (!leavesTheWorkToTheListener(testClass)) {
       WireMockStubs.removeMethodStubs();
     }
   }
@@ -86,6 +93,9 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
       DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
       WireMockStubs.apply(testClass);
+    } else if (!hasClassLevelContainers(testClass)) {
+      // No container runs for the whole class, so a @WireMockConfig on the class has nothing to stub; this reports it
+      WireMockStubs.apply(testClass);
     }
   }
 
@@ -103,8 +113,9 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(testMethod)) {
       DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
       WireMockStubs.apply(testMethod);
-    } else if (!isSpringTest(testClass)) {
-      // The containers of the class run already: a method can still declare stubs of its own, which last for that method
+    } else if (!leavesTheWorkToTheListener(testClass)) {
+      // The containers of the class run already: a method can still declare stubs of its own, which last for that method. Without a WireMock container
+      // this reports a @WireMockConfig that has nothing to stub
       WireMockStubs.applyMethodStubs(testMethod);
     }
   }

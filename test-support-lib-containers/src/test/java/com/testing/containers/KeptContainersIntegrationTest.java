@@ -135,7 +135,31 @@ class KeptContainersIntegrationTest {
     DockerContainersManager.release(Optional.of(true));
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
 
+    WireMockContainer container = ContainerRegistry.getWireMock();
+
     assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.release(Optional.of(false)));
+
+    // The class is told about its setting, and it leaves nothing in use for the next class
+    assertTrue(container.isRunning());
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.WIREMOCK));
+    assertNull(System.getProperty("wiremock.server.base-url"));
+  }
+
+  @Test
+  void shouldEndTheUseOfTheContainersWhenTheSettingOfTheApplicationCannotBeRead() {
+    System.clearProperty(LibrarySettings.KEEP_CONTAINERS);
+    ApplicationContext applicationContext = mock(ApplicationContext.class);
+    doReturn(new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "yes")).when(applicationContext).getEnvironment();
+    TestContext testContext = mock(TestContext.class);
+    doReturn(ClassWithoutStub.class).when(testContext).getTestClass();
+    doReturn(true).when(testContext).hasApplicationContext();
+    doReturn(applicationContext).when(testContext).getApplicationContext();
+    SelectiveContainersListener listener = new SelectiveContainersListener();
+    listener.beforeTestClass(testContext);
+
+    assertThrowsExactly(IllegalStateException.class, () -> listener.afterTestClass(testContext));
+
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.WIREMOCK));
   }
 
   @Test

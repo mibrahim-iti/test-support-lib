@@ -34,7 +34,7 @@ flowchart TD
   D --> E["Run the test method"]
   E --> F["afterEach()<br/>remove the WireMock stubs of the method"]
   F -->|next test method| D
-  F --> G["afterAll()<br/>ContainerRegistry.cleanup()"]
+  F --> G["afterAll()<br/>DockerContainersManager.release()"]
 ```
 
 `beforeAll()` and `afterAll()` run for every `@Nested` class too. There `beforeAll()` starts only what the nested class adds, and `afterAll()` leaves the
@@ -48,7 +48,7 @@ flowchart TD
   B -->|yes| C["DockerContainersManager.init()<br/>start the containers of this method"]
   C --> D["WireMockStubs.apply(method)"]
   D --> E["Run the test method"]
-  E --> F["afterEach()<br/>ContainerRegistry.cleanup()"]
+  E --> F["afterEach()<br/>DockerContainersManager.release()"]
   B -->|no| G["Run the test method without containers"]
 ```
 
@@ -64,7 +64,7 @@ flowchart TD
   D --> E["ContainerRegistry.register(type, container)"]
   E --> F["ContainerProperties.of(type)<br/>the property names and values"]
   F --> G["SystemPropertyRegistry.set()<br/>remember the old value, set the new one"]
-  F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the same properties for the Spring context"]
+  F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the properties of the types a Spring context is built for"]
   G --> I["ContainerRegistry.cleanup()"]
   I --> J["Stop the containers"]
   J --> K["SystemPropertyRegistry.restore()<br/>old values back, new ones removed"]

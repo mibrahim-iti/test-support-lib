@@ -4,11 +4,14 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
 
+import com.testing.containers.enums.ContainerType;
+import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
 import com.testing.containers.services.EnabledContainers;
 import com.testing.containers.services.KeptApplicationContexts;
@@ -22,12 +25,26 @@ public class SelectiveContainersListener implements TestExecutionListener {
   /**
    * The setting as this test class sees it. Its application context knows {@code application.yml} and the active profiles; without a context, for example
    * when every test of the class is disabled, only the system property and the files of the library are left.
+   *
+   * @param unreadable receives the failure when the setting has a value that is neither true nor false. The class then counts as one without a setting, so
+   *                   that the use of its containers can end before the failure is reported
    */
-  private static Optional<Boolean> keepContainersSetting(TestContext testContext) {
-    if (testContext.hasApplicationContext()) {
-      return LibrarySettings.keepContainers(testContext.getApplicationContext().getEnvironment());
+  private static Optional<Boolean> keepContainersSetting(TestContext testContext, List<IllegalStateException> unreadable) {
+    try {
+      if (testContext.hasApplicationContext()) {
+        return LibrarySettings.keepContainers(testContext.getApplicationContext().getEnvironment());
+      }
+      return LibrarySettings.keepContainers();
+    } catch (IllegalStateException failure) {
+      unreadable.add(failure);
+      return Optional.empty();
     }
-    return LibrarySettings.keepContainers();
+  }
+
+  private static void report(List<IllegalStateException> unreadable) {
+    if (!unreadable.isEmpty()) {
+      throw unreadable.get(0);
+    }
   }
 
   @Override
@@ -48,24 +65,30 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
     // A context holds the addresses of containers that stop here, so it must not be reused from the context cache. Kept containers keep their addresses,
     // and Spring can hand the context to the next test class with the same configuration, until one of those containers is replaced.
-    Optional<Boolean> keepContainers = keepContainersSetting(testContext);
+    List<IllegalStateException> unreadable = new ArrayList<>();
+    Optional<Boolean> keepContainers = keepContainersSetting(testContext, unreadable);
     boolean containersAreKept = DockerContainersManager.keepsContainers(keepContainers);
+    // Every container that ran for the class or one of its nested classes: a context of any of them may have read its address
+    Set<ContainerType> containerTypes = ContainerRegistry.enabledTypes();
     for (TestContext endedClass : endedClasses) {
       if (containersAreKept) {
-        KeptApplicationContexts.remember(endedClass, EnabledContainers.typesOfClassAndEnclosingClasses(endedClass.getTestClass()));
+        KeptApplicationContexts.remember(endedClass, containerTypes);
       } else {
         endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
       }
     }
 
     DockerContainersManager.release(keepContainers);
+    report(unreadable);
   }
 
   @Override
   public void afterTestMethod(TestContext testContext) {
     // Containers declared on the class live until afterTestClass; only method-level containers end with their method.
     if (EnabledContainers.isPresent(testContext.getTestMethod())) {
-      DockerContainersManager.release(keepContainersSetting(testContext));
+      List<IllegalStateException> unreadable = new ArrayList<>();
+      DockerContainersManager.release(keepContainersSetting(testContext, unreadable));
+      report(unreadable);
     } else {
       WireMockStubs.removeMethodStubs();
     }

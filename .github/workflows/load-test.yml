@@ -1,7 +1,7 @@
 name: Load test
 
 # Runs many generated test classes in one JVM, once with containers that stop after every class and once with kept containers. It takes minutes, so it is
-# started by hand; a pull request runs it only when the load test itself changes.
+# started by hand; a pull request runs it only when the code of the library or the load test itself changes.
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +13,7 @@ on:
         default: "1"
   pull_request:
     paths:
+      - test-support-lib-containers/src/main/**
       - load-test/**
       - .github/workflows/load-test.yml
 

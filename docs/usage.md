@@ -211,6 +211,9 @@ class OrderClientTest {
 - The static WireMock client points at the container, so a test can add richer stubs with `WireMock.stubFor(...)`.
 - `AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested.
 
+A `@WireMockConfig` needs a WireMock container: next to no enabling annotation, or next to one that does not enable WireMock, it fails the test with
+an `IllegalStateException`, with and without Spring.
+
 ## Keeping containers for the whole test run
 
 By default containers stop when the test class or test method that started them ends, and a Spring test class gets an application context of its own.
@@ -228,12 +231,16 @@ test-support-lib:
   keep-containers: true
 ```
 
+The value is `true` or `false`. Anything else, such as `yes` or an empty value, fails the test class with a message that names the setting.
+
 The setting has to be the same for the whole test run, because a kept container must not be stopped by a later class. Two rules follow:
 
 - A test class that has no setting goes with the run: it keeps its containers once an earlier class has kept them. So a class without Spring works
-  next to Spring test classes that take the setting from `application.yml`.
-- A test class whose setting is `false` after an earlier class kept its containers fails with an `IllegalStateException`. This happens when only some
-  classes activate the profile that has the setting. Put it where every class sees it.
+  next to Spring test classes that take the setting from `application.yml`. Such a class that runs before any class with the setting stops its
+  containers as usual, without a message. This is what happens when only some classes activate the profile that has the setting, so put it where
+  every class sees it.
+- A test class whose setting is `false` after an earlier class kept its containers fails with an `IllegalStateException`. Its containers are kept all
+  the same, so the classes after it are not affected.
 
 With the setting:
 
@@ -274,7 +281,8 @@ are kept after the class like any others.
 - It costs what the setting saves: a container start, and a context start for this class and for the classes that shared the replaced container. Use
   it for the few classes that need it.
 - The AWS emulator serves all AWS services, so fresh `S3` also means fresh `SQS`.
-- On a `@Nested` class it replaces only what the nested class adds. The containers of the class around it are in use and stay.
+- On a `@Nested` class it replaces only a kept container that the nested class is the first to add. A container that already runs for the class
+  around it, or that another nested class of the same outer class has added, is in use and stays.
 - On a plain JUnit class it also works on a test method that enables its own containers.
 - Without `test-support-lib.keep-containers` it changes nothing: every class gets new containers anyway.
 

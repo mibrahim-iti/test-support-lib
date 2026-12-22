@@ -22,6 +22,8 @@ cannot be stopped.
 - With kept containers nothing but WireMock is reset between classes. A class that needs empty containers asks for new ones with `@FreshContainers`,
   which costs a container start and the contexts that used the old container.
 - `KeptApplicationContexts` remembers one entry per Spring test class until the JVM exits.
+- `@FreshContainers` on a `@Nested` class does not replace a container that another nested class of the same outer class has added. The library does
+  not record which class added a container.
 - A kept container that crashed is replaced by a new one at a new address; a Spring context that was built with the old address is not discarded.
 - Containers that a `@Nested` class adds live until the outermost class ends. They could stop with the nested class.
 - Services can run Surefire with several forks today; each fork has its own containers.

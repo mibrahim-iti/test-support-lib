@@ -54,6 +54,15 @@ public final class ContainerRegistry {
   }
 
   /**
+   * The types that the test class that runs now uses, including the ones its {@code @Nested} classes have added.
+   */
+  public static Set<ContainerType> enabledTypes() {
+    Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
+    types.addAll(enabled.keySet());
+    return types;
+  }
+
+  /**
    * A container of the given type that was started earlier and still runs, whether a test class uses it at the moment or not.
    */
   public static Optional<GenericContainer<?>> findRunning(ContainerType containerType) {
