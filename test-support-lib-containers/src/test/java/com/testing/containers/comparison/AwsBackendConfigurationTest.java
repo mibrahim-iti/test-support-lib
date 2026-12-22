@@ -3,6 +3,7 @@ package com.testing.containers.comparison;
 import static com.testing.containers.comparison.AwsBackend.uniqueName;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -11,8 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.secretsmanager.model.InvalidRequestException;
 import software.amazon.awssdk.services.secretsmanager.model.ResourceExistsException;
 import software.amazon.awssdk.services.secretsmanager.model.ResourceNotFoundException;
+import software.amazon.awssdk.services.secretsmanager.model.SecretsManagerException;
 import software.amazon.awssdk.services.ssm.SsmClient;
 import software.amazon.awssdk.services.ssm.model.Parameter;
 import software.amazon.awssdk.services.ssm.model.ParameterAlreadyExistsException;
@@ -97,7 +100,9 @@ class AwsBackendConfigurationTest {
 
     secrets.deleteSecret(request -> request.secretId(name).forceDeleteWithoutRecovery(true));
 
-    assertThrows(ResourceNotFoundException.class, () -> secrets.getSecretValue(request -> request.secretId(name)));
+    // AWS removes the secret in the background: until then it reports the secret as marked for deletion, afterwards as not found
+    SecretsManagerException rejected = assertThrows(SecretsManagerException.class, () -> secrets.getSecretValue(request -> request.secretId(name)));
+    assertTrue(rejected instanceof ResourceNotFoundException || rejected instanceof InvalidRequestException, "Unexpected error " + rejected);
   }
 
   @Test

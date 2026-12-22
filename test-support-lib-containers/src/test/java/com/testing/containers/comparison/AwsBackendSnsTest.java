@@ -21,6 +21,7 @@ import software.amazon.awssdk.services.sns.model.MessageAttributeValue;
 import software.amazon.awssdk.services.sns.model.NotFoundException;
 import software.amazon.awssdk.services.sns.model.PublishBatchRequestEntry;
 import software.amazon.awssdk.services.sqs.model.Message;
+import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
 
 /**
  * SNS as services use it: a topic that delivers into SQS queues, wrapped or raw, filtered by message attributes, one by one or as a batch.
@@ -49,11 +50,18 @@ class AwsBackendSnsTest {
     return bodies.stream().sorted().toList();
   }
 
+  /**
+   * Subscribes the queue and, as on AWS, first allows the topic to send to it. Without that policy AWS drops the messages silently.
+   */
   private static String subscribe(String topicArn, String queueUrl, Map<String, String> attributes) {
+    String queueArn = queueArn(queueUrl);
+    String policy = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"sns.amazonaws.com\"},"
+        + "\"Action\":\"sqs:SendMessage\",\"Resource\":\"" + queueArn + "\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"" + topicArn + "\"}}}]}";
+    AwsBackend.sqs().setQueueAttributes(request -> request.queueUrl(queueUrl).attributes(Map.of(QueueAttributeName.POLICY, policy)));
     return sns.subscribe(request -> request
         .topicArn(topicArn)
         .protocol("sqs")
-        .endpoint(queueArn(queueUrl))
+        .endpoint(queueArn)
         .attributes(attributes)
         .returnSubscriptionArn(true)).subscriptionArn();
   }

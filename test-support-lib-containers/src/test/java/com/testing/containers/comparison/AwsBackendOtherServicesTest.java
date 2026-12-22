@@ -32,11 +32,14 @@ import software.amazon.awssdk.services.sts.model.Credentials;
  */
 @EnabledIfSystemProperty(named = "aws.backend", matches = ".+")
 class AwsBackendOtherServicesTest {
-  private static final String TRUST_POLICY = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\","
-      + "\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}";
+  private static final String LAMBDA_PRINCIPAL = "\"Service\":\"lambda.amazonaws.com\"";
 
-  private static String createRole() {
-    return AwsBackend.iam().createRole(request -> request.roleName(uniqueName("role")).assumeRolePolicyDocument(TRUST_POLICY)).role().arn();
+  /**
+   * @param principal who may assume the role, as the content of the principal element of the trust policy
+   */
+  private static String createRole(String principal) {
+    String trustPolicy = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{" + principal + "},\"Action\":\"sts:AssumeRole\"}]}";
+    return AwsBackend.iam().createRole(request -> request.roleName(uniqueName("role")).assumeRolePolicyDocument(trustPolicy)).role().arn();
   }
 
   private static String createUserPool(CognitoIdentityProviderClient cognito) {
@@ -95,7 +98,7 @@ class AwsBackendOtherServicesTest {
   void lambdaCreatesAndDescribesFunction() {
     LambdaClient lambda = AwsBackend.lambda();
     String functionName = uniqueName("function");
-    String roleArn = createRole();
+    String roleArn = createRole(LAMBDA_PRINCIPAL);
 
     lambda.createFunction(request -> request
         .functionName(functionName)
@@ -126,7 +129,8 @@ class AwsBackendOtherServicesTest {
 
   @Test
   void stsAssumesRole() {
-    String roleArn = createRole();
+    // As on AWS, the role has to name the caller as someone who may assume it
+    String roleArn = createRole("\"AWS\":\"" + AwsBackend.sts().getCallerIdentity().arn() + "\"");
 
     Credentials credentials = AwsBackend.sts().assumeRole(request -> request.roleArn(roleArn).roleSessionName("comparison")).credentials();
 

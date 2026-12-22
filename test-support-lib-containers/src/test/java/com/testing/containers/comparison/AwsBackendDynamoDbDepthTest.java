@@ -127,7 +127,8 @@ class AwsBackendDynamoDbDepthTest {
 
     assertEquals(2, responses.size());
     assertTrue(responses.get(0).hasItem());
-    assertFalse(responses.get(1).hasItem());
+    // The documentation allows an absent item as well as an empty one for a key that does not exist
+    assertTrue(responses.get(1).item().isEmpty(), "An item came back for a key that does not exist");
   }
 
   @Test
