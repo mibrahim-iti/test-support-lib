@@ -11,9 +11,9 @@ import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
-import org.wiremock.integrations.testcontainers.WireMockContainer;
 
 import com.testing.containers.common.CommonTestContainers;
+import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 

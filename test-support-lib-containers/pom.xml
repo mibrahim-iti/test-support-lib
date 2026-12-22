@@ -44,10 +44,6 @@
       <artifactId>testcontainers-activemq</artifactId>
     </dependency>
     <dependency>
-      <groupId>org.wiremock.integrations.testcontainers</groupId>
-      <artifactId>wiremock-testcontainers-module</artifactId>
-    </dependency>
-    <dependency>
       <groupId>org.wiremock</groupId>
       <artifactId>wiremock</artifactId>
     </dependency>

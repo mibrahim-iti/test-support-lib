@@ -28,7 +28,6 @@
     <junit.version>6.0.1</junit.version>
     <testcontainers.version>2.0.3</testcontainers.version>
     <wiremock.version>3.13.2</wiremock.version>
-    <wiremock-testcontainers-module.version>1.0-alpha-15</wiremock-testcontainers-module.version>
     <jspecify.version>1.0.0</jspecify.version>
     <commons-compress.version>1.28.0</commons-compress.version>
     <commons-io.version>2.21.0</commons-io.version>
@@ -72,12 +71,6 @@
       </dependency>
 
       <!-- Not managed by the BOMs above -->
-      <dependency>
-        <groupId>org.wiremock.integrations.testcontainers</groupId>
-        <artifactId>wiremock-testcontainers-module</artifactId>
-        <version>${wiremock-testcontainers-module.version}</version>
-      </dependency>
-
       <dependency>
         <groupId>org.wiremock</groupId>
         <artifactId>wiremock</artifactId>
