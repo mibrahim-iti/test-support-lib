@@ -27,6 +27,26 @@ jobs:
       - name: Build and test
         run: mvn --batch-mode --no-transfer-progress verify
 
+      # Prints the classes that still have uncovered lines and the overall line coverage that the build enforces
+      - name: Coverage summary
+        if: always()
+        run: |
+          report=test-support-lib-containers/target/site/jacoco/jacoco.csv
+          if [ -f "$report" ]; then
+            awk -F, 'NR > 1 { missed += $8; covered += $9; if ($8 > 0) printf "%s: %d of %d lines not covered\n", $3, $8, $8 + $9 }
+              END { printf "Line coverage: %.1f%% (%d of %d lines)\n", 100 * covered / (missed + covered), covered, missed + covered }' "$report"
+          else
+            echo "No coverage report was produced"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: test-support-lib-containers/target/site/jacoco/
+          if-no-files-found: ignore
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
