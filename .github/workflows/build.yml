@@ -65,3 +65,37 @@ jobs:
           name: surefire-reports-${{ matrix.name }}
           path: "**/target/surefire-reports/"
           if-no-files-found: ignore
+
+  # Uses the library the way a service does: installed into the local Maven repository and pulled in as a dependency by a separate project
+  consumer:
+    name: consumer-boot-${{ matrix.boot }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        boot: [ "3.5", "4.2" ]
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      # The library's own tests run in the verify job
+      - name: Install the library
+        run: mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+
+      - name: Test the consumer projects
+        run: mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: surefire-reports-consumer-boot-${{ matrix.boot }}
+          path: "consumer-tests/**/target/surefire-reports/"
+          if-no-files-found: ignore
