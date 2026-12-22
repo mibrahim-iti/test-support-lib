@@ -32,6 +32,7 @@
     <commons-compress.version>1.28.0</commons-compress.version>
     <commons-io.version>2.21.0</commons-io.version>
     <commons-lang3.version>3.20.0</commons-lang3.version>
+    <aws-sdk.version>2.44.8</aws-sdk.version>
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <os-maven-plugin.version>1.7.0</os-maven-plugin.version>
@@ -58,6 +59,14 @@
         <groupId>org.testcontainers</groupId>
         <artifactId>testcontainers-bom</artifactId>
         <version>${testcontainers.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <dependency>
+        <groupId>software.amazon.awssdk</groupId>
+        <artifactId>bom</artifactId>
+        <version>${aws-sdk.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
