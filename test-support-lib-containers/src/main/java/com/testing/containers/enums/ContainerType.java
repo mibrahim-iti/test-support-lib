@@ -6,12 +6,32 @@ import java.util.Set;
 
 public enum ContainerType {
   POSTGRES("postgres"), REDIS("redis"), VALKEY("valkey"), ARTEMIS("artemis"),
-  DYNAMODB("dynamodb"), SQS("sqs"), WIREMOCK("wiremock");
+  DYNAMODB("dynamodb", true), SQS("sqs", true), WIREMOCK("wiremock"),
+  PARAMETER_STORE("parameterstore", true), S3("s3", true), SECRETS_MANAGER("secretsmanager", true), SNS("sns", true);
 
+  private final boolean awsService;
   private final String name;
 
   ContainerType(String name) {
+    this(name, false);
+  }
+
+  ContainerType(String name, boolean awsService) {
     this.name = name;
+    this.awsService = awsService;
+  }
+
+  /**
+   * The types that are AWS services. One AWS emulator container serves all of them.
+   */
+  public static Set<ContainerType> awsServices() {
+    Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
+    for (ContainerType type : values()) {
+      if (type.isAwsService()) {
+        types.add(type);
+      }
+    }
+    return types;
   }
 
   /**
@@ -24,7 +44,14 @@ public enum ContainerType {
     return types;
   }
 
+  /**
+   * The name of the type. For an AWS service it is also the name Spring Cloud AWS uses in its properties, as in {@code spring.cloud.aws.s3.endpoint}.
+   */
   public String getName() {
     return name;
+  }
+
+  public boolean isAwsService() {
+    return awsService;
   }
 }

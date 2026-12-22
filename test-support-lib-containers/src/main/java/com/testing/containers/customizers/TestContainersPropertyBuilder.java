@@ -24,14 +24,23 @@ public final class TestContainersPropertyBuilder {
   public static Map<String, Object> buildProperties() {
     Map<String, Object> properties = new HashMap<>();
 
-    addSqsProperties(properties);
-    addDynamoDbProperties(properties);
+    addAwsServiceProperties(properties);
     addPostgresProperties(properties);
     addRedisProperties(properties);
     addValkeyProperties(properties);
     addArtemisProperties(properties);
 
     return properties;
+  }
+
+  private static void addAwsServiceProperties(Map<String, Object> properties) {
+    for (ContainerType awsService : ContainerType.awsServices()) {
+      if (ContainerRegistry.isEnabled(awsService)) {
+        AwsEmulatorContainer emulator = (AwsEmulatorContainer) ContainerRegistry.get(awsService);
+        properties.put(awsService.getName() + ".region", emulator.getRegion());
+        properties.put(awsService.getName() + ".endpoint", emulator.getEndpoint().toString());
+      }
+    }
   }
 
   private static void addArtemisProperties(Map<String, Object> properties) {
@@ -43,14 +52,6 @@ public final class TestContainersPropertyBuilder {
       properties.put("spring.artemis.user", artemis.getUser());
       properties.put("spring.artemis.password", artemis.getPassword());
       properties.put("spring.artemis.broker-url", artemis.getBrokerUrl());
-    }
-  }
-
-  private static void addDynamoDbProperties(Map<String, Object> properties) {
-    if (ContainerRegistry.isEnabled(ContainerType.DYNAMODB)) {
-      AwsEmulatorContainer dynamodb = ContainerRegistry.getDynamoDb();
-      properties.put("dynamodb.region", dynamodb.getRegion());
-      properties.put("dynamodb.endpoint", dynamodb.getEndpoint().toString());
     }
   }
 
@@ -74,14 +75,6 @@ public final class TestContainersPropertyBuilder {
     properties.put("spring.redis.port", container.getMappedPort(6379));
     properties.put("spring.data.redis.host", container.getHost());
     properties.put("spring.data.redis.port", container.getFirstMappedPort().toString());
-  }
-
-  private static void addSqsProperties(Map<String, Object> properties) {
-    if (ContainerRegistry.isEnabled(ContainerType.SQS)) {
-      AwsEmulatorContainer sqs = ContainerRegistry.getSqs();
-      properties.put("sqs.region", sqs.getRegion());
-      properties.put("sqs.endpoint", sqs.getEndpoint().toString());
-    }
   }
 
   private static void addValkeyProperties(Map<String, Object> properties) {

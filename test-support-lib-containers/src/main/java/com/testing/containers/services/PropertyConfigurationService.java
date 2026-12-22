@@ -4,6 +4,7 @@ import org.testcontainers.containers.ContainerState;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import com.testing.containers.common.AwsEmulatorContainer;
+import com.testing.containers.enums.ContainerType;
 
 final class PropertyConfigurationService {
   private PropertyConfigurationService() {
@@ -22,8 +23,15 @@ final class PropertyConfigurationService {
     System.setProperty("aws.region", container.getRegion());
   }
 
-  public static void configureDynamoDB(AwsEmulatorContainer container) {
-    System.setProperty("spring.cloud.aws.dynamodb.endpoint", container.getEndpoint().toString());
+  /**
+   * Points Spring Cloud AWS at the emulator for one AWS service.
+   */
+  public static void configureAwsService(ContainerType awsService, AwsEmulatorContainer container) {
+    System.setProperty("spring.cloud.aws." + awsService.getName() + ".endpoint", container.getEndpoint().toString());
+    if (awsService == ContainerType.S3) {
+      // The address of the emulator has no room for the bucket name, so the bucket goes into the path
+      System.setProperty("spring.cloud.aws.s3.path-style-access-enabled", "true");
+    }
   }
 
   public static void configurePostgres(PostgreSQLContainer container) {
@@ -35,10 +43,6 @@ final class PropertyConfigurationService {
   public static void configureRedis(ContainerState container) {
     System.setProperty("spring.redis.host", container.getHost());
     System.setProperty("spring.redis.port", String.valueOf(container.getMappedPort(6379)));
-  }
-
-  public static void configureSQS(AwsEmulatorContainer container) {
-    System.setProperty("spring.cloud.aws.sqs.endpoint", container.getEndpoint().toString());
   }
 
   public static void configureWireMock(ContainerState container) {
