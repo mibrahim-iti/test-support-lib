@@ -168,7 +168,7 @@ The following features are planned for future releases:
 
 ## Requirements
 
-- Java 21+
+- Java 25+
 - Spring Boot 3.x
 - Maven 3.6+
 - Docker (for running containers)
