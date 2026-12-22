@@ -24,8 +24,8 @@ class TestContainersContextCustomizerFactoryTest {
   }
 
   @Test
-  void shouldCreateNoCustomizerWithoutAnnotation() {
-    assertNull(customizerFor(NoContainers.class));
+  void shouldCreateDifferentCustomizersForDifferentContainerTypes() {
+    assertNotEquals(customizerFor(PostgresAndSqs.class), customizerFor(PostgresOnly.class));
   }
 
   @Test
@@ -39,8 +39,8 @@ class TestContainersContextCustomizerFactoryTest {
   }
 
   @Test
-  void shouldCreateDifferentCustomizersForDifferentContainerTypes() {
-    assertNotEquals(customizerFor(PostgresAndSqs.class), customizerFor(PostgresOnly.class));
+  void shouldCreateNoCustomizerWithoutAnnotation() {
+    assertNull(customizerFor(NoContainers.class));
   }
 
   @Test

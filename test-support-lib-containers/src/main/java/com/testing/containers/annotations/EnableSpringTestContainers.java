@@ -14,10 +14,7 @@ import com.testing.containers.listeners.SelectiveContainersListener;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
-@TestExecutionListeners(
-    listeners = SelectiveContainersListener.class,
-    mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS
-)
+@TestExecutionListeners(listeners = SelectiveContainersListener.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
 @ContextConfiguration(initializers = TestContainersContextInitializer.class)
 @interface EnableSpringTestContainers {
   ContainerType[] value() default {};

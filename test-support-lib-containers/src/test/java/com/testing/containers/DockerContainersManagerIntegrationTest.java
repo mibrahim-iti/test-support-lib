@@ -19,11 +19,6 @@ import com.testing.containers.services.DockerContainersManager;
  * Starting containers must be repeatable: asking again for a container that is already running keeps that container.
  */
 class DockerContainersManagerIntegrationTest {
-  @AfterEach
-  void stopContainers() {
-    ContainerRegistry.cleanup();
-  }
-
   @Test
   void shouldKeepRunningContainerWhenStartedAgain() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
@@ -54,5 +49,10 @@ class DockerContainersManagerIntegrationTest {
     for (ContainerType containerType : ContainerType.values()) {
       assertFalse(ContainerRegistry.isEnabled(containerType));
     }
+  }
+
+  @AfterEach
+  void stopContainers() {
+    ContainerRegistry.cleanup();
   }
 }

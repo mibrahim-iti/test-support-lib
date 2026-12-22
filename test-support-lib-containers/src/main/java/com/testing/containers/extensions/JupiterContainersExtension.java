@@ -44,13 +44,10 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
     // Include composed annotations and inherited methods, because the Spring listener also starts containers for them
     boolean classLevelDeclared = AnnotationUtils.findAnnotation(testClass, EnableTestContainers.class) != null;
-    boolean methodLevelUsed = !AnnotationSupport.findAnnotatedMethods(
-        testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
+    boolean methodLevelUsed = !AnnotationSupport.findAnnotatedMethods(testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
 
     if (classLevelDeclared && methodLevelUsed) {
-      throw new IllegalStateException(
-          "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
-      );
+      throw new IllegalStateException("@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName());
     }
 
     if (classAnnotations != null && !testClass.isAnnotationPresent(SpringBootTest.class)) {
@@ -64,8 +61,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
   public void beforeEach(@NonNull ExtensionContext extensionContext) {
     // Check if any method also has the annotation
     Class<?> testClass = extensionContext.getRequiredTestClass();
-    boolean methodLevelUsed = Arrays.stream(testClass.getDeclaredMethods())
-        .anyMatch(method -> method.isAnnotationPresent(EnableTestContainers.class));
+    boolean methodLevelUsed = Arrays.stream(testClass.getDeclaredMethods()).anyMatch(method -> method.isAnnotationPresent(EnableTestContainers.class));
 
     if (testClass.isAnnotationPresent(SpringBootTest.class) && methodLevelUsed) {
       throw new IllegalStateException(

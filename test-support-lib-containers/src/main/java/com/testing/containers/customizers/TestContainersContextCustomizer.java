@@ -12,9 +12,8 @@ import com.testing.containers.enums.ContainerType;
 import com.testing.containers.services.DockerContainersManager;
 
 /**
- * Makes the container types of a test class part of the key Spring uses to cache application contexts, so test classes
- * that ask for different containers never share a context. It also starts the containers and registers their properties
- * when the context is built.
+ * Makes the container types of a test class part of the key Spring uses to cache application contexts, so test classes that ask for different containers never
+ * share a context. It also starts the containers and registers their properties when the context is built.
  */
 public final class TestContainersContextCustomizer implements ContextCustomizer {
   private final Set<ContainerType> containerTypes;

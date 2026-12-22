@@ -25,19 +25,19 @@ class JupiterContainersExtensionTest {
     return extensionContext;
   }
 
+  @Test
+  void shouldAcceptMethodLevelOnly() {
+    ExtensionContext extensionContext = contextFor(MethodLevelOnly.class);
+
+    assertDoesNotThrow(() -> new JupiterContainersExtension().beforeAll(extensionContext));
+  }
+
   @ParameterizedTest
   @ValueSource(classes = {DirectClassLevel.class, InheritedMethodLevel.class, ComposedClassLevel.class})
   void shouldRejectClassLevelCombinedWithMethodLevel(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeAll(extensionContext));
-  }
-
-  @Test
-  void shouldAcceptMethodLevelOnly() {
-    ExtensionContext extensionContext = contextFor(MethodLevelOnly.class);
-
-    assertDoesNotThrow(() -> new JupiterContainersExtension().beforeAll(extensionContext));
   }
 
   static class MethodLevelOnly {

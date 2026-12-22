@@ -21,6 +21,18 @@ public final class TestContainersPropertyBuilder {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
+  public static Map<String, Object> buildProperties() {
+    Map<String, Object> properties = new HashMap<>();
+
+    addSqsProperties(properties);
+    addDynamoDbProperties(properties);
+    addPostgresProperties(properties);
+    addRedisProperties(properties);
+    addArtemisProperties(properties);
+
+    return properties;
+  }
+
   private static void addArtemisProperties(Map<String, Object> properties) {
     if (ContainerRegistry.isEnabled(ContainerType.ARTEMIS)) {
       ArtemisContainer artemis = ContainerRegistry.getArtemis();
@@ -66,17 +78,5 @@ public final class TestContainersPropertyBuilder {
       properties.put("sqs.region", sqs.getRegion());
       properties.put("sqs.endpoint", sqs.getEndpoint().toString());
     }
-  }
-
-  public static Map<String, Object> buildProperties() {
-    Map<String, Object> properties = new HashMap<>();
-
-    addSqsProperties(properties);
-    addDynamoDbProperties(properties);
-    addPostgresProperties(properties);
-    addRedisProperties(properties);
-    addArtemisProperties(properties);
-
-    return properties;
   }
 }

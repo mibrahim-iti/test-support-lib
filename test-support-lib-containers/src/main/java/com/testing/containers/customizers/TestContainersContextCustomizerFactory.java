@@ -12,8 +12,8 @@ import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 
 /**
- * Registered in META-INF/spring.factories. Creates a customizer for every test class that carries
- * {@link EnableTestContainers}, directly or through a composed annotation.
+ * Registered in META-INF/spring.factories. Creates a customizer for every test class that carries {@link EnableTestContainers}, directly or through a composed
+ * annotation.
  */
 public final class TestContainersContextCustomizerFactory implements ContextCustomizerFactory {
   @Override

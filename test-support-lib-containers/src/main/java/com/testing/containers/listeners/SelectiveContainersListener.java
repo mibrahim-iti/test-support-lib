@@ -73,8 +73,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
     stubInfluxDbApi();
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
-      WireMock.stubFor(WireMock.any(WireMock.urlEqualTo(wireMockConfig.path()))
-          .willReturn(WireMock.aResponse().withStatus(wireMockConfig.status())));
+      WireMock.stubFor(WireMock.any(WireMock.urlEqualTo(wireMockConfig.path())).willReturn(WireMock.aResponse().withStatus(wireMockConfig.status())));
     }
   }
 }

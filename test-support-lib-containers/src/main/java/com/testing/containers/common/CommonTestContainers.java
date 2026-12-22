@@ -28,22 +28,17 @@ public final class CommonTestContainers {
 
   @SuppressWarnings("resource")
   public static LocalStackContainer localStack(String... services) {
-    return new LocalStackContainer(getDockerImageName("localstack/localstack").withTag(LOCALSTACK_VERSION))
-        .withServices(services)
-        .withReuse(true);
+    return new LocalStackContainer(getDockerImageName("localstack/localstack").withTag(LOCALSTACK_VERSION)).withServices(services).withReuse(true);
   }
 
   @SuppressWarnings("resource")
   public static PostgreSQLContainer postgres() {
-    return new PostgreSQLContainer(getDockerImageName("postgres:16-alpine").withTag(LATEST))
-        .withReuse(true);
+    return new PostgreSQLContainer(getDockerImageName("postgres:16-alpine").withTag(LATEST)).withReuse(true);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer redis() {
-    return new GenericContainer<>(getDockerImageName("valkey/valkey").withTag(LATEST))
-        .withExposedPorts(6379)
-        .withReuse(true);
+    return new GenericContainer<>(getDockerImageName("valkey/valkey").withTag(LATEST)).withExposedPorts(6379).withReuse(true);
   }
 
   @SuppressWarnings("resource")

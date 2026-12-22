@@ -12,9 +12,8 @@ import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
- * Together with {@link SpringPropertiesFollowContainersSecondIntegrationTest}: both classes ask for the same containers, each gets
- * its own container, and each must see its own container in the Spring properties. Whichever class runs second fails
- * if it is handed the application context of the first one.
+ * Together with {@link SpringPropertiesFollowContainersSecondIntegrationTest}: both classes ask for the same containers, each gets its own container, and each
+ * must see its own container in the Spring properties. Whichever class runs second fails if it is handed the application context of the first one.
  */
 @SpringBootTest
 @EnableTestContainers({ContainerType.POSTGRES})
