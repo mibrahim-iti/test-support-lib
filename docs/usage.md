@@ -32,8 +32,21 @@ Nothing else is needed. Spring Boot 4 manages JUnit 6 and Testcontainers 2 itsel
 
 ### On Spring Boot 3.5
 
-Spring Boot 3.5 manages JUnit 5 and Testcontainers 1. Import the two BOMs before Spring Boot's, because the first import of a version wins. With
-`spring-boot-starter-parent` as the parent, put them into the `dependencyManagement` of the service:
+Spring Boot 3.5 manages JUnit 5 and Testcontainers 1, and the library needs JUnit 6 and Testcontainers 2. How to change the two versions depends on
+how the service gets Spring Boot.
+
+With `spring-boot-starter-parent` as the Maven parent, set the two version properties of Spring Boot. Importing the BOMs does not work here: Maven
+lets the versions that a parent manages win over an imported BOM.
+
+```xml
+<properties>
+  <junit-jupiter.version>6.0.1</junit-jupiter.version>
+  <testcontainers.version>2.0.3</testcontainers.version>
+</properties>
+```
+
+Without the parent, when the service imports `spring-boot-dependencies` itself, import the two BOMs before it, because the first import of a version
+wins:
 
 ```xml
 <dependencyManagement>
@@ -56,8 +69,8 @@ Spring Boot 3.5 manages JUnit 5 and Testcontainers 1. Import the two BOMs before
 </dependencyManagement>
 ```
 
-The build tests the variant without a parent, in [`spring-boot-app/pom.xml`](../consumer-tests/spring-boot-app/pom.xml). The variant with
-`spring-boot-starter-parent` is not tested yet.
+The build tests both: [`spring-boot-parent-app/pom.xml`](../consumer-tests/spring-boot-parent-app/pom.xml) has the parent,
+[`spring-boot-app/pom.xml`](../consumer-tests/spring-boot-app/pom.xml) imports the BOMs. Both run the same tests.
 
 ### Without Spring Boot
 
