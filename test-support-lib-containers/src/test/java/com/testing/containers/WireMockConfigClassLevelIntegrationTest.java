@@ -11,7 +11,8 @@ import com.testing.containers.registry.AnnotationConfigRegistry;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
- * {@link WireMockConfig} works next to a shortcut annotation on a plain JUnit class, and the static WireMock client is ready for further stubs.
+ * {@link WireMockConfig} works next to a shortcut annotation on a plain JUnit class, on the class and on single methods, and the static WireMock client is
+ * ready for further stubs.
  */
 @EnableWireMockOnlyTest
 @WireMockConfig(path = "/api/found")
@@ -24,6 +25,28 @@ class WireMockConfigClassLevelIntegrationTest {
     WireMock.stubFor(WireMock.get("/api/created").willReturn(WireMock.aResponse().withStatus(201)));
 
     assertEquals(201, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/created"));
+  }
+
+  @Test
+  @WireMockConfig(path = "/api/found", status = 500)
+  void shouldLetAMethodOverrideAPathOfTheClass() {
+    assertEquals(500, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/found"));
+  }
+
+  @Test
+  void shouldNotSeeTheStubsOfAnotherMethod() {
+    String baseUrl = ContainerRegistry.getWireMock().getBaseUrl();
+
+    assertEquals(200, client.getStatus(baseUrl + "/api/found"));
+    assertEquals(404, client.getStatus(baseUrl + "/api/only-in-one-method"));
+    assertEquals(2, AnnotationConfigRegistry.getWireMockConfigs().size());
+  }
+
+  @Test
+  @WireMockConfig(path = "/api/only-in-one-method", status = 202)
+  void shouldStubThePathDeclaredOnTheMethod() {
+    assertEquals(202, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/only-in-one-method"));
+    assertEquals(3, AnnotationConfigRegistry.getWireMockConfigs().size());
   }
 
   @Test

@@ -209,6 +209,26 @@ The same stubs can be listed inside `@EnableTestContainers`:
 @EnableTestContainers(value = ContainerType.WIREMOCK, wireMockConfig = {@WireMockConfig(path = "/api/found")})
 ```
 
+When WireMock is enabled on the class, a test method can declare stubs of its own. They last for that method only, and for a path that the class also
+declares, the method wins. That gives a single test a different answer, for example an error:
+
+```java
+@EnableWireMockOnlyTest
+@WireMockConfig(path = "/api/orders")
+class OrderClientTest {
+  @Test
+  void readsOrders() {
+    // /api/orders answers 200
+  }
+
+  @Test
+  @WireMockConfig(path = "/api/orders", status = 500)
+  void handlesAServerError() {
+    // /api/orders answers 500, in this test only
+  }
+}
+```
+
 Whenever the WireMock container runs, the static WireMock client points at it, so a test can add richer stubs itself:
 
 ```java

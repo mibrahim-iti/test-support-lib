@@ -32,6 +32,14 @@ class WireMockStubsTest {
     assertThrowsExactly(IllegalStateException.class, () -> WireMockStubs.apply(methodWithConfig));
   }
 
+  @Test
+  void shouldRejectStubsOfAMethodWhenWireMockIsNotEnabled() throws NoSuchMethodException {
+    Method methodWithConfig = ConfigsWithoutWireMock.class.getDeclaredMethod("methodWithConfig");
+
+    assertThrowsExactly(IllegalStateException.class, () -> WireMockStubs.applyMethodStubs(methodWithConfig));
+    assertTrue(AnnotationConfigRegistry.getWireMockConfigs().isEmpty());
+  }
+
   static class NoConfigs {
   }
 

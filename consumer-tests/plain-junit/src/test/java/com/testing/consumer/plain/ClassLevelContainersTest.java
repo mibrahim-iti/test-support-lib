@@ -66,6 +66,16 @@ class ClassLevelContainersTest {
   }
 
   @Test
+  @WireMockConfig(path = "/api/greeting", status = 500)
+  void wireMockShouldAnswerAsTheMethodAsksForThatMethodOnly() throws IOException, InterruptedException {
+    HttpRequest request = HttpRequest.newBuilder(URI.create(ContainerRegistry.getWireMock().getBaseUrl() + "/api/greeting")).build();
+
+    try (HttpClient client = HttpClient.newHttpClient()) {
+      assertEquals(500, client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
+    }
+  }
+
+  @Test
   void wireMockShouldAnswerTheStubbedPath() throws IOException, InterruptedException {
     HttpRequest request = HttpRequest.newBuilder(URI.create(ContainerRegistry.getWireMock().getBaseUrl() + "/api/greeting")).build();
 
