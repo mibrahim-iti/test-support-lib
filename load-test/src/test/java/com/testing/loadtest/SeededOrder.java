@@ -14,8 +14,11 @@ import org.junit.jupiter.api.ClassOrdererContext;
 public class SeededOrder implements ClassOrderer {
   @Override
   public void orderClasses(ClassOrdererContext context) {
+    Comparator<ClassDescriptor> byName = Comparator.comparing(descriptor -> descriptor.getTestClass().getName());
     Comparator<ClassDescriptor> finalStateLast = Comparator.comparing(descriptor -> descriptor.getTestClass() == FinalStateTest.class);
 
+    // The classes arrive in the order the file system lists them, which differs between machines; the seed must give the same order everywhere
+    context.getClassDescriptors().sort(byName);
     // Inside a ClassOrderer the simple name Random means ClassOrderer.Random, so the one of java.util is written out
     Collections.shuffle(context.getClassDescriptors(), new java.util.Random(Long.getLong("load.seed", 1L)));
     context.getClassDescriptors().sort(finalStateLast);

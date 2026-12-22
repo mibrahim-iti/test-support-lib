@@ -6,12 +6,14 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import org.jspecify.annotations.Nullable;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -146,12 +148,13 @@ public final class ContainerRegistry {
 
   /**
    * The given types whose container was kept after {@link #release()}, together with every other type that the same container serves: the AWS emulator
-   * serves several. A container that a test class uses at the moment, for any of its types, is left out.
+   * serves several, and it counts for an AWS service that no test class has used yet. A container that a test class uses at the moment, for any of its
+   * types, is left out.
    */
   public static Set<ContainerType> keptTypesServedWith(Set<ContainerType> containerTypes) {
     Set<ContainerType> keptTypes = EnumSet.noneOf(ContainerType.class);
     for (ContainerType containerType : containerTypes) {
-      GenericContainer<?> container = containers.get(containerType);
+      GenericContainer<?> container = containerThatWouldServe(containerType);
       List<ContainerType> servedTypes = containers.keySet().stream().filter(type -> containers.get(type) == container).toList();
       if (container != null && servedTypes.stream().noneMatch(ContainerRegistry::isEnabled)) {
         keptTypes.addAll(servedTypes);
@@ -193,6 +196,17 @@ public final class ContainerRegistry {
     }
 
     report(stopAll(toStop));
+  }
+
+  /**
+   * The container that a start of the given type would use: its own, or for an AWS service the emulator that runs for another AWS service.
+   */
+  private static @Nullable GenericContainer<?> containerThatWouldServe(ContainerType containerType) {
+    GenericContainer<?> container = containers.get(containerType);
+    if (container != null || !containerType.isAwsService()) {
+      return container;
+    }
+    return ContainerType.awsServices().stream().map(containers::get).filter(Objects::nonNull).findFirst().orElse(null);
   }
 
   private static void report(List<RuntimeException> failures) {

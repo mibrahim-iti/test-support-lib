@@ -108,6 +108,18 @@ class FreshContainersIntegrationTest {
     assertTrue(ContainerRegistry.findRunning(ContainerType.SQS).isEmpty());
   }
 
+  @Test
+  void shouldReplaceTheKeptEmulatorForAnAwsServiceThatNoClassHasUsedYet() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
+    AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
+    DockerContainersManager.release(Optional.of(true));
+
+    DockerContainersManager.init(EnumSet.of(ContainerType.S3), true);
+
+    assertNotSame(keptEmulator, ContainerRegistry.getS3());
+    assertFalse(keptEmulator.isRunning());
+  }
+
   @AfterEach
   void stopContainers() {
     System.clearProperty(LibrarySettings.KEEP_CONTAINERS);
