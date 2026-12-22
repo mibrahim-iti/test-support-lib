@@ -41,6 +41,13 @@ public final class CommonTestContainers {
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer redis() {
+    return new GenericContainer<>(getDockerImageName("redis").withTag(LATEST))
+        .withExposedPorts(6379)
+        .withReuse(true);
+  }
+
+  @SuppressWarnings({"resource", "rawtypes"})
+  public static GenericContainer valkey() {
     return new GenericContainer<>(getDockerImageName("valkey/valkey").withTag(LATEST))
         .withExposedPorts(6379)
         .withReuse(true);

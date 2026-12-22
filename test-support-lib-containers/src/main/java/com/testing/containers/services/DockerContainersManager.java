@@ -25,6 +25,7 @@ public final class DockerContainersManager {
     INIT_ACTIONS.put(ContainerType.ARTEMIS, DockerContainersManager::initArtemis);
     INIT_ACTIONS.put(ContainerType.POSTGRES, DockerContainersManager::initPostgres);
     INIT_ACTIONS.put(ContainerType.REDIS, DockerContainersManager::initRedis);
+    INIT_ACTIONS.put(ContainerType.VALKEY, DockerContainersManager::initValkey);
     INIT_ACTIONS.put(ContainerType.WIREMOCK, DockerContainersManager::initWireMock);
     INIT_ACTIONS.put(ContainerType.DYNAMODB, () -> {
     }); // handled in initLocalStack
@@ -38,10 +39,14 @@ public final class DockerContainersManager {
 
   /**
    * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new.
+   *
+   * @throws IllegalStateException when REDIS and VALKEY would run at the same time
    */
   public static void init(Set<ContainerType> containerTypes) {
     lock.lock();
     try {
+      rejectRedisTogetherWithValkey(containerTypes);
+
       // Initialize single containers
       containerTypes.forEach(containerType -> {
         if (containerType != ContainerType.DYNAMODB && containerType != ContainerType.SQS) {
@@ -128,6 +133,17 @@ public final class DockerContainersManager {
     PropertyConfigurationService.configureRedis(container);
   }
 
+  private static void initValkey() {
+    if (ContainerRegistry.isEnabled(ContainerType.VALKEY)) {
+      return;
+    }
+
+    GenericContainer<?> container = CommonTestContainers.valkey();
+    container.start();
+    ContainerRegistry.register(ContainerType.VALKEY, container);
+    PropertyConfigurationService.configureRedis(container);
+  }
+
   private static void initWireMock() {
     if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
       return;
@@ -137,5 +153,14 @@ public final class DockerContainersManager {
     container.start();
     ContainerRegistry.register(ContainerType.WIREMOCK, container);
     PropertyConfigurationService.configureWireMock(container);
+  }
+
+  private static void rejectRedisTogetherWithValkey(Set<ContainerType> containerTypes) {
+    boolean redis = containerTypes.contains(ContainerType.REDIS) || ContainerRegistry.isEnabled(ContainerType.REDIS);
+    boolean valkey = containerTypes.contains(ContainerType.VALKEY) || ContainerRegistry.isEnabled(ContainerType.VALKEY);
+
+    if (redis && valkey) {
+      throw new IllegalStateException("REDIS and VALKEY are configured through the same Spring properties, so only one of them can run at a time");
+    }
   }
 }

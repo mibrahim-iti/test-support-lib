@@ -28,6 +28,7 @@ public final class TestContainersPropertyBuilder {
     addDynamoDbProperties(properties);
     addPostgresProperties(properties);
     addRedisProperties(properties);
+    addValkeyProperties(properties);
     addArtemisProperties(properties);
 
     return properties;
@@ -64,12 +65,15 @@ public final class TestContainersPropertyBuilder {
 
   private static void addRedisProperties(Map<String, Object> properties) {
     if (ContainerRegistry.isEnabled(ContainerType.REDIS)) {
-      GenericContainer<?> redis = ContainerRegistry.get(ContainerType.REDIS);
-      properties.put("spring.redis.host", redis.getHost());
-      properties.put("spring.redis.port", redis.getMappedPort(6379));
-      properties.put("spring.data.redis.host", redis.getHost());
-      properties.put("spring.data.redis.port", redis.getFirstMappedPort().toString());
+      addRedisProperties(properties, ContainerRegistry.get(ContainerType.REDIS));
     }
+  }
+
+  private static void addRedisProperties(Map<String, Object> properties, GenericContainer<?> container) {
+    properties.put("spring.redis.host", container.getHost());
+    properties.put("spring.redis.port", container.getMappedPort(6379));
+    properties.put("spring.data.redis.host", container.getHost());
+    properties.put("spring.data.redis.port", container.getFirstMappedPort().toString());
   }
 
   private static void addSqsProperties(Map<String, Object> properties) {
@@ -77,6 +81,13 @@ public final class TestContainersPropertyBuilder {
       LocalStackContainer sqs = ContainerRegistry.getSqs();
       properties.put("sqs.region", sqs.getRegion());
       properties.put("sqs.endpoint", sqs.getEndpoint().toString());
+    }
+  }
+
+  private static void addValkeyProperties(Map<String, Object> properties) {
+    if (ContainerRegistry.isEnabled(ContainerType.VALKEY)) {
+      // Valkey speaks the Redis protocol, so Spring reaches it through the Redis properties
+      addRedisProperties(properties, ContainerRegistry.get(ContainerType.VALKEY));
     }
   }
 }
