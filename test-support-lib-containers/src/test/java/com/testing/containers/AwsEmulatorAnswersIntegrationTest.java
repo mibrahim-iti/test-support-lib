@@ -1,8 +1,16 @@
 package com.testing.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
 
@@ -10,17 +18,52 @@ import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
+import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
+import software.amazon.awssdk.services.iam.IamClient;
+import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.Message;
+import software.amazon.awssdk.services.sts.StsClient;
 
 /**
  * AWS clients reach the emulator the way an application does: they take the credentials and the region from the system properties the library sets, and only
  * the endpoint from the container.
  */
-@EnableTestContainers({ContainerType.S3, ContainerType.SQS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES, ContainerType.SQS, ContainerType.STS})
 class AwsEmulatorAnswersIntegrationTest {
+  private static final String LAMBDA_MAY_ASSUME_THE_ROLE = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\","
+      + "\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}";
+
+  private static byte[] zippedFunction() {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+      zip.putNextEntry(new ZipEntry("index.py"));
+      zip.write("def handler(event, context):\n    return event\n".getBytes(StandardCharsets.UTF_8));
+      zip.closeEntry();
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    return bytes.toByteArray();
+  }
+
+  @Test
+  void shouldCreateAUserInAUserPool() {
+    try (CognitoIdentityProviderClient cognito = CognitoIdentityProviderClient.builder()
+        .endpointOverride(ContainerRegistry.getCognito().getEndpoint())
+        .build()) {
+      String userPoolId = cognito.createUserPool(request -> request.poolName("customers")).userPool().id();
+
+      cognito.adminCreateUser(request -> request.userPoolId(userPoolId).username("jane").messageAction(MessageActionType.SUPPRESS));
+
+      assertEquals("jane", cognito.adminGetUser(request -> request.userPoolId(userPoolId).username("jane")).username());
+    }
+  }
+
   @Test
   void shouldDeliverAMessage() {
     try (SqsClient sqs = SqsClient.builder().endpointOverride(ContainerRegistry.getSqs().getEndpoint()).build()) {
@@ -31,6 +74,50 @@ class AwsEmulatorAnswersIntegrationTest {
 
       assertEquals(1, messages.size());
       assertEquals("order 1", messages.get(0).body());
+    }
+  }
+
+  @Test
+  void shouldKnowTheCaller() {
+    try (StsClient sts = StsClient.builder().endpointOverride(ContainerRegistry.getSts().getEndpoint()).build()) {
+      String account = sts.getCallerIdentity().account();
+
+      assertTrue(account.matches("\\d{12}"), "Unexpected account " + account);
+    }
+  }
+
+  @Test
+  void shouldSendAnEmail() {
+    try (SesV2Client ses = SesV2Client.builder().endpointOverride(ContainerRegistry.getSes().getEndpoint()).build()) {
+      ses.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
+
+      String messageId = ses.sendEmail(request -> request
+          .fromEmailAddress("sender@example.com")
+          .destination(destination -> destination.toAddresses("receiver@example.com"))
+          .content(content -> content.simple(message -> message
+              .subject(subject -> subject.data("Greeting"))
+              .body(body -> body.text(text -> text.data("hello"))))))
+          .messageId();
+
+      assertFalse(messageId.isBlank(), "The message has no id");
+    }
+  }
+
+  @Test
+  void shouldStoreAFunction() {
+    // The role is created through the same emulator; IAM is not a container type of its own
+    try (IamClient iam = IamClient.builder().endpointOverride(ContainerRegistry.getLambda().getEndpoint()).build();
+        LambdaClient lambda = LambdaClient.builder().endpointOverride(ContainerRegistry.getLambda().getEndpoint()).build()) {
+      String roleArn = iam.createRole(request -> request.roleName("echo-role").assumeRolePolicyDocument(LAMBDA_MAY_ASSUME_THE_ROLE)).role().arn();
+
+      lambda.createFunction(request -> request
+          .functionName("echo")
+          .runtime("python3.12")
+          .role(roleArn)
+          .handler("index.handler")
+          .code(code -> code.zipFile(SdkBytes.fromByteArray(zippedFunction()))));
+
+      assertEquals("index.handler", lambda.getFunction(request -> request.functionName("echo")).configuration().handler());
     }
   }
 

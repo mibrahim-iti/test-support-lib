@@ -98,6 +98,10 @@ class OrderServiceTest {
 | `SNS`             | `@EnableSnsOnlyTest`            | The AWS emulator           |
 | `SECRETS_MANAGER` | `@EnableSecretsManagerOnlyTest` | The AWS emulator           |
 | `PARAMETER_STORE` | `@EnableParameterStoreOnlyTest` | The AWS emulator           |
+| `STS`             | `@EnableStsOnlyTest`            | The AWS emulator           |
+| `SES`             | `@EnableSesOnlyTest`            | The AWS emulator           |
+| `COGNITO`         | `@EnableCognitoOnlyTest`        | The AWS emulator           |
+| `LAMBDA`          | `@EnableLambdaOnlyTest`         | The AWS emulator           |
 
 Rules:
 
@@ -134,6 +138,10 @@ class PostgresIntegrationTest {
 
 The same works for `StringRedisTemplate`, `JmsTemplate`, and for `SqsTemplate`, `S3Template` and the SNS, DynamoDB, Secrets Manager and Parameter Store
 clients of Spring Cloud AWS. See the tests in [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring).
+
+For STS, SES, Cognito and Lambda the library sets `sts.endpoint` and `sts.region`, and the same for `ses`, `cognito` and `lambda`. An application that
+builds these clients itself reads the endpoint from a property, for example `@Value("${sts.endpoint}")`, and needs nothing else: the AWS SDK takes the
+credentials and the region from the system properties the library sets. Creating and reading a Lambda function works; running one is not tested.
 
 A service usually has more auto-configured clients than one test needs. A test that starts only PostgreSQL still builds a context that knows Redis and
 JMS. Two ways to deal with that:
