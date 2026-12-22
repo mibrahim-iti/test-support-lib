@@ -1,0 +1,21 @@
+# Decision records
+
+One file per decision that shaped the library. Each says what the situation was, what was decided, what else was considered and what follows from it.
+
+| No. | Decision                                                                                                  |
+|-----|-----------------------------------------------------------------------------------------------------------|
+| 1   | [Floci is the AWS emulator](0001-floci-as-aws-emulator.md)                                                |
+| 2   | [The emulator container is named after its role](0002-emulator-container-named-after-its-role.md)         |
+| 3   | [One container type per AWS service, one container for all of them](0003-one-container-type-per-aws-service.md) |
+| 4   | [Containers start side by side on virtual threads](0004-parallel-container-start.md)                      |
+| 5   | [One source for all properties, and system properties are put back](0005-one-source-for-properties.md)    |
+| 6   | [Images are pinned, Renovate proposes updates](0006-pinned-images-and-renovate.md)                        |
+| 7   | [The build runs on amd64 and on arm64](0007-build-on-amd64-and-arm64.md)                                  |
+| 8   | [Consumer projects test the library from the outside](0008-consumer-projects.md)                          |
+| 9   | [A test method can declare WireMock stubs under a class-level container](0009-wiremock-stubs-per-method.md) |
+| 10  | [The licence stays Apache 2.0](0010-apache-licence.md)                                                    |
+
+## Adding a record
+
+Copy the newest file, take the next number and keep the sections: Context, Decision, Options considered, Consequences, and Evidence when there are
+measurements. A record is not edited when a decision changes; a new record replaces it and the old one gets the status "Superseded by" with a link.
