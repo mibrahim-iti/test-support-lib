@@ -28,7 +28,8 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
   @Override
   public void afterEach(@NonNull ExtensionContext extensionContext) {
-    if (!classLevelUsed) {
+    // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
+    if (!classLevelUsed && extensionContext.getRequiredTestMethod().isAnnotationPresent(EnableTestContainers.class)) {
       ContainerRegistry.cleanup();
     }
   }

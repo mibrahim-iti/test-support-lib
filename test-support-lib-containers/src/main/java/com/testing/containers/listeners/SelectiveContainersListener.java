@@ -34,7 +34,10 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void afterTestMethod(TestContext testContext) {
-    ContainerRegistry.cleanup();
+    // Containers declared on the class live until afterTestClass; only method-level containers end with their method.
+    if (Objects.nonNull(AnnotationUtils.findAnnotation(testContext.getTestMethod(), EnableTestContainers.class))) {
+      ContainerRegistry.cleanup();
+    }
   }
 
   @Override
