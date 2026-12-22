@@ -90,8 +90,12 @@ Rules:
 
 - Put the annotations on the class or on its methods, not on both.
 - On a `@SpringBootTest` class they belong on the class.
-- Use one enabling annotation per class or method. To start several containers, list them in `@EnableTestContainers`; two shortcut annotations next to
-  each other start only one of them.
+- Several enabling annotations next to each other add up: `@EnablePostgresOnlyTest` with `@EnableWireMockOnlyTest` starts both containers, the same as
+  listing both types in `@EnableTestContainers`.
+- A subclass that carries an enabling annotation replaces the containers of its superclass; without one it inherits them.
+- A `@Nested` class uses the containers of the class around it. It can add containers and stubs of its own with an annotation on the nested class. All of
+  them stop when the outermost class with an enabling annotation ends, not when the nested class ends.
+- On a Spring test class, a `@Nested` class that adds no containers shares the application context of the class around it.
 - `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time.
 
 ## In a Spring Boot service

@@ -14,6 +14,8 @@ One file per decision that shaped the library. Each says what the situation was,
 | 8   | [Consumer projects test the library from the outside](0008-consumer-projects.md)                          |
 | 9   | [A test method can declare WireMock stubs under a class-level container](0009-wiremock-stubs-per-method.md) |
 | 10  | [The licence stays Apache 2.0](0010-apache-licence.md)                                                    |
+| 11  | [Enabling annotations next to each other add up](0011-enabling-annotations-add-up.md)                     |
+| 12  | [Containers live until the outermost annotated class ends](0012-containers-until-the-outermost-class-ends.md) |
 
 ## Adding a record
 

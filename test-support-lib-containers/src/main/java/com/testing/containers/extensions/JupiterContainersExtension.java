@@ -1,8 +1,9 @@
 package com.testing.containers.extensions;
 
-import java.util.Set;
+import java.lang.reflect.Method;
 
 import org.jspecify.annotations.NonNull;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -11,34 +12,60 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.annotation.AnnotationUtils;
 
 import com.testing.containers.annotations.EnableTestContainers;
-import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
+import com.testing.containers.services.EnabledContainers;
 import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
-  private boolean classLevelUsed = false;
+  /**
+   * Whether containers run for the whole class: its own, or the ones of a class around a {@code @Nested} class.
+   */
+  private static boolean hasClassLevelContainers(Class<?> testClass) {
+    return EnabledContainers.isPresent(testClass) || EnabledContainers.isPresentOnEnclosingClass(testClass);
+  }
 
   private static boolean hasMethodLevelContainers(Class<?> testClass) {
     return !AnnotationSupport.findAnnotatedMethods(testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
   }
 
+  /**
+   * A {@code @Nested} class takes the Spring configuration of the class around it, so it is a Spring test when that class is one.
+   */
+  private static boolean isSpringTest(Class<?> testClass) {
+    for (Class<?> current = testClass; current != null; current = current.isAnnotationPresent(Nested.class) ? current.getEnclosingClass() : null) {
+      if (current.isAnnotationPresent(SpringBootTest.class)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether this extension keeps containers running for the whole class. On a Spring test class the listener does that.
+   */
+  private static boolean runsClassLevelContainers(Class<?> testClass) {
+    return hasClassLevelContainers(testClass) && !isSpringTest(testClass);
+  }
+
   @Override
   public void afterAll(@NonNull ExtensionContext extensionContext) {
-    if (classLevelUsed) {
+    Class<?> testClass = extensionContext.getRequiredTestClass();
+    // A @Nested class leaves the containers to the class around it: they must still run for the nested classes that follow
+    if (runsClassLevelContainers(testClass) && !EnabledContainers.isPresentOnEnclosingClass(testClass)) {
       ContainerRegistry.cleanup();
     }
   }
 
   @Override
   public void afterEach(@NonNull ExtensionContext extensionContext) {
+    Class<?> testClass = extensionContext.getRequiredTestClass();
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
-    if (!classLevelUsed && AnnotationUtils.findAnnotation(extensionContext.getRequiredTestMethod(), EnableTestContainers.class) != null) {
+    if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
       ContainerRegistry.cleanup();
-    } else if (!extensionContext.getRequiredTestClass().isAnnotationPresent(SpringBootTest.class)) {
+    } else if (!isSpringTest(testClass)) {
       // On a Spring test class the listener takes care of the stubs of a method
       WireMockStubs.removeMethodStubs();
     }
@@ -47,19 +74,17 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
   @Override
   public void beforeAll(ExtensionContext extensionContext) {
     Class<?> testClass = extensionContext.getRequiredTestClass();
-    // Composed annotations such as @EnablePostgresOnlyTest and inherited methods count as well, because the Spring listener also starts containers for them
-    EnableTestContainers classAnnotations = AnnotationUtils.findAnnotation(testClass, EnableTestContainers.class);
 
-    if (classAnnotations != null && hasMethodLevelContainers(testClass)) {
+    // Composed annotations such as @EnablePostgresOnlyTest and inherited methods count as well, because the Spring listener also starts containers for them
+    if (hasClassLevelContainers(testClass) && hasMethodLevelContainers(testClass)) {
       throw new IllegalStateException(
           "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
       );
     }
 
-    if (classAnnotations != null && !testClass.isAnnotationPresent(SpringBootTest.class)) {
-      classLevelUsed = true;
-      Set<ContainerType> containerTypes = ContainerType.setOf(classAnnotations.value());
-      DockerContainersManager.init(containerTypes);
+    if (runsClassLevelContainers(testClass)) {
+      // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
+      DockerContainersManager.init(EnabledContainers.typesOf(testClass));
       WireMockStubs.apply(testClass);
     }
   }
@@ -68,20 +93,19 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
   public void beforeEach(@NonNull ExtensionContext extensionContext) {
     Class<?> testClass = extensionContext.getRequiredTestClass();
 
-    if (testClass.isAnnotationPresent(SpringBootTest.class) && hasMethodLevelContainers(testClass)) {
+    if (isSpringTest(testClass) && hasMethodLevelContainers(testClass)) {
       throw new IllegalStateException(
           "It's not possible to use @EnableTestContainers annotation in the method level for a class annotated with @SpringBootTest");
     }
 
-    EnableTestContainers methodAnnotations = AnnotationUtils.findAnnotation(extensionContext.getRequiredTestMethod(), EnableTestContainers.class);
+    Method testMethod = extensionContext.getRequiredTestMethod();
 
-    if (!classLevelUsed && methodAnnotations != null) {
-      Set<ContainerType> containerTypes = ContainerType.setOf(methodAnnotations.value());
-      DockerContainersManager.init(containerTypes);
-      WireMockStubs.apply(extensionContext.getRequiredTestMethod());
-    } else if (!testClass.isAnnotationPresent(SpringBootTest.class)) {
+    if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(testMethod)) {
+      DockerContainersManager.init(EnabledContainers.typesOf(testMethod));
+      WireMockStubs.apply(testMethod);
+    } else if (!isSpringTest(testClass)) {
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method
-      WireMockStubs.applyMethodStubs(extensionContext.getRequiredTestMethod());
+      WireMockStubs.applyMethodStubs(testMethod);
     }
   }
 }

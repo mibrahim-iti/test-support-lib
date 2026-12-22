@@ -269,6 +269,8 @@ the system properties go back to what they were before, so a later test class do
 - Use the annotations either on the class or on its methods, not on both. Mixing them fails with an `IllegalStateException`.
 - On a `@SpringBootTest` class the annotations belong on the class. Method-level annotations are not supported there.
 - Redis and Valkey are configured through the same properties, so only one of them can run at a time.
+- Several shortcut annotations next to each other start all their containers.
+- A `@Nested` class uses the containers of the class around it; they stop when the outer class ends.
 - Every Spring test class that uses containers gets its own application context, because its containers stop when the class ends.
 
 ### Container Images

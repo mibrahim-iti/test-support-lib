@@ -21,6 +21,9 @@ flowchart TD
 The context is discarded because it holds the addresses of containers that stop. Every Spring test class that uses containers therefore builds its own
 context. Annotations on single methods are not supported on a Spring test class.
 
+For a `@Nested` class the listener runs as well. It starts only what the nested class adds, and `afterTestClass()` stops nothing: the containers stop, and
+the contexts of the outer class and of its nested classes are discarded, when the outermost class with an enabling annotation ends.
+
 ## A plain JUnit class, annotation on the class
 
 ```mermaid
@@ -33,6 +36,9 @@ flowchart TD
   F -->|next test method| D
   F --> G["afterAll()<br/>ContainerRegistry.cleanup()"]
 ```
+
+`beforeAll()` and `afterAll()` run for every `@Nested` class too. There `beforeAll()` starts only what the nested class adds, and `afterAll()` leaves the
+cleanup to the outermost class with an enabling annotation.
 
 ## A plain JUnit class, annotation on methods
 
@@ -66,6 +72,9 @@ flowchart TD
 
 If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
 test class stops what did start.
+
+If a container cannot be stopped, the cleanup still stops the others, forgets all of them and puts the system properties back. Then it throws an
+`IllegalStateException` with the first failure as its cause and the further ones as suppressed exceptions.
 
 ## WireMock stubs
 

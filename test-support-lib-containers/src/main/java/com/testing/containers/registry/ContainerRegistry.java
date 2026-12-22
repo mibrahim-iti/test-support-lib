@@ -1,5 +1,10 @@
 package com.testing.containers.registry;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -20,17 +25,39 @@ public final class ContainerRegistry {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
+  /**
+   * Stops every container and forgets it. A container that cannot be stopped does not keep the others running: all of them are stopped and forgotten first.
+   *
+   * @throws IllegalStateException when a container could not be stopped
+   */
   public static void cleanup() {
-    containers.values().forEach(container -> {
-      if (container.isRunning())
-        container.stop();
-    });
+    // The AWS emulator is registered once per AWS service and must be stopped once
+    Set<GenericContainer<?>> distinctContainers = Collections.newSetFromMap(new IdentityHashMap<>());
+    distinctContainers.addAll(containers.values());
+
+    List<RuntimeException> failures = new ArrayList<>();
+    for (GenericContainer<?> container : distinctContainers) {
+      try {
+        if (container.isRunning()) {
+          container.stop();
+        }
+      } catch (RuntimeException failure) {
+        failures.add(failure);
+      }
+    }
+
     containers.clear();
     enabled.clear();
     // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
     AnnotationConfigRegistry.clear();
     // The addresses of the stopped containers must not reach the test classes that run next
     SystemPropertyRegistry.restore();
+
+    if (!failures.isEmpty()) {
+      IllegalStateException failure = new IllegalStateException(failures.size() + " container(s) could not be stopped: " + failures.get(0), failures.get(0));
+      failures.stream().skip(1).forEach(failure::addSuppressed);
+      throw failure;
+    }
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
