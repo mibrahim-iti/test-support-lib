@@ -20,40 +20,35 @@ public final class CommonTestContainers {
   public static ArtemisContainer artemis() {
     return new ArtemisContainer(getDockerImageName(ContainerImage.ARTEMIS))
         .withEnv("ANONYMOUS_LOGIN", "true")
-        .withReuse(true)
         .withStartupTimeout(Duration.ofMinutes(1));
   }
 
   @SuppressWarnings("resource")
   public static LocalStackContainer localStack(String... services) {
     return new LocalStackContainer(getDockerImageName(ContainerImage.LOCALSTACK))
-        .withServices(services)
-        .withReuse(true);
+        .withServices(services);
   }
 
   @SuppressWarnings("resource")
   public static PostgreSQLContainer postgres() {
-    return new PostgreSQLContainer(getDockerImageName(ContainerImage.POSTGRES))
-        .withReuse(true);
+    return new PostgreSQLContainer(getDockerImageName(ContainerImage.POSTGRES));
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer redis() {
     return new GenericContainer<>(getDockerImageName(ContainerImage.REDIS))
-        .withExposedPorts(6379)
-        .withReuse(true);
+        .withExposedPorts(6379);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer valkey() {
     return new GenericContainer<>(getDockerImageName(ContainerImage.VALKEY))
-        .withExposedPorts(6379)
-        .withReuse(true);
+        .withExposedPorts(6379);
   }
 
   @SuppressWarnings("resource")
   public static WireMockContainer wiremock() {
-    return new WireMockContainer(getDockerImageName(ContainerImage.WIREMOCK)).withReuse(true);
+    return new WireMockContainer(getDockerImageName(ContainerImage.WIREMOCK));
   }
 
   private static DockerImageName getDockerImageName(ContainerImage image) {

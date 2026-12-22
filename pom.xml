@@ -34,6 +34,7 @@
     <commons-lang3.version>3.20.0</commons-lang3.version>
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
+    <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
     <os-maven-plugin.version>1.7.0</os-maven-plugin.version>
     <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 
@@ -113,6 +114,8 @@
           <version>3.5.4</version>
           <configuration>
             <useModulePath>false</useModulePath>
+            <!-- @{argLine} is the JaCoCo agent. Mockito runs as an agent as well, because attaching itself at runtime stops working in a future JDK -->
+            <argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
           </configuration>
         </plugin>
         <plugin>
@@ -128,6 +131,19 @@
     </pluginManagement>
 
     <plugins>
+      <plugin>
+        <!-- Provides the path of every dependency as a property, which the Surefire argLine uses for the Mockito agent -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>${maven-dependency-plugin.version}</version>
+        <executions>
+          <execution>
+            <goals>
+              <goal>properties</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
