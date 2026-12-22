@@ -11,6 +11,8 @@ import org.wiremock.integrations.testcontainers.WireMockContainer;
 
 public final class CommonTestContainers {
   private static final String LATEST = "latest";
+  // Newer LocalStack images (2026.03.0 and later) do not start without a LOCALSTACK_AUTH_TOKEN
+  private static final String LOCALSTACK_VERSION = "4.14.0";
   private static final String SHARED_SERVICES_DOCKER_PUBLIC = ""; //CHANGE ME if you must use a private registery for your company, example: docker.io/
 
   private CommonTestContainers() {
@@ -26,7 +28,7 @@ public final class CommonTestContainers {
 
   @SuppressWarnings("resource")
   public static LocalStackContainer localStack(String... services) {
-    return new LocalStackContainer(getDockerImageName("localstack/localstack").withTag(LATEST))
+    return new LocalStackContainer(getDockerImageName("localstack/localstack").withTag(LOCALSTACK_VERSION))
         .withServices(services)
         .withReuse(true);
   }

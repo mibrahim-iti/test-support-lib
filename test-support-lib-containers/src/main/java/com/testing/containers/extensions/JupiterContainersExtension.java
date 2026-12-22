@@ -9,7 +9,10 @@ import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.platform.commons.support.AnnotationSupport;
+import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.annotation.AnnotationUtils;
 
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
@@ -28,7 +31,8 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
   @Override
   public void afterEach(@NonNull ExtensionContext extensionContext) {
-    if (!classLevelUsed) {
+    // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
+    if (!classLevelUsed && extensionContext.getRequiredTestMethod().isAnnotationPresent(EnableTestContainers.class)) {
       ContainerRegistry.cleanup();
     }
   }
@@ -38,11 +42,12 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     Class<?> testClass = extensionContext.getRequiredTestClass();
     EnableTestContainers classAnnotations = testClass.getAnnotation(EnableTestContainers.class);
 
-    // Check if any method also has the annotation
-    boolean methodLevelUsed = Arrays.stream(testClass.getDeclaredMethods())
-        .anyMatch(method -> method.isAnnotationPresent(EnableTestContainers.class));
+    // Include composed annotations and inherited methods, because the Spring listener also starts containers for them
+    boolean classLevelDeclared = AnnotationUtils.findAnnotation(testClass, EnableTestContainers.class) != null;
+    boolean methodLevelUsed = !AnnotationSupport.findAnnotatedMethods(
+        testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
 
-    if (classAnnotations != null && methodLevelUsed) {
+    if (classLevelDeclared && methodLevelUsed) {
       throw new IllegalStateException(
           "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
       );
