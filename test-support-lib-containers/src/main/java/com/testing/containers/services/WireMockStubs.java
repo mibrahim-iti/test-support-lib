@@ -79,23 +79,33 @@ public final class WireMockStubs {
   }
 
   /**
+   * Forgets the stubs of the test method without removing them from the container, for the case that the container stops anyway.
+   */
+  public static void forgetMethodStubs() {
+    methodStubs.clear();
+    methodConfigs.clear();
+  }
+
+  /**
    * Removes the stubs that {@link #applyMethodStubs(Method)} added, so the next test method sees only the stubs of the class.
    */
   public static void removeMethodStubs() {
-    for (StubMapping methodStub : methodStubs) {
-      WireMock.removeStub(methodStub);
+    try {
+      for (StubMapping methodStub : methodStubs) {
+        WireMock.removeStub(methodStub);
+      }
+    } finally {
+      // Also when the container does not answer: the stubs must not be sent to the container of a later test
+      AnnotationConfigRegistry.unregisterWireMockConfig(methodConfigs);
+      forgetMethodStubs();
     }
-    methodStubs.clear();
-    AnnotationConfigRegistry.unregisterWireMockConfig(methodConfigs);
-    methodConfigs.clear();
   }
 
   /**
    * Removes every stub and every recorded request from the WireMock container, so a test class that gets this container next finds it empty.
    */
   public static void reset() {
-    methodStubs.clear();
-    methodConfigs.clear();
+    forgetMethodStubs();
 
     if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
       WireMockContainer wireMockContainer = ContainerRegistry.getWireMock();

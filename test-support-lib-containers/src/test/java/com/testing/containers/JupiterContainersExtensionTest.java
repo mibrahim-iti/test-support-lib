@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
+import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.extensions.JupiterContainersExtension;
 
@@ -45,11 +46,50 @@ class JupiterContainersExtensionTest {
   }
 
   @ParameterizedTest
+  @ValueSource(classes = {StubsWithoutContainers.class, SpringStubsWithoutContainers.class})
+  void shouldRejectStubsOnAClassWithoutAWireMockContainer(Class<?> testClass) {
+    ExtensionContext extensionContext = contextFor(testClass);
+
+    assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeAll(extensionContext));
+  }
+
+  @ParameterizedTest
+  @ValueSource(classes = {MethodStubsWithoutContainers.class, SpringMethodStubsWithoutContainers.class})
+  void shouldRejectStubsOnAMethodWithoutAWireMockContainer(Class<?> testClass) throws NoSuchMethodException {
+    ExtensionContext extensionContext = contextFor(testClass);
+    doReturn(testClass.getDeclaredMethod("methodWithStub")).when(extensionContext).getRequiredTestMethod();
+
+    assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeEach(extensionContext));
+  }
+
+  @ParameterizedTest
   @ValueSource(classes = {SpringBootMethodLevel.class, SpringBootComposedMethodLevel.class, SpringBootMethodLevel.NestedMethodLevel.class})
   void shouldRejectMethodLevelOnSpringBootTest(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeEach(extensionContext));
+  }
+
+  @WireMockConfig(path = "/api/nowhere")
+  static class StubsWithoutContainers {
+  }
+
+  @SpringBootTest
+  @WireMockConfig(path = "/api/nowhere")
+  static class SpringStubsWithoutContainers {
+  }
+
+  static class MethodStubsWithoutContainers {
+    @WireMockConfig(path = "/api/nowhere")
+    void methodWithStub() {
+    }
+  }
+
+  @SpringBootTest
+  static class SpringMethodStubsWithoutContainers {
+    @WireMockConfig(path = "/api/nowhere")
+    void methodWithStub() {
+    }
   }
 
   static class MethodLevelOnly {

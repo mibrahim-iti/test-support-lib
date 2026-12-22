@@ -28,7 +28,7 @@ public final class TestContainersContextCustomizer implements ContextCustomizer 
 
     context.getEnvironment()
         .getPropertySources()
-        .addFirst(new MapPropertySource(TestContainersPropertyBuilder.PROPERTY_SOURCE_NAME, TestContainersPropertyBuilder.buildProperties()));
+        .addFirst(new MapPropertySource(TestContainersPropertyBuilder.PROPERTY_SOURCE_NAME, TestContainersPropertyBuilder.buildProperties(containerTypes)));
   }
 
   @Override

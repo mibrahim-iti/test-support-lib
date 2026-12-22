@@ -52,8 +52,8 @@ load-test/run.sh kept -Dtest-support-lib.keep-containers=true
 ```
 
 On GitHub it is the workflow "Load test", started by hand with the number of classes and the seed. It runs by itself only for a pull request that
-changes the load test. Run it after a change to the life cycle of the containers, and with a new seed now and then: a seed fixes one order of the
-classes, and a failure that depends on the order needs the right one to show.
+changes the code of the library or the load test. Run it with a new seed now and then: a seed fixes one order of the classes, and a failure that
+depends on the order needs the right one to show.
 
 ## Adding an AWS service
 

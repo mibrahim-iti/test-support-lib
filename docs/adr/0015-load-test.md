@@ -19,7 +19,8 @@ other has seen, and with kept containers a container is not replaced unless a sc
 over, and the run script checks that no container survives the JVM.
 
 The workflow runs the same scenarios twice, without and with kept containers, on amd64 and arm64, after the dependencies, the compilation and the image
-pulls, so the two times can be compared. It is started by hand, and by itself only for a pull request that changes the load test.
+pulls, so the two times can be compared. It is started by hand, and by itself only for a pull request that changes the code of the library or the load
+test.
 
 ## Options considered
 

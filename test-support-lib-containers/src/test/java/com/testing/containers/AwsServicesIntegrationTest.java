@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.EnumSet;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ class AwsServicesIntegrationTest {
   @Test
   void shouldAnnounceEachEnabledServiceToSpring() {
     String endpoint = ContainerRegistry.getS3().getEndpoint().toString();
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties();
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes());
 
     for (String service : new String[] {"parameterstore", "s3", "secretsmanager", "sns"}) {
       assertEquals(endpoint, System.getProperty("spring.cloud.aws." + service + ".endpoint"));
@@ -36,7 +37,7 @@ class AwsServicesIntegrationTest {
 
   @Test
   void shouldAnnounceTheCredentialsAndTheRegion() {
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties();
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes());
     Map<String, String> expected = Map.of(
         "spring.cloud.aws.credentials.access-key", "test",
         "spring.cloud.aws.credentials.secret-key", "test",
@@ -56,7 +57,15 @@ class AwsServicesIntegrationTest {
   void shouldLeaveOtherServicesDisabled() {
     assertFalse(ContainerRegistry.isEnabled(ContainerType.SQS));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.DYNAMODB));
-    assertFalse(TestContainersPropertyBuilder.buildProperties().containsKey("sqs.endpoint"));
+    assertFalse(TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes()).containsKey("sqs.endpoint"));
+  }
+
+  @Test
+  void shouldTellAContextOnlyAboutTheContainersItWasBuiltFor() {
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(EnumSet.of(ContainerType.S3));
+
+    assertTrue(properties.containsKey("s3.endpoint"));
+    assertFalse(properties.containsKey("sns.endpoint"), "SNS runs for this class, and the context was not built for it");
   }
 
   @Test

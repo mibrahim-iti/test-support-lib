@@ -20,7 +20,7 @@ import com.testing.containers.registry.SystemPropertyRegistry;
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
   private static final String MIXED_SETTINGS = """
-      %s is false for the test class that ends now, and an earlier test class kept its containers. \
+      %s is false for the test class that ends now, and an earlier test class kept its containers, so they were kept here as well. \
       The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml\
       """.formatted(LibrarySettings.KEEP_CONTAINERS);
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
@@ -61,6 +61,8 @@ public final class DockerContainersManager {
   public static void init(Set<ContainerType> containerTypes, boolean freshContainers) {
     lock.lock();
     try {
+      // A setting that cannot be read is reported here, before anything runs, and not when the test class ends
+      LibrarySettings.requireReadable();
       rejectRedisTogetherWithValkey(containerTypes);
       if (freshContainers) {
         replaceKeptContainers(containerTypes);
@@ -84,20 +86,13 @@ public final class DockerContainersManager {
   }
 
   /**
-   * Whether the containers outlive the test class that ends now. A class without the setting goes with the test run: it keeps its containers when an earlier
-   * class kept them, because a Spring context of that class may still hold their addresses.
+   * Whether the containers outlive the test class that ends now. Once a class has kept its containers, every later class keeps them too, whatever its own
+   * setting says: a Spring context of the earlier class may still hold their addresses.
    *
    * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
-   * @throws IllegalStateException when the setting is {@code false} and an earlier test class kept its containers
    */
   public static boolean keepsContainers(Optional<Boolean> keepContainers) {
-    boolean earlierClassKeptContainers = ContainerRegistry.holdsKeptContainers();
-    boolean keep = keepContainers.orElse(earlierClassKeptContainers);
-
-    if (!keep && earlierClassKeptContainers) {
-      throw new IllegalStateException(MIXED_SETTINGS);
-    }
-    return keep;
+    return ContainerRegistry.holdsKeptContainers() || keepContainers.orElse(false);
   }
 
   /**
@@ -105,16 +100,27 @@ public final class DockerContainersManager {
    * running for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
    *
    * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
-   * @throws IllegalStateException when a container could not be stopped, or when the setting contradicts an earlier test class
+   * @throws IllegalStateException when a container could not be stopped, or when the setting is {@code false} although an earlier test class kept its
+   *                               containers. The use of the containers has ended all the same
    */
   public static void release(Optional<Boolean> keepContainers) {
     lock.lock();
     try {
-      if (keepsContainers(keepContainers)) {
-        WireMockStubs.reset();
-        ContainerRegistry.release();
-      } else {
+      boolean contradictsAnEarlierClass = ContainerRegistry.holdsKeptContainers() && !keepContainers.orElse(true);
+
+      if (!keepsContainers(keepContainers)) {
+        WireMockStubs.forgetMethodStubs();
         ContainerRegistry.cleanup();
+        return;
+      }
+      try {
+        WireMockStubs.reset();
+      } finally {
+        // Also when the WireMock container does not answer: the next test class must not find the containers of this one in use
+        ContainerRegistry.release();
+      }
+      if (contradictsAnEarlierClass) {
+        throw new IllegalStateException(MIXED_SETTINGS);
       }
     } finally {
       lock.unlock();
