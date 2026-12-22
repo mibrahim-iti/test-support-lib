@@ -30,7 +30,7 @@ public final class ContainerRegistry {
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
-    if(Boolean.FALSE.equals(enabled.getOrDefault(containerType, Boolean.FALSE))) {
+    if (Boolean.FALSE.equals(enabled.getOrDefault(containerType, Boolean.FALSE))) {
       throw new ContainerNotEnabledException(containerType.getName() + " container is not enabled");
     }
 
