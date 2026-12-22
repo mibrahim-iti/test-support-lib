@@ -29,7 +29,7 @@
     },
     {
       "description": "The WireMock image and the WireMock client move together",
-      "matchPackageNames": ["wiremock/wiremock", "org.wiremock:wiremock"],
+      "matchPackageNames": ["wiremock/wiremock", "org.wiremock:wiremock-standalone"],
       "groupName": "wiremock"
     },
     {
