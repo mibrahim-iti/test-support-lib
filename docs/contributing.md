@@ -9,8 +9,11 @@ mvn verify                                    # the library: tests with real con
 mvn install -DskipTests                       # put the library into the local Maven repository
 mvn --file consumer-tests/pom.xml verify      # the consumer projects on Spring Boot 3.5, with and without spring-boot-starter-parent
 mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2
-mvn --file consumer-tests/pom.xml verify -Dtest-support-lib.keep-containers=true   # the same tests with kept containers
+mvn --file consumer-tests/pom.xml verify -Dtest-support-lib.keep-containers=true -Dexpect.kept=true   # the same tests with kept containers
 ```
+
+`expect.kept` is not a setting of the library. It tells the consumer tests and the load test what the run is meant to do, so that a setting which does
+not arrive fails them. Without it they expect containers that stop after every class.
 
 The build needs Docker and Java 25.
 
@@ -41,8 +44,9 @@ SpotBugs looks at the compiled classes of the library, not at the tests. It is s
 ## Load test
 
 The load test runs many generated test classes in one JVM and checks after every test that a class sees exactly the containers it asked for, that they
-answer, and that no property of another class is left. It runs each set twice, with containers that stop after every class and with kept containers,
-and reports the time, the number of containers started, the most that ran at once and the application contexts built.
+answer, and that nothing of another class is left: no property, no WireMock stub and, without kept containers, no container. It runs each set twice,
+with containers that stop after every class and with kept containers, and reports the time, the number of containers started, the most that ran at
+once and the application contexts built.
 
 ```bash
 mvn install -DskipTests

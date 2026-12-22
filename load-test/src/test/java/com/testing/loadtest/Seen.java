@@ -21,7 +21,6 @@ import org.testcontainers.containers.GenericContainer;
 
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.LibrarySettings;
 
 /**
  * What the scenarios have seen so far in this JVM: which containers and which application contexts. A scenario checks its own containers against it, and the
@@ -34,6 +33,8 @@ public final class Seen {
   // The newest container per kind. One emulator serves every AWS service, so all of them share a kind
   private static final Map<String, String> lastIdByKind = new HashMap<>();
   private static int peakRunning;
+  // The scenario that was the first to see a container
+  private static final Map<String, String> scenarioByContainerId = new HashMap<>();
   private static final Set<String> scenarios = new HashSet<>();
 
   private Seen() {
@@ -47,7 +48,8 @@ public final class Seen {
    */
   public static void check(String owner, Set<ContainerType> types, boolean fresh) {
     boolean kept = keepsContainers();
-    scenarios.add(owner.split("[#/]")[0]);
+    String scenario = owner.split("[#/]")[0];
+    scenarios.add(scenario);
 
     for (Map.Entry<String, ContainerType> kind : kindsOf(types).entrySet()) {
       String id = ContainerRegistry.get(kind.getValue()).getContainerId();
@@ -62,6 +64,10 @@ public final class Seen {
       } else if (kept && lastIdByKind.containsKey(kind.getKey())) {
         assertEquals(lastIdByKind.get(kind.getKey()), id, "The kept " + kind.getKey() + " container was replaced although " + owner + " did not ask for that");
       }
+      String firstScenario = scenarioByContainerId.putIfAbsent(id, scenario);
+      if (!kept && firstScenario != null) {
+        assertEquals(firstScenario, scenario, "Nothing keeps containers, and %s got the %s container of another scenario".formatted(owner, kind.getKey()));
+      }
       allContainerIds.add(id);
       lastIdByKind.put(kind.getKey(), id);
     }
@@ -71,8 +77,12 @@ public final class Seen {
     contexts.add(context);
   }
 
+  /**
+   * Whether the run was started to keep containers. It comes from a property of its own, {@code expect.kept}, and not from the setting of the library: a
+   * setting that does not arrive must fail the checks and not turn them into the checks of the other mode.
+   */
   static boolean keepsContainers() {
-    return LibrarySettings.keepContainers().orElse(false);
+    return Boolean.getBoolean("expect.kept");
   }
 
   /**
@@ -86,13 +96,17 @@ public final class Seen {
     return running.size();
   }
 
+  static boolean sawContainers() {
+    return !allContainerIds.isEmpty();
+  }
+
   static void sample() {
     peakRunning = Math.max(peakRunning, runningContainers());
   }
 
   static void writeSummary() {
     Map<String, Object> summary = new LinkedHashMap<>();
-    summary.put("containers kept", keepsContainers());
+    summary.put("run expects kept containers", keepsContainers());
     summary.put("seed", Long.getLong("load.seed", 1L));
     summary.put("scenarios that used containers", scenarios.size());
     summary.put("containers started", allContainerIds.size());

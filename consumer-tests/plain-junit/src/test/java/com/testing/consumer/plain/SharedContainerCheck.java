@@ -10,11 +10,13 @@ import org.junit.jupiter.api.Test;
 import com.testing.containers.annotations.EnableValkeyOnlyTest;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.LibrarySettings;
 
 /**
  * Two test classes extend this one, so they ask for the same container. With {@code test-support-lib.keep-containers} they share it; without it each class
  * gets its own.
+ * <p>
+ * What the run expects comes from the system property {@code expect.kept} and not from the setting of the library, so a setting that does not arrive fails
+ * the test. A run that keeps containers passes both: {@code -Dtest-support-lib.keep-containers=true -Dexpect.kept=true}.
  */
 @EnableValkeyOnlyTest
 abstract class SharedContainerCheck {
@@ -29,6 +31,6 @@ abstract class SharedContainerCheck {
       return;
     }
 
-    assertEquals(LibrarySettings.keepContainers().orElse(false), containerIds.get(0).equals(containerIds.get(1)), "same container");
+    assertEquals(Boolean.getBoolean("expect.kept"), containerIds.get(0).equals(containerIds.get(1)), "same container, as -Dexpect.kept says");
   }
 }

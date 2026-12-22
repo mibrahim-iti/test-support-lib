@@ -11,7 +11,9 @@ mkdir -p load-test/target
 rm -f load-test/target/load-test-summary.txt
 
 started=$(date +%s)
-mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dload.seed="${SEED:-1}" "$@" > "$log" 2>&1
+# The mode says what the run expects, the arguments set the library up. The scenarios check the one against the other
+expect_kept=$([ "$mode" = kept ] && echo true || echo false)
+mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dload.seed="${SEED:-1}" -Dexpect.kept="$expect_kept" "$@" > "$log" 2>&1
 status=$?
 seconds=$(( $(date +%s) - started ))
 # The next run writes its reports to the same place

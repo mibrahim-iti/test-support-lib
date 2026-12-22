@@ -19,8 +19,14 @@ public class SeededOrder implements ClassOrderer {
 
     // The classes arrive in the order the file system lists them, which differs between machines; the seed must give the same order everywhere
     context.getClassDescriptors().sort(byName);
+    // JUnit asks once for the scenarios and once for the nested classes of each. The names go into the seed, or every pair of nested classes would run in
+    // the same order
+    long seed = Long.getLong("load.seed", 1L);
+    for (ClassDescriptor descriptor : context.getClassDescriptors()) {
+      seed = 31 * seed + descriptor.getTestClass().getName().hashCode();
+    }
     // Inside a ClassOrderer the simple name Random means ClassOrderer.Random, so the one of java.util is written out
-    Collections.shuffle(context.getClassDescriptors(), new java.util.Random(Long.getLong("load.seed", 1L)));
+    Collections.shuffle(context.getClassDescriptors(), new java.util.Random(seed));
     context.getClassDescriptors().sort(finalStateLast);
   }
 }

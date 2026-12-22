@@ -60,10 +60,12 @@ jobs:
             test-support-lib-containers/src/main/java/com/testing/containers/enums/ContainerImage.java | xargs -n 1 docker pull --quiet
 
       - name: Run with containers that stop after every class
+        id: default
         run: load-test/run.sh default
 
+      # Also after a failed first run, to see whether both modes fail; not when a step before the runs failed or the job was cancelled
       - name: Run with kept containers
-        if: always()
+        if: ${{ !cancelled() && steps.default.conclusion != 'skipped' }}
         run: load-test/run.sh kept -Dtest-support-lib.keep-containers=true
 
       - name: Upload the logs and the test reports
