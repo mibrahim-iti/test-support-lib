@@ -7,7 +7,8 @@ import java.util.Set;
 public enum ContainerType {
   POSTGRES("postgres"), REDIS("redis"), VALKEY("valkey"), ARTEMIS("artemis"),
   DYNAMODB("dynamodb", true), SQS("sqs", true), WIREMOCK("wiremock"),
-  PARAMETER_STORE("parameterstore", true), S3("s3", true), SECRETS_MANAGER("secretsmanager", true), SNS("sns", true);
+  PARAMETER_STORE("parameterstore", true), S3("s3", true), SECRETS_MANAGER("secretsmanager", true), SNS("sns", true),
+  COGNITO("cognito", true), LAMBDA("lambda", true), SES("ses", true), STS("sts", true);
 
   private final boolean awsService;
   private final String name;
@@ -45,7 +46,8 @@ public enum ContainerType {
   }
 
   /**
-   * The name of the type. For an AWS service it is also the name Spring Cloud AWS uses in its properties, as in {@code spring.cloud.aws.s3.endpoint}.
+   * The name of the type. For an AWS service it is also the name in its properties, as in {@code s3.endpoint}, and where Spring Cloud AWS configures the
+   * service, the name Spring Cloud AWS uses, as in {@code spring.cloud.aws.s3.endpoint}.
    */
   public String getName() {
     return name;

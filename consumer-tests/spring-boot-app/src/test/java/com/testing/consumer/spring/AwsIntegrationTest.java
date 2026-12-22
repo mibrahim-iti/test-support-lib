@@ -6,12 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.messaging.Message;
 
@@ -20,6 +22,7 @@ import com.testing.containers.enums.ContainerType;
 
 import io.awspring.cloud.s3.S3Template;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -27,30 +30,49 @@ import software.amazon.awssdk.services.dynamodb.model.BillingMode;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
+import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.ssm.SsmClient;
 import software.amazon.awssdk.services.ssm.model.ParameterType;
+import software.amazon.awssdk.services.sts.StsClient;
 
 /**
- * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library.
+ * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, Lambda, SES
+ * and STS, which Spring Cloud AWS does not configure here, the application reads the endpoint from a property and builds the client itself.
  */
 @SpringBootTest
-@EnableTestContainers({ContainerType.DYNAMODB, ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SNS,
-    ContainerType.SQS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.LAMBDA, ContainerType.PARAMETER_STORE, ContainerType.S3,
+    ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
 class AwsIntegrationTest {
+  @Value("${cognito.endpoint}")
+  private URI cognitoEndpoint;
   @Autowired
   private DynamoDbClient dynamoDb;
+  @Value("${lambda.endpoint}")
+  private URI lambdaEndpoint;
   @Autowired
   private S3Template s3Template;
   @Autowired
   private SecretsManagerClient secretsManager;
+  @Value("${ses.endpoint}")
+  private URI sesEndpoint;
   @Autowired
   private SnsClient sns;
   @Autowired
   private SqsTemplate sqsTemplate;
   @Autowired
   private SsmClient ssm;
+  @Value("${sts.endpoint}")
+  private URI stsEndpoint;
+
+  @Test
+  void cognitoShouldCreateAUserPool() {
+    try (CognitoIdentityProviderClient cognito = CognitoIdentityProviderClient.builder().endpointOverride(cognitoEndpoint).build()) {
+      assertNotNull(cognito.createUserPool(request -> request.poolName("customers")).userPool().id());
+    }
+  }
 
   @Test
   void dynamoDbShouldStoreAndReadAnItem() {
@@ -65,6 +87,13 @@ class AwsIntegrationTest {
     dynamoDb.putItem(request -> request.tableName("orders").item(Map.of("id", AttributeValue.fromS("1"), "state", AttributeValue.fromS("new"))));
 
     assertEquals("new", dynamoDb.getItem(request -> request.tableName("orders").key(key).consistentRead(true)).item().get("state").s());
+  }
+
+  @Test
+  void lambdaShouldListItsFunctions() {
+    try (LambdaClient lambda = LambdaClient.builder().endpointOverride(lambdaEndpoint).build()) {
+      assertNotNull(lambda.listFunctions().functions());
+    }
   }
 
   @Test
@@ -91,6 +120,21 @@ class AwsIntegrationTest {
   }
 
   @Test
+  void sesShouldSendAnEmail() {
+    try (SesV2Client ses = SesV2Client.builder().endpointOverride(sesEndpoint).build()) {
+      ses.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
+
+      assertNotNull(ses.sendEmail(request -> request
+          .fromEmailAddress("sender@example.com")
+          .destination(destination -> destination.toAddresses("receiver@example.com"))
+          .content(content -> content.simple(message -> message
+              .subject(subject -> subject.data("Greeting"))
+              .body(body -> body.text(text -> text.data("hello"))))))
+          .messageId());
+    }
+  }
+
+  @Test
   void snsShouldAcceptAMessage() {
     String topicArn = sns.createTopic(request -> request.name("events")).topicArn();
 
@@ -105,5 +149,12 @@ class AwsIntegrationTest {
 
     assertTrue(received.isPresent(), "No message arrived");
     assertEquals("order 1", received.get().getPayload());
+  }
+
+  @Test
+  void stsShouldKnowTheCaller() {
+    try (StsClient sts = StsClient.builder().endpointOverride(stsEndpoint).build()) {
+      assertTrue(sts.getCallerIdentity().account().matches("\\d{12}"));
+    }
   }
 }

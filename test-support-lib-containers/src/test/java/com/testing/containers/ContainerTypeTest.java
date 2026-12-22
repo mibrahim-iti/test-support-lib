@@ -20,12 +20,16 @@ class ContainerTypeTest {
   @Test
   void shouldKnowWhichTypesAreAwsServices() {
     Set<ContainerType> awsServices = EnumSet.of(
+        ContainerType.COGNITO,
         ContainerType.DYNAMODB,
+        ContainerType.LAMBDA,
         ContainerType.PARAMETER_STORE,
         ContainerType.S3,
         ContainerType.SECRETS_MANAGER,
+        ContainerType.SES,
         ContainerType.SNS,
-        ContainerType.SQS);
+        ContainerType.SQS,
+        ContainerType.STS);
 
     assertEquals(awsServices, ContainerType.awsServices());
     assertTrue(ContainerType.S3.isAwsService());

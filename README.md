@@ -36,6 +36,10 @@ The library currently supports the following container types:
 - **SNS** - Publish and subscribe messaging (via the Floci AWS emulator)
 - **Secrets Manager** - Secrets (via the Floci AWS emulator)
 - **Parameter Store** - Configuration parameters (via the Floci AWS emulator)
+- **STS** - Security token service (via the Floci AWS emulator)
+- **SES** - Email (via the Floci AWS emulator)
+- **Cognito** - User pools (via the Floci AWS emulator)
+- **Lambda** - Function management; running a function is not tested (via the Floci AWS emulator)
 - **WireMock** - HTTP service mocking
 
 ## Installation
@@ -153,7 +157,11 @@ public enum ContainerType {
   PARAMETER_STORE, // Parameter Store via the AWS emulator
   S3,              // S3 via the AWS emulator
   SECRETS_MANAGER, // Secrets Manager via the AWS emulator
-  SNS              // SNS via the AWS emulator
+  SNS,             // SNS via the AWS emulator
+  COGNITO,         // Cognito via the AWS emulator
+  LAMBDA,          // Lambda via the AWS emulator
+  SES,             // SES via the AWS emulator
+  STS              // STS via the AWS emulator
 }
 ```
 
@@ -164,14 +172,18 @@ For convenience, the library also provides one annotation per container type. Li
 | Annotation                      | Starts          |
 |---------------------------------|-----------------|
 | `@EnableArtemisOnlyTest`        | Artemis         |
+| `@EnableCognitoOnlyTest`        | Cognito         |
 | `@EnableDynamodbOnlyTest`       | DynamoDB        |
+| `@EnableLambdaOnlyTest`         | Lambda          |
 | `@EnableParameterStoreOnlyTest` | Parameter Store |
 | `@EnablePostgresOnlyTest`       | PostgreSQL      |
 | `@EnableRedisOnlyTest`          | Redis           |
 | `@EnableS3OnlyTest`             | S3              |
 | `@EnableSecretsManagerOnlyTest` | Secrets Manager |
+| `@EnableSesOnlyTest`            | SES             |
 | `@EnableSnsOnlyTest`            | SNS             |
 | `@EnableSqsOnlyTest`            | SQS             |
+| `@EnableStsOnlyTest`            | STS             |
 | `@EnableValkeyOnlyTest`         | Valkey          |
 | `@EnableWireMockOnlyTest`       | WireMock        |
 
@@ -257,6 +269,8 @@ A started container is announced to the application through properties, so a Spr
 - **SNS**: `spring.cloud.aws.sns.endpoint`, `sns.endpoint`, `sns.region`
 - **Secrets Manager**: `spring.cloud.aws.secretsmanager.endpoint`, `secretsmanager.endpoint`, `secretsmanager.region`
 - **Parameter Store**: `spring.cloud.aws.parameterstore.endpoint`, `parameterstore.endpoint`, `parameterstore.region`
+- **STS, SES, Cognito, Lambda**: `sts.endpoint` and `sts.region`, and the same with `ses`, `cognito` and `lambda`. The matching
+  `spring.cloud.aws.<name>.endpoint` is set as well; Spring Cloud AWS reads it where it configures the service
 - **Every AWS service**: `spring.cloud.aws.credentials.access-key`, `spring.cloud.aws.credentials.secret-key`, `spring.cloud.aws.region.static`,
   `aws.accessKeyId`, `aws.secretAccessKey`, `aws.secretKey`, `aws.region`
 - **WireMock**: `wiremock.server.port`, `wiremock.server.base-url`

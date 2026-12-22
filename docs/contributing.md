@@ -40,7 +40,8 @@ SpotBugs looks at the compiled classes of the library, not at the tests. It is s
 
 ## Adding an AWS service
 
-1. `enums/ContainerType`: a constant with `true`. Its name must be the name Spring Cloud AWS uses in `spring.cloud.aws.<name>.endpoint`.
+1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
+   `spring.cloud.aws.<name>.endpoint`.
 2. `registry/ContainerRegistry`: a `getXxx()` method.
 3. `annotations/EnableXxxOnlyTest`: the shortcut annotation.
 4. `services/ContainerProperties`: only when the service needs a property of its own, as S3 does.

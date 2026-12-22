@@ -85,8 +85,16 @@ public final class ContainerRegistry {
     return (AwsEmulatorContainer) get(awsService);
   }
 
+  public static AwsEmulatorContainer getCognito() {
+    return getAwsEmulator(ContainerType.COGNITO);
+  }
+
   public static AwsEmulatorContainer getDynamoDb() {
     return getAwsEmulator(ContainerType.DYNAMODB);
+  }
+
+  public static AwsEmulatorContainer getLambda() {
+    return getAwsEmulator(ContainerType.LAMBDA);
   }
 
   public static AwsEmulatorContainer getParameterStore() {
@@ -105,12 +113,20 @@ public final class ContainerRegistry {
     return getAwsEmulator(ContainerType.SECRETS_MANAGER);
   }
 
+  public static AwsEmulatorContainer getSes() {
+    return getAwsEmulator(ContainerType.SES);
+  }
+
   public static AwsEmulatorContainer getSns() {
     return getAwsEmulator(ContainerType.SNS);
   }
 
   public static AwsEmulatorContainer getSqs() {
     return getAwsEmulator(ContainerType.SQS);
+  }
+
+  public static AwsEmulatorContainer getSts() {
+    return getAwsEmulator(ContainerType.STS);
   }
 
   public static WireMockContainer getWireMock() {
