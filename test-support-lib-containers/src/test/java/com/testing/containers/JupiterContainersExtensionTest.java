@@ -13,6 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.extensions.JupiterContainersExtension;
 
@@ -41,9 +42,10 @@ class JupiterContainersExtensionTest {
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeAll(extensionContext));
   }
 
-  @Test
-  void shouldRejectMethodLevelOnSpringBootTest() {
-    ExtensionContext extensionContext = contextFor(SpringBootMethodLevel.class);
+  @ParameterizedTest
+  @ValueSource(classes = {SpringBootMethodLevel.class, SpringBootComposedMethodLevel.class})
+  void shouldRejectMethodLevelOnSpringBootTest(Class<?> testClass) {
+    ExtensionContext extensionContext = contextFor(testClass);
 
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeEach(extensionContext));
   }
@@ -75,6 +77,13 @@ class JupiterContainersExtensionTest {
   @SpringBootTest
   static class SpringBootMethodLevel {
     @EnableTestContainers({ContainerType.WIREMOCK})
+    void methodWithContainers() {
+    }
+  }
+
+  @SpringBootTest
+  static class SpringBootComposedMethodLevel {
+    @EnableWireMockOnlyTest
     void methodWithContainers() {
     }
   }
