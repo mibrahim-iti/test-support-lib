@@ -1,8 +1,10 @@
 package com.testing.containers.comparison;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -19,10 +21,17 @@ import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.awscore.client.builder.AwsClientBuilder;
+import software.amazon.awssdk.awscore.client.builder.AwsSyncClientBuilder;
+import software.amazon.awssdk.http.HttpExecuteRequest;
+import software.amazon.awssdk.http.HttpExecuteResponse;
 import software.amazon.awssdk.http.SdkHttpClient;
 import software.amazon.awssdk.http.SdkHttpConfigurationOption;
+import software.amazon.awssdk.http.SdkHttpMethod;
+import software.amazon.awssdk.http.SdkHttpRequest;
 import software.amazon.awssdk.http.apache.ApacheHttpClient;
 import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
 import software.amazon.awssdk.services.dynamodb.model.AttributeValue;
@@ -36,9 +45,19 @@ import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 import software.amazon.awssdk.services.dynamodb.model.StreamSpecification;
 import software.amazon.awssdk.services.dynamodb.model.StreamViewType;
 import software.amazon.awssdk.services.dynamodb.streams.DynamoDbStreamsClient;
+import software.amazon.awssdk.services.iam.IamClient;
+import software.amazon.awssdk.services.lambda.LambdaClient;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
+import software.amazon.awssdk.services.s3.presigner.S3Presigner;
+import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.sesv2.SesV2Client;
+import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.Message;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
+import software.amazon.awssdk.services.ssm.SsmClient;
+import software.amazon.awssdk.services.sts.StsClient;
 import software.amazon.awssdk.utils.AttributeMap;
 
 /**
@@ -48,9 +67,22 @@ import software.amazon.awssdk.utils.AttributeMap;
 final class AwsBackend {
   static final String GSI_NAME = "by-group";
   private static final int GATEWAY_PORT = 4566;
+  private static CognitoIdentityProviderClient cognito;
+  private static AwsCredentialsProvider credentials;
   private static DynamoDbClient dynamoDb;
   private static DynamoDbStreamsClient dynamoDbStreams;
+  private static URI endpointUri;
+  private static SdkHttpClient httpClient;
+  private static IamClient iam;
+  private static LambdaClient lambda;
+  private static S3Client s3;
+  private static S3Presigner s3Presigner;
+  private static SecretsManagerClient secretsManager;
+  private static SesV2Client sesV2;
+  private static SnsClient sns;
   private static SqsClient sqs;
+  private static SsmClient ssm;
+  private static StsClient sts;
 
   private AwsBackend() {
   }
@@ -62,6 +94,11 @@ final class AwsBackend {
       actual = supplier.get();
     }
     return actual;
+  }
+
+  static synchronized CognitoIdentityProviderClient cognito() {
+    start();
+    return cognito;
   }
 
   static String createQueue(String prefix) {
@@ -111,6 +148,29 @@ final class AwsBackend {
     return dynamoDbStreams;
   }
 
+  /**
+   * Reads an address with the HTTP client of the AWS clients, which also accepts the certificate of an emulator that serves HTTPS.
+   *
+   * @return the status code, a space and the body
+   */
+  static synchronized String httpGet(URI uri) {
+    start();
+    HttpExecuteRequest request = HttpExecuteRequest.builder().request(SdkHttpRequest.builder().uri(uri).method(SdkHttpMethod.GET).build()).build();
+    try {
+      HttpExecuteResponse response = httpClient.prepareRequest(request).call();
+      try (InputStream body = response.responseBody().orElseThrow()) {
+        return response.httpResponse().statusCode() + " " + new String(body.readAllBytes(), StandardCharsets.UTF_8);
+      }
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+  }
+
+  static synchronized IamClient iam() {
+    start();
+    return iam;
+  }
+
   static Map<String, AttributeValue> item(String pk, int sk, String groupKey) {
     return Map.of("pk", AttributeValue.fromS(pk), "sk", AttributeValue.fromN(String.valueOf(sk)), "groupKey", AttributeValue.fromS(groupKey));
   }
@@ -121,6 +181,11 @@ final class AwsBackend {
 
   static Map<String, AttributeValue> key(String pk, int sk) {
     return Map.of("pk", AttributeValue.fromS(pk), "sk", AttributeValue.fromN(String.valueOf(sk)));
+  }
+
+  static synchronized LambdaClient lambda() {
+    start();
+    return lambda;
   }
 
   static void pause(Duration duration) {
@@ -148,13 +213,52 @@ final class AwsBackend {
         .messageAttributeNames("All")).messages();
   }
 
+  static synchronized S3Client s3() {
+    start();
+    return s3;
+  }
+
+  static synchronized S3Presigner s3Presigner() {
+    start();
+    return s3Presigner;
+  }
+
+  static synchronized SecretsManagerClient secretsManager() {
+    start();
+    return secretsManager;
+  }
+
+  static synchronized SesV2Client sesV2() {
+    start();
+    return sesV2;
+  }
+
+  static synchronized SnsClient sns() {
+    start();
+    return sns;
+  }
+
   static synchronized SqsClient sqs() {
     start();
     return sqs;
   }
 
+  static synchronized SsmClient ssm() {
+    start();
+    return ssm;
+  }
+
+  static synchronized StsClient sts() {
+    start();
+    return sts;
+  }
+
   static String uniqueName(String prefix) {
     return prefix + "-" + UUID.randomUUID().toString().substring(0, 8);
+  }
+
+  private static <B extends AwsClientBuilder<B, C> & AwsSyncClientBuilder<B, C>, C> C client(B builder) {
+    return builder.endpointOverride(endpointUri).region(Region.US_EAST_1).credentialsProvider(credentials).httpClient(httpClient).build();
   }
 
   private static void start() {
@@ -163,7 +267,6 @@ final class AwsBackend {
     }
 
     String endpoint = System.getProperty("aws.backend.endpoint", "");
-    AwsCredentialsProvider credentials;
     long startedAt = System.nanoTime();
 
     if (endpoint.isBlank()) {
@@ -181,17 +284,29 @@ final class AwsBackend {
     writeStartupMillis(Duration.ofNanos(System.nanoTime() - startedAt).toMillis());
 
     // One of the emulators serves HTTPS with a certificate of its own, which is acceptable for a comparison on the local machine
-    SdkHttpClient httpClient = ApacheHttpClient.builder()
+    httpClient = ApacheHttpClient.builder()
         .buildWithDefaults(AttributeMap.builder().put(SdkHttpConfigurationOption.TRUST_ALL_CERTIFICATES, Boolean.TRUE).build());
-    URI endpointUri = URI.create(endpoint);
-    dynamoDb = DynamoDbClient.builder().endpointOverride(endpointUri).region(Region.US_EAST_1).credentialsProvider(credentials).httpClient(httpClient).build();
-    dynamoDbStreams = DynamoDbStreamsClient.builder()
+    endpointUri = URI.create(endpoint);
+    cognito = client(CognitoIdentityProviderClient.builder());
+    dynamoDbStreams = client(DynamoDbStreamsClient.builder());
+    iam = client(IamClient.builder());
+    lambda = client(LambdaClient.builder());
+    // The address of an emulator has no room for the bucket name, so the bucket goes into the path
+    s3 = client(S3Client.builder().forcePathStyle(true));
+    s3Presigner = S3Presigner.builder()
         .endpointOverride(endpointUri)
         .region(Region.US_EAST_1)
         .credentialsProvider(credentials)
-        .httpClient(httpClient)
+        .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
         .build();
-    sqs = SqsClient.builder().endpointOverride(endpointUri).region(Region.US_EAST_1).credentialsProvider(credentials).httpClient(httpClient).build();
+    secretsManager = client(SecretsManagerClient.builder());
+    sesV2 = client(SesV2Client.builder());
+    sns = client(SnsClient.builder());
+    sqs = client(SqsClient.builder());
+    ssm = client(SsmClient.builder());
+    sts = client(StsClient.builder());
+    // Assigned last, because it marks the emulator as started
+    dynamoDb = client(DynamoDbClient.builder());
   }
 
   private static void writeStartupMillis(long startupMillis) {

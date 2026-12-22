@@ -1,6 +1,6 @@
 name: AWS backend comparison
 
-# Runs the same DynamoDB and SQS operations against several AWS emulators. It is a trial on its own branch and not part of the normal build.
+# Runs the same operations of the AWS services the applications use against several AWS emulators. It is a trial on its own branch and not part of the normal build.
 on:
   push:
     branches: [ aws-backend-comparison ]
