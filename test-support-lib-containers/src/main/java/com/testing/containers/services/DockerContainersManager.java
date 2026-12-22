@@ -19,9 +19,13 @@ import com.testing.containers.registry.ContainerRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
+  // Stops containers that are still running when the JVM exits, for example after a test run was aborted
+  private static final Thread SHUTDOWN_HOOK = new Thread(ContainerRegistry::cleanup, "test-containers-shutdown");
   private static final ReentrantLock lock = new ReentrantLock(true);
 
   static {
+    Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);
+
     INIT_ACTIONS.put(ContainerType.ARTEMIS, DockerContainersManager::initArtemis);
     INIT_ACTIONS.put(ContainerType.POSTGRES, DockerContainersManager::initPostgres);
     INIT_ACTIONS.put(ContainerType.REDIS, DockerContainersManager::initRedis);
