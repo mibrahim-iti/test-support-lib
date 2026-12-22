@@ -1,0 +1,41 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Amsterdam",
+  "schedule": ["before 9am on monday"],
+  "minimumReleaseAge": "3 days",
+  "prConcurrentLimit": 5,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Container images pinned in the ContainerImage enum",
+      "managerFilePatterns": ["/(^|/)ContainerImage\\.java$/"],
+      "matchStrings": ["[A-Z_]+\\(\"(?<depName>[^\"]+)\",\\s*\"(?<currentValue>[^\"]+)\"\\)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Patch and minor updates merge by themselves once the build is green; major updates and 0.x versions wait for a person",
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchCurrentVersion": "!/^0/",
+      "automerge": true
+    },
+    {
+      "description": "LocalStack images newer than 4.14.0 do not start without an auth token",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["localstack/localstack"],
+      "enabled": false
+    },
+    {
+      "description": "The WireMock image and the WireMock client move together",
+      "matchPackageNames": ["wiremock/wiremock", "org.wiremock:wiremock"],
+      "groupName": "wiremock"
+    },
+    {
+      "description": "One pull request for all GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "groupName": "github actions"
+    }
+  ]
+}
