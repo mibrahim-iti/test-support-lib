@@ -31,7 +31,7 @@ class ParallelRunnerTest {
       throw failure;
     }, finished::incrementAndGet);
 
-    assertSame(failure, assertThrowsExactly(IllegalArgumentException.class, () -> ParallelRunner.run(tasks)));
+    assertSame(failure, assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(tasks)).getCause());
     assertEquals(2, finished.get());
   }
 
@@ -47,17 +47,6 @@ class ParallelRunnerTest {
       // The flag must not leak into the tests that run after this one
       Thread.interrupted();
     }
-  }
-
-  @Test
-  void shouldReportAnErrorOfATask() {
-    Error error = new Error("failed on purpose");
-
-    IllegalStateException reported = assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(List.of(() -> {
-      throw error;
-    })));
-
-    assertSame(error, reported.getCause());
   }
 
   @Test

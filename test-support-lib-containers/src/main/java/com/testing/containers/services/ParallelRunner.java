@@ -19,8 +19,8 @@ public final class ParallelRunner {
   /**
    * Runs the tasks and returns when every task has ended. A task that fails does not stop the others.
    *
-   * @throws RuntimeException the failure of the first task in the list that failed
-   * @throws IllegalStateException when the calling thread is interrupted while it waits, or when a task ends with an {@link Error}
+   * @throws IllegalStateException when a task failed, with the failure of the first such task in the list as its cause, or when the calling thread is
+   *     interrupted while it waits
    */
   public static void run(List<Runnable> tasks) {
     try (ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor()) {
@@ -35,10 +35,7 @@ public final class ParallelRunner {
       Thread.currentThread().interrupt();
       throw new IllegalStateException("Interrupted while the tasks were running", e);
     } catch (ExecutionException e) {
-      if (e.getCause() instanceof RuntimeException failure) {
-        throw failure;
-      }
-      throw new IllegalStateException("A task ended with an error", e.getCause());
+      throw new IllegalStateException("A task failed: " + e.getCause(), e.getCause());
     }
   }
 }
