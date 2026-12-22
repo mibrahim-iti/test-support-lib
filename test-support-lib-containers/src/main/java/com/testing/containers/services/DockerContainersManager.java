@@ -19,8 +19,10 @@ import com.testing.containers.registry.SystemPropertyRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
-  private static final String MIXED_SETTINGS = LibrarySettings.KEEP_CONTAINERS + " is false for the test class that ends now, and an earlier test class kept"
-      + " its containers. The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml";
+  private static final String MIXED_SETTINGS = """
+      %s is false for the test class that ends now, and an earlier test class kept its containers. \
+      The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml\
+      """.formatted(LibrarySettings.KEEP_CONTAINERS);
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
   private static final Thread SHUTDOWN_HOOK = new Thread(ContainerRegistry::cleanup, "test-containers-shutdown");
   private static final ReentrantLock lock = new ReentrantLock(true);

@@ -16,8 +16,108 @@ import java.util.stream.Stream;
  * <pre>java load-test/Generate.java &lt;number of classes&gt; &lt;seed&gt;</pre>
  *
  * The same numbers give the same classes, so a failure can be repeated. The classes are not committed.
+ * <p>
+ * Each kind of scenario is a template below. A template names the parts that differ from class to class as <code>${part}</code>, and {@link #fill} puts them
+ * in.
  */
 public final class Generate {
+  private static final String CLASS_LEVEL = """
+      ${annotations}class ${name} {
+        private static final Set<ContainerType> ADDED = ${added};
+        private static final String OWNER = "${name}";
+        private static final Set<ContainerType> TYPES = ${types};
+
+      ${context}  @Test
+        void shouldSeeExactlyItsContainers() {
+          ${verify}TYPES, ADDED);
+          Seen.check(OWNER, TYPES, ${fresh});
+        }
+
+        @Test
+        void shouldSeeThemInAnotherMethodAsWell() {
+          ${verify}TYPES, ADDED);
+          Seen.check(OWNER, TYPES, ${fresh});
+        }
+      ${wireMockTests}${nestedClasses}}
+      """;
+  private static final String CONTEXT_FIELD = """
+        @Autowired
+        private ApplicationContext context;
+
+      """;
+  private static final String HEADER = """
+      package com.testing.loadtest.generated;
+
+      import static org.junit.jupiter.api.Assertions.assertEquals;
+
+      import java.util.EnumSet;
+      import java.util.Set;
+
+      import org.junit.jupiter.api.Nested;
+      import org.junit.jupiter.api.Test;
+      import org.springframework.beans.factory.annotation.Autowired;
+      import org.springframework.boot.test.context.SpringBootTest;
+      import org.springframework.context.ApplicationContext;
+
+      import com.testing.containers.annotations.*;
+      import com.testing.containers.enums.ContainerType;
+      import com.testing.loadtest.Probe;
+      import com.testing.loadtest.Seen;
+
+      """;
+  private static final String METHOD_LEVEL = """
+      class ${name} {
+        private static final Set<ContainerType> NONE = EnumSet.noneOf(ContainerType.class);
+
+        @Test
+      ${firstAnnotations}  void shouldStartTheContainersOfThisMethod() {
+          Probe.verify(${first}, NONE);
+          Seen.check("${name}#first", ${first}, ${fresh});
+        }
+
+        @Test
+      ${secondAnnotations}  void shouldStartTheContainerOfTheShortcut() {
+          Probe.verify(${second}, NONE);
+          Seen.check("${name}#second", ${second}, false);
+        }
+
+        @Test
+        void shouldStartNothingForAMethodWithoutAnnotation() {
+          Probe.verify(NONE, NONE);
+        }
+      }
+      """;
+  private static final String NESTED_CLASSES = """
+
+        @Nested
+        class UsesTheContainersOfTheOuterClass {
+          @Test
+          void shouldSeeTheContainersOfTheOuterClass() {
+            ${verify}TYPES, ADDED);
+            Seen.check(OWNER, TYPES, ${fresh});
+          }
+        }
+
+        @Nested
+      ${addedAnnotations}  class AddsAContainer {
+          @Test
+          void shouldSeeItsOwnContainerAndTheOnesOfTheOuterClass() {
+            ${verify}${withAdded}, EnumSet.noneOf(ContainerType.class));
+            Seen.check(OWNER, TYPES, ${fresh});
+            Seen.check(OWNER + "/added", ADDED, false);
+          }
+        }
+      """;
+  private static final String NO_CONTAINERS = """
+      ${annotations}class ${name} {
+        private static final Set<ContainerType> NONE = EnumSet.noneOf(ContainerType.class);
+
+      ${context}  @Test
+        void shouldSeeNoContainer() {
+          ${verify}NONE, NONE);
+        }
+      }
+      """;
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "com", "testing", "loadtest", "generated");
   private static final Map<String, String> SHORTCUTS = Map.of(
       "ARTEMIS", "EnableArtemisOnlyTest",
@@ -31,6 +131,20 @@ public final class Generate {
   // Artemis is the slowest to start, so it appears once; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
       "S3", "S3", "STS", "STS", "ARTEMIS");
+  private static final String WIREMOCK_TESTS = """
+
+        @Test
+        void shouldAnswerWithTheStubOfTheClass() {
+          assertEquals(201, Probe.status("/api/${name}"));
+          assertEquals(404, Probe.status("/api/of-another-class"));
+        }
+
+        @Test
+        @WireMockConfig(path = "/api/${name}", status = 503)
+        void shouldAnswerWithTheStubOfTheMethod() {
+          assertEquals(503, Probe.status("/api/${name}"));
+        }
+      """;
 
   private final Random random;
 
@@ -55,21 +169,32 @@ public final class Generate {
     for (int number = 1; number <= classes; number++) {
       generate.writeScenario(number);
     }
-    System.out.println("Wrote " + classes + " scenarios with seed " + seed + " to " + OUTPUT);
+    System.out.println("Wrote %d scenarios with seed %d to %s".formatted(classes, seed, OUTPUT));
   }
 
-  private static String annotation(List<String> types, boolean shortcuts, String indent) {
+  /**
+   * The annotations that enable the given types, each on a line of its own: one {@code @EnableTestContainers}, or a shortcut annotation per type.
+   */
+  private static String enabling(List<String> types, boolean shortcuts, String indent) {
     if (shortcuts) {
-      return types.stream().map(type -> indent + "@" + SHORTCUTS.get(type) + "\n").collect(Collectors.joining());
+      return types.stream().map(type -> "%s@%s\n".formatted(indent, SHORTCUTS.get(type))).collect(Collectors.joining());
     }
-    return indent + "@EnableTestContainers({" + types.stream().map(type -> "ContainerType." + type).collect(Collectors.joining(", ")) + "})\n";
+    return "%s@EnableTestContainers({%s})\n".formatted(indent, typeList(types));
   }
 
   private static String enumSet(List<String> types) {
-    if (types.isEmpty()) {
-      return "EnumSet.noneOf(ContainerType.class)";
+    return types.isEmpty() ? "EnumSet.noneOf(ContainerType.class)" : "EnumSet.of(%s)".formatted(typeList(types));
+  }
+
+  /**
+   * Puts the values into a template, each in place of its <code>${name}</code>.
+   */
+  private static String fill(String template, Map<String, String> values) {
+    String filled = template;
+    for (Map.Entry<String, String> value : values.entrySet()) {
+      filled = filled.replace("${%s}".formatted(value.getKey()), value.getValue());
     }
-    return "EnumSet.of(" + types.stream().map(type -> "ContainerType." + type).collect(Collectors.joining(", ")) + ")";
+    return filled;
   }
 
   private static boolean fits(String type, List<String> types) {
@@ -78,27 +203,8 @@ public final class Generate {
     return !types.contains(type) && !otherCache;
   }
 
-  private static String header() {
-    return """
-        package com.testing.loadtest.generated;
-
-        import static org.junit.jupiter.api.Assertions.assertEquals;
-
-        import java.util.EnumSet;
-        import java.util.Set;
-
-        import org.junit.jupiter.api.Nested;
-        import org.junit.jupiter.api.Test;
-        import org.springframework.beans.factory.annotation.Autowired;
-        import org.springframework.boot.test.context.SpringBootTest;
-        import org.springframework.context.ApplicationContext;
-
-        import com.testing.containers.annotations.*;
-        import com.testing.containers.enums.ContainerType;
-        import com.testing.loadtest.Probe;
-        import com.testing.loadtest.Seen;
-
-        """;
+  private static String typeList(List<String> types) {
+    return types.stream().map("ContainerType."::concat).collect(Collectors.joining(", "));
   }
 
   /**
@@ -110,41 +216,30 @@ public final class Generate {
     boolean fresh = random.nextInt(10) == 0;
     boolean nested = random.nextInt(4) == 0;
     List<String> added = nested ? pick(1, types) : List.of();
-    String verify = spring ? "Probe.verifySpring(context, " : "Probe.verify(";
-    String check = verify + "TYPES, ADDED);\n      Seen.check(OWNER, TYPES, " + fresh + ");\n";
+    boolean shortcuts = types.size() <= 2 && random.nextBoolean();
+    boolean wireMock = types.contains("WIREMOCK");
+    List<String> withAdded = Stream.concat(types.stream(), added.stream()).toList();
 
-    StringBuilder source = new StringBuilder(header());
-    source.append(spring ? "@SpringBootTest\n" : "");
-    source.append(annotation(types, types.size() <= 2 && random.nextBoolean(), ""));
-    source.append(fresh ? "@FreshContainers\n" : "");
-    source.append(types.contains("WIREMOCK") ? "@WireMockConfig(path = \"/api/" + name + "\", status = 201)\n" : "");
-    source.append("class ").append(name).append(" {\n");
-    source.append("  private static final Set<ContainerType> ADDED = ").append(enumSet(added)).append(";\n");
-    source.append("  private static final String OWNER = \"").append(name).append("\";\n");
-    source.append("  private static final Set<ContainerType> TYPES = ").append(enumSet(types)).append(";\n\n");
-    source.append(spring ? "  @Autowired\n  private ApplicationContext context;\n\n" : "");
-    source.append("  @Test\n  void shouldSeeExactlyItsContainers() {\n    ").append(check.replace("\n      ", "\n    ")).append("  }\n\n");
-    source.append("  @Test\n  void shouldSeeThemInAnotherMethodAsWell() {\n    ").append(check.replace("\n      ", "\n    ")).append("  }\n");
-    if (types.contains("WIREMOCK")) {
-      source.append("\n  @Test\n  void shouldAnswerWithTheStubOfTheClass() {\n");
-      source.append("    assertEquals(201, Probe.status(\"/api/").append(name).append("\"));\n");
-      source.append("    assertEquals(404, Probe.status(\"/api/of-another-class\"));\n  }\n");
-      source.append("\n  @Test\n  @WireMockConfig(path = \"/api/").append(name).append("\", status = 503)\n");
-      source.append("  void shouldAnswerWithTheStubOfTheMethod() {\n");
-      source.append("    assertEquals(503, Probe.status(\"/api/").append(name).append("\"));\n  }\n");
-    }
-    if (nested) {
-      List<String> withAdded = new ArrayList<>(types);
-      withAdded.addAll(added);
-      source.append("\n  @Nested\n  class UsesTheContainersOfTheOuterClass {\n    @Test\n    void shouldSeeTheContainersOfTheOuterClass() {\n      ");
-      source.append(check).append("    }\n  }\n");
-      source.append("\n  @Nested\n").append(annotation(added, true, "  ")).append("  class AddsAContainer {\n");
-      source.append("    @Test\n    void shouldSeeItsOwnContainerAndTheOnesOfTheOuterClass() {\n      ");
-      source.append(verify).append(enumSet(withAdded)).append(", EnumSet.noneOf(ContainerType.class));\n");
-      source.append("      Seen.check(OWNER, TYPES, ").append(fresh).append(");\n");
-      source.append("      Seen.check(OWNER + \"/added\", ADDED, false);\n    }\n  }\n");
-    }
-    return source.append("}\n").toString();
+    Map<String, String> common = Map.of(
+        "name", name,
+        "fresh", String.valueOf(fresh),
+        "verify", spring ? "Probe.verifySpring(context, " : "Probe.verify(");
+    String annotations = String.join("",
+        spring ? "@SpringBootTest\n" : "",
+        enabling(types, shortcuts, ""),
+        fresh ? "@FreshContainers\n" : "",
+        wireMock ? "@WireMockConfig(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
+    String nestedClasses = nested
+        ? fill(fill(NESTED_CLASSES, Map.of("addedAnnotations", enabling(added, true, "  "), "withAdded", enumSet(withAdded))), common)
+        : "";
+
+    return HEADER.concat(fill(fill(CLASS_LEVEL, Map.of(
+        "annotations", annotations,
+        "added", enumSet(added),
+        "types", enumSet(types),
+        "context", spring ? CONTEXT_FIELD : "",
+        "wireMockTests", wireMock ? WIREMOCK_TESTS : "",
+        "nestedClasses", nestedClasses)), common));
   }
 
   /**
@@ -155,33 +250,26 @@ public final class Generate {
     List<String> second = pick(1, List.of());
     boolean fresh = random.nextInt(10) == 0;
 
-    StringBuilder source = new StringBuilder(header());
-    source.append("class ").append(name).append(" {\n");
-    source.append("  private static final Set<ContainerType> NONE = EnumSet.noneOf(ContainerType.class);\n\n");
-    source.append("  @Test\n").append(annotation(first, false, "  ")).append(fresh ? "  @FreshContainers\n" : "");
-    source.append("  void shouldStartTheContainersOfThisMethod() {\n");
-    source.append("    Probe.verify(").append(enumSet(first)).append(", NONE);\n");
-    source.append("    Seen.check(\"").append(name).append("#first\", ").append(enumSet(first)).append(", ").append(fresh).append(");\n  }\n\n");
-    source.append("  @Test\n").append(annotation(second, true, "  "));
-    source.append("  void shouldStartTheContainerOfTheShortcut() {\n");
-    source.append("    Probe.verify(").append(enumSet(second)).append(", NONE);\n");
-    source.append("    Seen.check(\"").append(name).append("#second\", ").append(enumSet(second)).append(", false);\n  }\n\n");
-    source.append("  @Test\n  void shouldStartNothingForAMethodWithoutAnnotation() {\n    Probe.verify(NONE, NONE);\n  }\n");
-    return source.append("}\n").toString();
+    return HEADER.concat(fill(METHOD_LEVEL, Map.of(
+        "name", name,
+        "first", enumSet(first),
+        "firstAnnotations", enabling(first, false, "  ").concat(fresh ? "  @FreshContainers\n" : ""),
+        "fresh", String.valueOf(fresh),
+        "second", enumSet(second),
+        "secondAnnotations", enabling(second, true, "  "))));
   }
 
   /**
    * A class that asks for no container: without any annotation, with the empty annotation, or a Spring test class without containers.
    */
   private String noContainers(String name, int variant) {
-    StringBuilder source = new StringBuilder(header());
-    source.append(variant == 1 ? "@EnableTestContainers\n" : "").append(variant == 2 ? "@SpringBootTest\n" : "");
-    source.append("class ").append(name).append(" {\n");
-    source.append("  private static final Set<ContainerType> NONE = EnumSet.noneOf(ContainerType.class);\n\n");
-    source.append(variant == 2 ? "  @Autowired\n  private ApplicationContext context;\n\n" : "");
-    source.append("  @Test\n  void shouldSeeNoContainer() {\n    ");
-    source.append(variant == 2 ? "Probe.verifySpring(context, NONE, NONE);\n" : "Probe.verify(NONE, NONE);\n").append("  }\n");
-    return source.append("}\n").toString();
+    boolean spring = variant == 2;
+
+    return HEADER.concat(fill(NO_CONTAINERS, Map.of(
+        "name", name,
+        "annotations", List.of("", "@EnableTestContainers\n", "@SpringBootTest\n").get(variant),
+        "context", spring ? CONTEXT_FIELD : "",
+        "verify", spring ? "Probe.verifySpring(context, " : "Probe.verify(")));
   }
 
   /**
@@ -205,24 +293,23 @@ public final class Generate {
 
   private void writeScenario(int number) throws IOException {
     int kind = random.nextInt(100);
-    String prefix = String.format("Scenario%04d", number);
     String name;
     String source;
 
     if (kind < 35) {
-      name = prefix + "PlainClassTest";
+      name = "Scenario%04dPlainClassTest".formatted(number);
       source = classLevel(name, false);
     } else if (kind < 65) {
-      name = prefix + "SpringClassTest";
+      name = "Scenario%04dSpringClassTest".formatted(number);
       source = classLevel(name, true);
     } else if (kind < 85) {
-      name = prefix + "MethodLevelTest";
+      name = "Scenario%04dMethodLevelTest".formatted(number);
       source = methodLevel(name);
     } else {
       int variant = kind % 3;
-      name = prefix + List.of("NoAnnotationTest", "EmptyAnnotationTest", "SpringWithoutContainersTest").get(variant);
+      name = "Scenario%04d%s".formatted(number, List.of("NoAnnotationTest", "EmptyAnnotationTest", "SpringWithoutContainersTest").get(variant));
       source = noContainers(name, variant);
     }
-    Files.writeString(OUTPUT.resolve(name + ".java"), source);
+    Files.writeString(OUTPUT.resolve("%s.java".formatted(name)), source);
   }
 }

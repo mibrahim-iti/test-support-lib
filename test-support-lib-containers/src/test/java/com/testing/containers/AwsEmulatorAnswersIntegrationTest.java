@@ -36,8 +36,14 @@ import software.amazon.awssdk.services.sts.StsClient;
  */
 @EnableTestContainers({ContainerType.COGNITO, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES, ContainerType.SQS, ContainerType.STS})
 class AwsEmulatorAnswersIntegrationTest {
-  private static final String LAMBDA_MAY_ASSUME_THE_ROLE = "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\","
-      + "\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}";
+  private static final String LAMBDA_MAY_ASSUME_THE_ROLE = """
+      {
+        "Version": "2012-10-17",
+        "Statement": [
+          {"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}
+        ]
+      }
+      """;
 
   private static byte[] zippedFunction() {
     ByteArrayOutputStream bytes = new ByteArrayOutputStream();
