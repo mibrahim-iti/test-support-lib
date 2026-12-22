@@ -224,16 +224,20 @@ A started container is announced to the application through properties, so a Spr
 
 - **PostgreSQL**: `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`
 - **Redis and Valkey**: `spring.data.redis.host`, `spring.data.redis.port`, `spring.redis.host`, `spring.redis.port`
-- **Artemis**: `spring.artemis.mode`, `spring.artemis.host`, `spring.artemis.port`, `spring.artemis.user`, `spring.artemis.password`,
-  `spring.artemis.broker-url`
+- **Artemis**: `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, `spring.artemis.host`,
+  `spring.artemis.port`
 - **DynamoDB**: `spring.cloud.aws.dynamodb.endpoint`, `dynamodb.endpoint`, `dynamodb.region`
 - **SQS**: `spring.cloud.aws.sqs.endpoint`, `sqs.endpoint`, `sqs.region`
 - **S3**: `spring.cloud.aws.s3.endpoint`, `spring.cloud.aws.s3.path-style-access-enabled`, `s3.endpoint`, `s3.region`
 - **SNS**: `spring.cloud.aws.sns.endpoint`, `sns.endpoint`, `sns.region`
 - **Secrets Manager**: `spring.cloud.aws.secretsmanager.endpoint`, `secretsmanager.endpoint`, `secretsmanager.region`
 - **Parameter Store**: `spring.cloud.aws.parameterstore.endpoint`, `parameterstore.endpoint`, `parameterstore.region`
-- **Every AWS service**: `aws.accessKeyId`, `aws.secretKey`, `aws.region`
-- **WireMock**: `wiremock.server.port`
+- **Every AWS service**: `spring.cloud.aws.credentials.access-key`, `spring.cloud.aws.credentials.secret-key`, `spring.cloud.aws.region.static`,
+  `aws.accessKeyId`, `aws.secretAccessKey`, `aws.secretKey`, `aws.region`
+- **WireMock**: `wiremock.server.port`, `wiremock.server.base-url`
+
+Each property is set twice with the same value: as a system property, and in the Spring context of a `@SpringBootTest` class. When the containers stop,
+the system properties go back to what they were before, so a later test class does not see the address of a container that no longer runs.
 
 ### Rules
 

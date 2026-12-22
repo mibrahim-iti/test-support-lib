@@ -2,6 +2,7 @@ package com.testing.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -56,6 +57,22 @@ class DockerContainersManagerIntegrationTest {
     assertEquals("test", dynamoDbContainer.getSecretKey());
     String expectedEndpoint = "http://" + dynamoDbContainer.getHost() + ":" + dynamoDbContainer.getMappedPort(AwsEmulatorContainer.PORT);
     assertEquals(expectedEndpoint, dynamoDbContainer.getEndpoint().toString());
+  }
+
+  @Test
+  void shouldRemoveThePropertiesWhenTheContainersStop() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK, ContainerType.SQS));
+    String baseUrl = ContainerRegistry.getWireMock().getBaseUrl();
+    assertEquals(baseUrl, System.getProperty("wiremock.server.base-url"));
+    assertEquals(String.valueOf(ContainerRegistry.getWireMock().getPort()), System.getProperty("wiremock.server.port"));
+    assertEquals(ContainerRegistry.getSqs().getEndpoint().toString(), System.getProperty("spring.cloud.aws.sqs.endpoint"));
+
+    ContainerRegistry.cleanup();
+
+    assertNull(System.getProperty("wiremock.server.base-url"));
+    assertNull(System.getProperty("wiremock.server.port"));
+    assertNull(System.getProperty("spring.cloud.aws.sqs.endpoint"));
+    assertNull(System.getProperty("aws.secretAccessKey"));
   }
 
   @Test

@@ -31,6 +31,25 @@ class AwsServicesIntegrationTest {
       assertEquals("us-east-1", properties.get(service + ".region"));
     }
     assertEquals("true", System.getProperty("spring.cloud.aws.s3.path-style-access-enabled"));
+    assertEquals("true", properties.get("spring.cloud.aws.s3.path-style-access-enabled"));
+  }
+
+  @Test
+  void shouldAnnounceTheCredentialsAndTheRegion() {
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties();
+    Map<String, String> expected = Map.of(
+        "spring.cloud.aws.credentials.access-key", "test",
+        "spring.cloud.aws.credentials.secret-key", "test",
+        "spring.cloud.aws.region.static", "us-east-1",
+        "aws.accessKeyId", "test",
+        "aws.secretAccessKey", "test",
+        "aws.secretKey", "test",
+        "aws.region", "us-east-1");
+
+    expected.forEach((name, value) -> {
+      assertEquals(value, System.getProperty(name), name);
+      assertEquals(value, properties.get(name), name);
+    });
   }
 
   @Test

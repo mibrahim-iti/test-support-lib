@@ -1,0 +1,40 @@
+package com.testing.containers.registry;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
+/**
+ * Sets system properties for the running containers and remembers what was there before, so the properties can be put back when the containers stop. Without
+ * that, a later test class would still see the addresses of containers that no longer run.
+ */
+public final class SystemPropertyRegistry {
+  private static final ConcurrentMap<String, Optional<String>> previousValues = new ConcurrentHashMap<>();
+
+  private SystemPropertyRegistry() {
+    throw new IllegalStateException("You must not instantiate that class");
+  }
+
+  /**
+   * Puts every property back to the value it had before it was first set here, and removes the ones that did not exist.
+   */
+  public static void restore() {
+    previousValues.forEach((name, previousValue) -> {
+      if (previousValue.isPresent()) {
+        System.setProperty(name, previousValue.get());
+      } else {
+        System.clearProperty(name);
+      }
+    });
+    previousValues.clear();
+  }
+
+  public static void set(Map<String, String> properties) {
+    properties.forEach((name, value) -> {
+      // Only the value from before the first change is the one to go back to
+      previousValues.computeIfAbsent(name, key -> Optional.ofNullable(System.getProperty(key)));
+      System.setProperty(name, value);
+    });
+  }
+}
