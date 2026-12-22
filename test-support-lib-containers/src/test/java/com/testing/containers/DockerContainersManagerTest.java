@@ -3,6 +3,7 @@ package com.testing.containers;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
+import java.lang.reflect.Field;
 import java.util.EnumSet;
 import java.util.Set;
 
@@ -13,6 +14,16 @@ import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
 
 class DockerContainersManagerTest {
+  @Test
+  void shouldRegisterShutdownHook() throws ReflectiveOperationException {
+    Field field = DockerContainersManager.class.getDeclaredField("SHUTDOWN_HOOK");
+    field.setAccessible(true);
+    Thread shutdownHook = (Thread) field.get(null);
+
+    // The JVM refuses to register the same hook twice, so this failure proves that the hook is registered
+    assertThrowsExactly(IllegalArgumentException.class, () -> Runtime.getRuntime().addShutdownHook(shutdownHook));
+  }
+
   @Test
   void shouldRejectRedisTogetherWithValkeyBeforeStartingAnything() {
     Set<ContainerType> containerTypes = EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY, ContainerType.POSTGRES);
