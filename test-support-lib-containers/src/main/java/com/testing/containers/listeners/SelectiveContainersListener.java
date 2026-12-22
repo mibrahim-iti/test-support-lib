@@ -1,7 +1,5 @@
 package com.testing.containers.listeners;
 
-import java.util.Arrays;
-import java.util.EnumSet;
 import java.util.Objects;
 
 import org.springframework.core.annotation.AnnotationUtils;
@@ -45,7 +43,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
     EnableTestContainers annotation = AnnotationUtils.findAnnotation(testContext.getTestClass(), EnableTestContainers.class);
 
     if (Objects.nonNull(annotation)) {
-      DockerContainersManager.init(EnumSet.copyOf(Arrays.asList(annotation.value())));
+      DockerContainersManager.init(ContainerType.setOf(annotation.value()));
 
       if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
         AnnotationConfigRegistry.registerWireMockConfig(annotation.wireMockConfig());
@@ -59,7 +57,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
     EnableTestContainers annotation = AnnotationUtils.findAnnotation(testContext.getTestMethod(), EnableTestContainers.class);
 
     if (Objects.nonNull(annotation)) {
-      DockerContainersManager.init(EnumSet.copyOf(Arrays.asList(annotation.value())));
+      DockerContainersManager.init(ContainerType.setOf(annotation.value()));
     }
   }
 
