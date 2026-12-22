@@ -1,0 +1,4 @@
+spring:
+  main:
+    # A test starts only the containers it needs, so the context must not build the beans for the others, for example a data source without a database
+    lazy-initialization: true
