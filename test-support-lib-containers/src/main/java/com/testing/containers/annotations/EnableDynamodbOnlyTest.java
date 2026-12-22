@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 import com.testing.containers.enums.ContainerType;
 
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.TYPE)
+@Target({ElementType.TYPE, ElementType.METHOD})
 @EnableTestContainers({ContainerType.DYNAMODB})
 public @interface EnableDynamodbOnlyTest {
 }
