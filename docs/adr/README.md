@@ -17,6 +17,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 11  | [Enabling annotations next to each other add up](0011-enabling-annotations-add-up.md)                     |
 | 12  | [Containers live until the outermost annotated class ends](0012-containers-until-the-outermost-class-ends.md) |
 | 13  | [Containers can be kept for the whole test run](0013-kept-containers.md)                                  |
+| 14  | [A test class can ask for fresh containers](0014-fresh-containers.md)                                     |
 
 ## Adding a record
 

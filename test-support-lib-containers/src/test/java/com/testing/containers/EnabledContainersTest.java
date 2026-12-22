@@ -16,6 +16,7 @@ import com.testing.containers.annotations.EnableRedisOnlyTest;
 import com.testing.containers.annotations.EnableS3OnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
+import com.testing.containers.annotations.FreshContainers;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.services.EnabledContainers;
@@ -31,6 +32,15 @@ class EnabledContainersTest {
     List<WireMockConfig> wireMockConfigs = EnabledContainers.wireMockConfigsOf(DirectAndShortcut.class);
     assertEquals(1, wireMockConfigs.size());
     assertEquals("/api/direct", wireMockConfigs.get(0).path());
+  }
+
+  @Test
+  void shouldAskForFreshContainersOnlyWithTheAnnotation() throws NoSuchMethodException {
+    assertTrue(EnabledContainers.asksForFreshContainers(Fresh.class));
+    assertTrue(EnabledContainers.asksForFreshContainers(InheritsFresh.class));
+    assertTrue(EnabledContainers.asksForFreshContainers(Fresh.class.getDeclaredMethod("methodWithFreshContainers")));
+    assertFalse(EnabledContainers.asksForFreshContainers(TwoShortcuts.class));
+    assertFalse(EnabledContainers.asksForFreshContainers(NoAnnotation.class.getDeclaredMethod("methodWithTwoShortcuts")));
   }
 
   @Test
@@ -118,6 +128,18 @@ class EnabledContainersTest {
 
   @EnableRedisOnlyTest
   static class ReplacesTwoShortcuts extends TwoShortcuts {
+  }
+
+  @EnablePostgresOnlyTest
+  @FreshContainers
+  static class Fresh {
+    @EnableS3OnlyTest
+    @FreshContainers
+    void methodWithFreshContainers() {
+    }
+  }
+
+  static class InheritsFresh extends Fresh {
   }
 
   @EnableTestContainers(value = {ContainerType.WIREMOCK}, wireMockConfig = @WireMockConfig(path = "/api/direct"))

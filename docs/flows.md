@@ -76,7 +76,11 @@ test class stops what did start.
 With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.release()` does not stop the containers.
 `LibrarySettings` finds the setting in a system property, in the `Environment` of a Spring test class or in a file of the library. It empties the
 WireMock container, marks every container as not in use and puts the system properties back. `init()` of the next test class finds a kept container
-through `ContainerRegistry.findRunning()` and sets its properties again. The Spring listener then does not discard the application context.
+through `ContainerRegistry.findRunning()` and sets its properties again. The Spring listener then does not discard the application context; it
+remembers the test class in `KeptApplicationContexts`.
+
+For a class with `@FreshContainers`, `init()` first replaces the kept containers of the types the class asks for: `KeptApplicationContexts.discard()`
+closes the contexts that were built with them, `ContainerRegistry.stop()` stops them, and the normal start follows.
 
 If a container cannot be stopped, the cleanup still stops the others, forgets all of them and puts the system properties back. Then it throws an
 `IllegalStateException` with the first failure as its cause and the further ones as suppressed exceptions.

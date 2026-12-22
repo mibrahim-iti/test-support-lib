@@ -1,5 +1,6 @@
 package com.testing.containers.listeners;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -10,6 +11,7 @@ import org.springframework.test.context.TestExecutionListener;
 
 import com.testing.containers.services.DockerContainersManager;
 import com.testing.containers.services.EnabledContainers;
+import com.testing.containers.services.KeptApplicationContexts;
 import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
@@ -38,18 +40,23 @@ public class SelectiveContainersListener implements TestExecutionListener {
       return;
     }
 
+    List<TestContext> endedClasses = new ArrayList<>(endedNestedClasses);
+    endedNestedClasses.clear();
+    if (EnabledContainers.isPresent(testClass)) {
+      endedClasses.add(testContext);
+    }
+
     // A context holds the addresses of containers that stop here, so it must not be reused from the context cache. Kept containers keep their addresses,
-    // and Spring can hand the context to the next test class with the same configuration.
+    // and Spring can hand the context to the next test class with the same configuration, until one of those containers is replaced.
     Optional<Boolean> keepContainers = keepContainersSetting(testContext);
-    if (!DockerContainersManager.keepsContainers(keepContainers)) {
-      if (EnabledContainers.isPresent(testClass)) {
-        testContext.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
-      }
-      for (TestContext endedNestedClass : endedNestedClasses) {
-        endedNestedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+    boolean containersAreKept = DockerContainersManager.keepsContainers(keepContainers);
+    for (TestContext endedClass : endedClasses) {
+      if (containersAreKept) {
+        KeptApplicationContexts.remember(endedClass, EnabledContainers.typesOfClassAndEnclosingClasses(endedClass.getTestClass()));
+      } else {
+        endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
       }
     }
-    endedNestedClasses.clear();
 
     DockerContainersManager.release(keepContainers);
   }
@@ -70,7 +77,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
     if (EnabledContainers.isPresent(testClass) || EnabledContainers.isPresentOnEnclosingClass(testClass)) {
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
-      DockerContainersManager.init(EnabledContainers.typesOf(testClass));
+      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
       WireMockStubs.apply(testClass);
     }
   }
@@ -78,7 +85,8 @@ public class SelectiveContainersListener implements TestExecutionListener {
   @Override
   public void beforeTestMethod(TestContext testContext) {
     if (EnabledContainers.isPresent(testContext.getTestMethod())) {
-      DockerContainersManager.init(EnabledContainers.typesOf(testContext.getTestMethod()));
+      Method testMethod = testContext.getTestMethod();
+      DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
       WireMockStubs.apply(testContext.getTestMethod());
     } else {
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method

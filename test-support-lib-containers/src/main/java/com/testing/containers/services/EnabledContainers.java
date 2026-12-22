@@ -9,10 +9,12 @@ import java.util.Set;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Nested;
+import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
 
 import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.annotations.FreshContainers;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.enums.ContainerType;
 
@@ -23,6 +25,13 @@ import com.testing.containers.enums.ContainerType;
 public final class EnabledContainers {
   private EnabledContainers() {
     throw new IllegalStateException("You must not instantiate that class");
+  }
+
+  /**
+   * Whether the class or method carries {@link FreshContainers}, directly, through a composed annotation or through a superclass.
+   */
+  public static boolean asksForFreshContainers(AnnotatedElement testClassOrMethod) {
+    return AnnotatedElementUtils.hasAnnotation(testClassOrMethod, FreshContainers.class);
   }
 
   /**
