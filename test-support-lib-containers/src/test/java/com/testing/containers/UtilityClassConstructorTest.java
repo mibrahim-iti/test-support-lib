@@ -19,7 +19,8 @@ class UtilityClassConstructorTest {
       "com.testing.containers.registry.AnnotationConfigRegistry",
       "com.testing.containers.registry.ContainerRegistry",
       "com.testing.containers.services.DockerContainersManager",
-      "com.testing.containers.services.PropertyConfigurationService"
+      "com.testing.containers.services.PropertyConfigurationService",
+      "com.testing.containers.services.WireMockStubs"
   })
   void shouldRefuseToBeInstantiated(String className) throws ReflectiveOperationException {
     Constructor<?> constructor = Class.forName(className).getDeclaredConstructor();

@@ -17,6 +17,7 @@ import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
+import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
   private boolean classLevelUsed = false;
@@ -56,6 +57,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       classLevelUsed = true;
       Set<ContainerType> containerTypes = ContainerType.setOf(classAnnotations.value());
       DockerContainersManager.init(containerTypes);
+      WireMockStubs.apply(testClass);
     }
   }
 
@@ -74,6 +76,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       if (methodAnnotations != null) {
         Set<ContainerType> containerTypes = ContainerType.setOf(methodAnnotations.value());
         DockerContainersManager.init(containerTypes);
+        WireMockStubs.apply(extensionContext.getRequiredTestMethod());
       }
     }
   }

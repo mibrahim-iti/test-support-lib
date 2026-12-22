@@ -27,6 +27,8 @@ public final class ContainerRegistry {
     });
     containers.clear();
     enabled.clear();
+    // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
+    AnnotationConfigRegistry.clear();
   }
 
   public static GenericContainer<?> get(ContainerType containerType) {
