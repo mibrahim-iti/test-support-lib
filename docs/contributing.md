@@ -38,6 +38,23 @@ SpotBugs looks at the compiled classes of the library, not at the tests. It is s
 - Design follows SOLID. A class has one reason to change; adding a container or a service should not mean editing code that is unrelated to it.
 - Only dependencies and images under a free licence.
 
+## Load test
+
+The load test runs many generated test classes in one JVM and checks after every test that a class sees exactly the containers it asked for, that they
+answer, and that no property of another class is left. It runs each set twice, with containers that stop after every class and with kept containers,
+and reports the time, the number of containers started, the most that ran at once and the application contexts built.
+
+```bash
+mvn install -DskipTests
+java load-test/Generate.java 120 1        # number of classes, seed; the same numbers give the same classes in the same order
+load-test/run.sh default
+load-test/run.sh kept -Dtest-support-lib.keep-containers=true
+```
+
+On GitHub it is the workflow "Load test", started by hand with the number of classes and the seed. It runs by itself only for a pull request that
+changes the load test. Run it after a change to the life cycle of the containers, and with a new seed now and then: a seed fixes one order of the
+classes, and a failure that depends on the order needs the right one to show.
+
 ## Adding an AWS service
 
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in

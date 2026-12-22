@@ -49,7 +49,6 @@ cannot be stopped.
 - `verify-arm64` and the two consumer jobs are not required checks.
 - GitHub Actions are pinned by tag, not by commit.
 - No test covers a container that fails to start.
-- There is no load test. Planned as the last step: a few hundred generated test classes that mix class-level, method-level, shortcut, nested, fresh,
-  Spring and plain usage in random order, run with and without kept containers on both architectures, as a workflow that is started by hand. It
-  should show order-dependent failures, leaked containers and properties, the peak number of containers and contexts, and a fair time comparison.
+- The load test covers PostgreSQL, Redis, Valkey, Artemis, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not mix kept and
+  not kept classes in one run, and its Spring application has a data source as its only client.
 - The image table in the README is kept by hand.

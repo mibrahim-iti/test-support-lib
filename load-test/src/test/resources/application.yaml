@@ -1,0 +1,9 @@
+spring:
+  main:
+    banner-mode: off
+    # A test starts only the containers it needs, so the context must not build a data source without a database
+    lazy-initialization: true
+  datasource:
+    hikari:
+      # With kept containers Spring keeps up to 32 application contexts, and each one has a connection pool of its own on the same database
+      maximum-pool-size: 2
