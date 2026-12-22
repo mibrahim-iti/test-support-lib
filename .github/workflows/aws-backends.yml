@@ -53,19 +53,34 @@ jobs:
           ENTRYPOINT ["aws-emulator"]
           DOCKERFILE
           docker build -t aws-emulator emulator-image
-          started=$(date +%s%3N)
-          docker run -d --name aws-emulator --user "$(id -u):$(id -g)" --memory=2g --memory-swap=2g -p 127.0.0.1:9297:9297 \
-            -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" aws-emulator -p 9297 --telemetry off
           files="$HOME/.aws/emulator/9297"
-          ready=no
-          for attempt in $(seq 1 120); do
-            if [ -f "$files/ca.pem" ] && curl -fsS --cacert "$files/ca.pem" https://127.0.0.1:9297/__admin/health > /dev/null 2>&1; then
-              ready=yes
-              break
-            fi
-            sleep 0.5
+          start_emulator() {
+            started=$(date +%s%3N)
+            docker run -d --name aws-emulator --user "$(id -u):$(id -g)" --memory=2g --memory-swap=2g -p 127.0.0.1:9297:9297 \
+              -e HOME="$HOME" -v "$HOME/.aws/emulator:$HOME/.aws/emulator" aws-emulator -p 9297 --telemetry off > /dev/null
+            ready=no
+            for attempt in $(seq 1 600); do
+              if [ -f "$files/ca.pem" ] && curl -fsS --cacert "$files/ca.pem" https://127.0.0.1:9297/__admin/health > /dev/null 2>&1; then
+                ready=yes
+                break
+              fi
+              sleep 0.1
+            done
+            millis=$(( $(date +%s%3N) - started ))
+          }
+          # Three measured starts, then the start that serves the tests
+          starts=""
+          for run in 1 2 3; do
+            start_emulator
+            starts="$starts $millis"
+            memory=$(docker stats --no-stream --format '{{.MemUsage}}' aws-emulator)
+            docker stop aws-emulator > /dev/null
+            docker rm aws-emulator > /dev/null
+            rm -rf "$files"
           done
-          echo "EMULATOR_STARTUP_MILLIS=$(( $(date +%s%3N) - started ))" >> "$GITHUB_ENV"
+          echo "STARTUP_RUNS=$starts" >> "$GITHUB_ENV"
+          echo "IDLE_MEMORY=$memory" >> "$GITHUB_ENV"
+          start_emulator
           echo "Emulator ready: $ready"
           docker logs aws-emulator 2>&1 | tail -n 20
           ls -la "$files" || true
@@ -78,14 +93,33 @@ jobs:
           } >> "$GITHUB_ENV"
           echo "BACKEND_ARGS=-Daws.backend.endpoint=https://127.0.0.1:9297" >> "$GITHUB_ENV"
 
-      - name: Select the image
+      # The image is pulled first, so the measured starts do not include the download
+      - name: Pull the image and measure its start
         if: matrix.backend != 'aws-emulator'
-        run: echo "BACKEND_ARGS=-Daws.backend.image=${{ matrix.image }}" >> "$GITHUB_ENV"
+        run: |
+          image="${{ matrix.image }}"
+          docker pull --quiet "$image"
+          starts=""
+          for run in 1 2 3; do
+            started=$(date +%s%3N)
+            docker run -d --name measured -p 127.0.0.1:14566:4566 "$image" > /dev/null
+            for attempt in $(seq 1 1200); do
+              if curl -fsS http://127.0.0.1:14566/_localstack/health > /dev/null 2>&1; then break; fi
+              sleep 0.05
+            done
+            starts="$starts $(( $(date +%s%3N) - started ))"
+            memory=$(docker stats --no-stream --format '{{.MemUsage}}' measured)
+            docker rm -f measured > /dev/null
+            sleep 1
+          done
+          echo "STARTUP_RUNS=$starts" >> "$GITHUB_ENV"
+          echo "IDLE_MEMORY=$memory" >> "$GITHUB_ENV"
+          echo "BACKEND_ARGS=-Daws.backend.image=$image" >> "$GITHUB_ENV"
 
       - name: Run the comparison
         run: >
           mvn --batch-mode --no-transfer-progress test
-          -Dtest=AwsBackendComparisonTest -Dsurefire.failIfNoSpecifiedTests=false
+          -Dtest='AwsBackend*Test' -Dsurefire.failIfNoSpecifiedTests=false
           -Daws.backend=${{ matrix.backend }} $BACKEND_ARGS
 
       - name: Result
@@ -94,15 +128,13 @@ jobs:
           image="${{ matrix.image }}"
           if [ -z "$image" ]; then image=aws-emulator; fi
           size=$(docker image inspect "$image" --format '{{.Size}}' 2>/dev/null || echo 0)
-          startup=$(cat test-support-lib-containers/target/aws-backend-startup-millis.txt 2>/dev/null || echo unknown)
-          if [ -n "$EMULATOR_STARTUP_MILLIS" ]; then startup=$EMULATOR_STARTUP_MILLIS; fi
-          BACKEND="${{ matrix.backend }}" IMAGE="$image" SIZE="$size" STARTUP="$startup" python3 - <<'PYTHON' | tee -a "$GITHUB_STEP_SUMMARY"
+          BACKEND="${{ matrix.backend }}" IMAGE="$image" SIZE="$size" STARTUP="$STARTUP_RUNS" MEMORY="$IDLE_MEMORY" python3 - <<'PYTHON' | tee -a "$GITHUB_STEP_SUMMARY"
           import glob
           import os
           import xml.etree.ElementTree as ET
 
           rows = []
-          for report in glob.glob("test-support-lib-containers/target/surefire-reports/TEST-*AwsBackendComparisonTest.xml"):
+          for report in glob.glob("test-support-lib-containers/target/surefire-reports/TEST-*AwsBackend*Test.xml"):
               for case in ET.parse(report).getroot().iter("testcase"):
                   outcome = "pass"
                   for kind in ("failure", "error", "skipped"):
@@ -114,11 +146,14 @@ jobs:
                   rows.append((case.get("name") or "(class setup)", outcome, case.get("time") or ""))
           rows.sort()
           passed = sum(1 for row in rows if row[1] == "pass")
+          failed = [row[0] for row in rows if row[1] != "pass"]
           print("## " + os.environ["BACKEND"])
           print()
           print("- Image: `%s`, %.0f MB" % (os.environ["IMAGE"], int(os.environ["SIZE"] or 0) / 1e6))
-          print("- Startup: %s ms" % os.environ["STARTUP"])
+          print("- Start to healthy, three runs with the image already present: %s ms" % os.environ["STARTUP"].strip().replace(" ", ", "))
+          print("- Memory right after the start: %s" % os.environ["MEMORY"])
           print("- Passed: %d of %d" % (passed, len(rows)))
+          print("- Not passed: %s" % (", ".join(failed) or "none"))
           print()
           print("| Operation | Result | Seconds |")
           print("|---|---|---|")
