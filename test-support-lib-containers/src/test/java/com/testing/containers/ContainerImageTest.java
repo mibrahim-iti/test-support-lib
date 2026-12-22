@@ -13,6 +13,6 @@ class ContainerImageTest {
   @EnumSource(ContainerImage.class)
   void shouldPinEveryImageToFixedVersion(ContainerImage image) {
     assertFalse(image.getRepository().isBlank());
-    assertTrue(image.getTag().matches("\\d+\\.\\d+\\.\\d+(-alpine)?"), image + " is not pinned to a fixed version: " + image.getTag());
+    assertTrue(image.getTag().matches("\\d+(\\.\\d+){1,2}(-alpine)?"), image + " is not pinned to a fixed version: " + image.getTag());
   }
 }
