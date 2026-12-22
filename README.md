@@ -17,6 +17,11 @@ integrations under a single, extensible annotation model. The library automatica
 - **Pinned Images**: Every container image has a fixed version, kept up to date by Renovate
 - **Exception Safety**: Proper error handling for disabled containers
 
+## Documentation
+
+The [documentation](docs/README.md) has a guide for [using the library](docs/usage.md), the [flows](docs/flows.md) as diagrams, the
+[decision records](docs/adr/README.md), a guide for [contributing](docs/contributing.md) and the [open items](docs/open-items.md).
+
 ## Supported Container Types
 
 The library currently supports the following container types:

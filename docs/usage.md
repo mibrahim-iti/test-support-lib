@@ -1,0 +1,199 @@
+# Using the library
+
+For a service that wants its tests to run against real containers. The examples are taken from the projects in
+[`consumer-tests`](../consumer-tests), which the build runs on every pull request.
+
+## Requirements
+
+- Java 25
+- Docker, on amd64 or arm64
+- JUnit 6 and Testcontainers 2
+
+## Adding the dependency
+
+The library is not published to a public repository yet. Build it into the local Maven repository first:
+
+```bash
+mvn install -DskipTests
+```
+
+```xml
+<dependency>
+  <groupId>com.test.support.lib</groupId>
+  <artifactId>test-support-lib-containers</artifactId>
+  <version>1.0.0</version>
+  <scope>test</scope>
+</dependency>
+```
+
+### On Spring Boot 4
+
+Nothing else is needed. Spring Boot 4 manages JUnit 6 and Testcontainers 2 itself.
+
+### On Spring Boot 3.5
+
+Spring Boot 3.5 manages JUnit 5 and Testcontainers 1. Import the two BOMs before Spring Boot's, because the first import of a version wins. With
+`spring-boot-starter-parent` as the parent, put them into the `dependencyManagement` of the service:
+
+```xml
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit</groupId>
+      <artifactId>junit-bom</artifactId>
+      <version>6.0.1</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-bom</artifactId>
+      <version>2.0.3</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+```
+
+The build tests the variant without a parent, in [`spring-boot-app/pom.xml`](../consumer-tests/spring-boot-app/pom.xml). The variant with
+`spring-boot-starter-parent` is not tested yet.
+
+### Without Spring Boot
+
+Nothing else is needed. The library brings its own versions.
+
+## Enabling containers
+
+```java
+@SpringBootTest
+@EnableTestContainers({ContainerType.POSTGRES, ContainerType.SQS})
+class OrderServiceTest {
+}
+```
+
+| Container type    | Shortcut annotation             | Served by                  |
+|-------------------|---------------------------------|----------------------------|
+| `POSTGRES`        | `@EnablePostgresOnlyTest`       | PostgreSQL                 |
+| `REDIS`           | `@EnableRedisOnlyTest`          | Redis                      |
+| `VALKEY`          | `@EnableValkeyOnlyTest`         | Valkey                     |
+| `ARTEMIS`         | `@EnableArtemisOnlyTest`        | ActiveMQ Artemis           |
+| `WIREMOCK`        | `@EnableWireMockOnlyTest`       | WireMock                   |
+| `DYNAMODB`        | `@EnableDynamodbOnlyTest`       | The AWS emulator           |
+| `SQS`             | `@EnableSqsOnlyTest`            | The AWS emulator           |
+| `S3`              | `@EnableS3OnlyTest`             | The AWS emulator           |
+| `SNS`             | `@EnableSnsOnlyTest`            | The AWS emulator           |
+| `SECRETS_MANAGER` | `@EnableSecretsManagerOnlyTest` | The AWS emulator           |
+| `PARAMETER_STORE` | `@EnableParameterStoreOnlyTest` | The AWS emulator           |
+
+Rules:
+
+- Put the annotations on the class or on its methods, not on both.
+- On a `@SpringBootTest` class they belong on the class.
+- Use one enabling annotation per class or method. To start several containers, list them in `@EnableTestContainers`; two shortcut annotations next to
+  each other start only one of them.
+- `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time.
+
+## In a Spring Boot service
+
+The service needs no test configuration. The library sets the properties that the auto-configuration of Spring Boot and of Spring Cloud AWS reads.
+
+```java
+@SpringBootTest
+@EnablePostgresOnlyTest
+class PostgresIntegrationTest {
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
+  @Test
+  void shouldStoreAndReadARow() {
+    jdbcTemplate.execute("create table greeting (id int primary key, content varchar(50))");
+    jdbcTemplate.update("insert into greeting (id, content) values (?, ?)", 1, "hello");
+
+    assertEquals("hello", jdbcTemplate.queryForObject("select content from greeting where id = ?", String.class, 1));
+  }
+}
+```
+
+The same works for `StringRedisTemplate`, `JmsTemplate`, and for `SqsTemplate`, `S3Template` and the SNS, DynamoDB, Secrets Manager and Parameter Store
+clients of Spring Cloud AWS. See the tests in [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring).
+
+A service usually has more auto-configured clients than one test needs. A test that starts only PostgreSQL still builds a context that knows Redis and
+JMS. Two ways to deal with that:
+
+- Enable every container the service uses. The context then starts completely, as in production.
+- Set `spring.main.lazy-initialization=true` for tests. A bean is then built only when a test injects it. The consumer project does this.
+
+## Without Spring
+
+Take the address of a container from `ContainerRegistry`:
+
+```java
+@EnableTestContainers({ContainerType.POSTGRES, ContainerType.SQS})
+class ClassLevelContainersTest {
+  @Test
+  void postgresShouldAnswerAQuery() throws SQLException {
+    PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
+
+    try (Connection connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+      // use the connection
+    }
+  }
+
+  @Test
+  void sqsShouldDeliverAMessage() {
+    // The client takes the credentials and the region from the system properties that the library sets
+    try (SqsClient sqs = SqsClient.builder().endpointOverride(ContainerRegistry.getSqs().getEndpoint()).build()) {
+      // use the client
+    }
+  }
+}
+```
+
+On a plain JUnit class the annotations can also stand on single methods. The containers then live for that method only.
+
+## WireMock
+
+```java
+@EnableWireMockOnlyTest
+@WireMockConfig(path = "/api/orders")
+class OrderClientTest {
+  @Test
+  void readsOrders() {
+    // /api/orders answers 200
+  }
+
+  @Test
+  @WireMockConfig(path = "/api/orders", status = 500)
+  void handlesAServerError() {
+    // /api/orders answers 500, in this test only
+  }
+}
+```
+
+- The address is in the property `wiremock.server.base-url` and in `ContainerRegistry.getWireMock().getBaseUrl()`.
+- The static WireMock client points at the container, so a test can add richer stubs with `WireMock.stubFor(...)`.
+- `AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested.
+
+## Properties
+
+Each property is set as a system property and in the Spring context of a `@SpringBootTest` class. When the containers stop, the system properties go
+back to what they were before.
+
+| Container         | Properties                                                                                                             |
+|-------------------|------------------------------------------------------------------------------------------------------------------------|
+| PostgreSQL        | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
+| Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`, `spring.redis.host`, `spring.redis.port`                           |
+| Artemis           | `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, host and port    |
+| WireMock          | `wiremock.server.port`, `wiremock.server.base-url`                                                                     |
+| Each AWS service  | `spring.cloud.aws.<service>.endpoint`, `<service>.endpoint`, `<service>.region`                                        |
+| S3 in addition    | `spring.cloud.aws.s3.path-style-access-enabled`                                                                        |
+| Every AWS service | `spring.cloud.aws.credentials.access-key`, `spring.cloud.aws.credentials.secret-key`, `spring.cloud.aws.region.static` |
+| Every AWS service | `aws.accessKeyId`, `aws.secretAccessKey`, `aws.secretKey`, `aws.region`                                                |
+
+`<service>` is `dynamodb`, `sqs`, `s3`, `sns`, `secretsmanager` or `parameterstore`.
+
+## What the AWS emulator does not check
+
+The emulator accepts requests that AWS would reject for missing permissions. A missing queue policy for an SNS subscription, or a role whose trust
+policy does not name the caller, passes in these tests and fails on AWS. See [decision 1](adr/0001-floci-as-aws-emulator.md).

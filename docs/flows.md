@@ -1,0 +1,107 @@
+# Flows
+
+How the library behaves over the life of a test, as diagrams. The class and method names are the real ones, so each step can be found in the code.
+
+## A Spring test class
+
+`@EnableTestContainers`, or a shortcut such as `@EnablePostgresOnlyTest`, on a `@SpringBootTest` class.
+
+```mermaid
+flowchart TD
+  A["Test class discovered"] --> B["SelectiveContainersListener.beforeTestClass()<br/>start the containers, register the WireMock stubs of the class"]
+  B --> C["TestContainersContextCustomizer.customizeContext()<br/>add the properties of the containers to the context that is being built"]
+  C --> D["Spring context is ready"]
+  D --> E["SelectiveContainersListener.beforeTestMethod()<br/>add the WireMock stubs of the method"]
+  E --> F["Run the test method"]
+  F --> G["SelectiveContainersListener.afterTestMethod()<br/>remove the WireMock stubs of the method"]
+  G -->|next test method| E
+  G --> H["SelectiveContainersListener.afterTestClass()<br/>discard the Spring context, stop the containers, put the system properties back"]
+```
+
+The context is discarded because it holds the addresses of containers that stop. Every Spring test class that uses containers therefore builds its own
+context. Annotations on single methods are not supported on a Spring test class.
+
+## A plain JUnit class, annotation on the class
+
+```mermaid
+flowchart TD
+  A["JupiterContainersExtension.beforeAll()<br/>reject a mix of class and method annotations"] --> B["DockerContainersManager.init()<br/>start the containers"]
+  B --> C["WireMockStubs.apply(class)<br/>register the stubs of the class"]
+  C --> D["beforeEach()<br/>add the WireMock stubs of the method"]
+  D --> E["Run the test method"]
+  E --> F["afterEach()<br/>remove the WireMock stubs of the method"]
+  F -->|next test method| D
+  F --> G["afterAll()<br/>ContainerRegistry.cleanup()"]
+```
+
+## A plain JUnit class, annotation on methods
+
+```mermaid
+flowchart TD
+  A["beforeEach()"] --> B{"Method carries an<br/>enabling annotation?"}
+  B -->|yes| C["DockerContainersManager.init()<br/>start the containers of this method"]
+  C --> D["WireMockStubs.apply(method)"]
+  D --> E["Run the test method"]
+  E --> F["afterEach()<br/>ContainerRegistry.cleanup()"]
+  B -->|no| G["Run the test method without containers"]
+```
+
+The containers live for one method. A class may carry the annotations on the class or on its methods, not on both.
+
+## From a started container to a property, and back
+
+```mermaid
+flowchart TD
+  A["DockerContainersManager.init(types)"] --> B["One task per container type<br/>all AWS services share one task"]
+  B --> C["ParallelRunner.run()<br/>each task on a virtual thread"]
+  C --> D["Container starts and its wait strategy succeeds"]
+  D --> E["ContainerRegistry.register(type, container)"]
+  E --> F["ContainerProperties.of(type)<br/>the property names and values"]
+  F --> G["SystemPropertyRegistry.set()<br/>remember the old value, set the new one"]
+  F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the same properties for the Spring context"]
+  G --> I["ContainerRegistry.cleanup()"]
+  I --> J["Stop the containers"]
+  J --> K["SystemPropertyRegistry.restore()<br/>old values back, new ones removed"]
+```
+
+If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
+test class stops what did start.
+
+## WireMock stubs
+
+```mermaid
+flowchart TD
+  A{"WireMock enabled on?"} -->|class| B["Stubs of the class are registered once, before the first test"]
+  A -->|method| C["Stubs of the method are registered with the container of that method"]
+  A -->|nowhere| D["@WireMockConfig fails with IllegalStateException"]
+  B --> E{"Method has its own<br/>@WireMockConfig?"}
+  E -->|yes| F["Add the stubs of the method<br/>for the same path the method wins"]
+  F --> G["Run the test method"]
+  G --> H["Remove exactly the stubs the method added"]
+  E -->|no| I["Run the test method with the stubs of the class"]
+```
+
+Stubs that a test adds itself through `WireMock.stubFor(...)` are not removed by the library.
+
+## The build
+
+Every pull request and every push to `main` runs four jobs.
+
+```mermaid
+flowchart LR
+  P["Pull request or push to main"] --> V["verify<br/>amd64"]
+  P --> A["verify-arm64"]
+  P --> C1["consumer-boot-3.5"]
+  P --> C2["consumer-boot-4.2"]
+  V --> G["Compile with failOnWarning<br/>tests with real containers<br/>95 percent line coverage<br/>SpotBugs"]
+  A --> G
+  C1 --> I["Install the library<br/>build consumer-tests against it"]
+  C2 --> I
+```
+
+| Job                 | What it proves                                                                                      |
+|---------------------|-----------------------------------------------------------------------------------------------------|
+| `verify`            | The library compiles without warnings, its tests pass, coverage and SpotBugs are clean. Required   |
+| `verify-arm64`      | The same on arm64, so every image starts on Apple Silicon as well                                   |
+| `consumer-boot-3.5` | A Spring Boot 3.5 service and a project without Spring Boot can use the library                     |
+| `consumer-boot-4.2` | The same on Spring Boot 4.2                                                                         |
