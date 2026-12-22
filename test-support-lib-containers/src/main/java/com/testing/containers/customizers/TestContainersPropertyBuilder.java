@@ -5,9 +5,9 @@ import java.util.Map;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 
@@ -48,7 +48,7 @@ public final class TestContainersPropertyBuilder {
 
   private static void addDynamoDbProperties(Map<String, Object> properties) {
     if (ContainerRegistry.isEnabled(ContainerType.DYNAMODB)) {
-      LocalStackContainer dynamodb = ContainerRegistry.getDynamoDb();
+      AwsEmulatorContainer dynamodb = ContainerRegistry.getDynamoDb();
       properties.put("dynamodb.region", dynamodb.getRegion());
       properties.put("dynamodb.endpoint", dynamodb.getEndpoint().toString());
     }
@@ -78,7 +78,7 @@ public final class TestContainersPropertyBuilder {
 
   private static void addSqsProperties(Map<String, Object> properties) {
     if (ContainerRegistry.isEnabled(ContainerType.SQS)) {
-      LocalStackContainer sqs = ContainerRegistry.getSqs();
+      AwsEmulatorContainer sqs = ContainerRegistry.getSqs();
       properties.put("sqs.region", sqs.getRegion());
       properties.put("sqs.endpoint", sqs.getEndpoint().toString());
     }

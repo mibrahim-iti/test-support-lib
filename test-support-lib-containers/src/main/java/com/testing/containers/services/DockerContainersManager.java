@@ -1,17 +1,15 @@
 package com.testing.containers.services;
 
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.common.CommonTestContainers;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
@@ -32,9 +30,9 @@ public final class DockerContainersManager {
     INIT_ACTIONS.put(ContainerType.VALKEY, DockerContainersManager::initValkey);
     INIT_ACTIONS.put(ContainerType.WIREMOCK, DockerContainersManager::initWireMock);
     INIT_ACTIONS.put(ContainerType.DYNAMODB, () -> {
-    }); // handled in initLocalStack
+    }); // handled in initAwsEmulator
     INIT_ACTIONS.put(ContainerType.SQS, () -> {
-    });      // handled in initLocalStack
+    });      // handled in initAwsEmulator
   }
 
   private DockerContainersManager() {
@@ -61,15 +59,34 @@ public final class DockerContainersManager {
         }
       });
 
-      // Initialize LocalStack if either DYNAMODB or SQS is containerTypes
+      // Initialize the AWS emulator if either DYNAMODB or SQS is containerTypes
       boolean dynamodb = containerTypes.contains(ContainerType.DYNAMODB);
       boolean sqs = containerTypes.contains(ContainerType.SQS);
       if (dynamodb || sqs) {
-        initLocalStack(dynamodb, sqs);
+        initAwsEmulator(dynamodb, sqs);
       }
 
     } finally {
       lock.unlock();
+    }
+  }
+
+  private static void initAwsEmulator(boolean dynamodbRequested, boolean sqsRequested) {
+    boolean dynamodb = dynamodbRequested && !ContainerRegistry.isEnabled(ContainerType.DYNAMODB);
+    boolean sqs = sqsRequested && !ContainerRegistry.isEnabled(ContainerType.SQS);
+    if (!dynamodb && !sqs) {
+      return;
+    }
+
+    AwsEmulatorContainer container = runningOrNewAwsEmulator();
+
+    if (dynamodb) {
+      ContainerRegistry.register(ContainerType.DYNAMODB, container);
+      PropertyConfigurationService.configureDynamoDB(container);
+    }
+    if (sqs) {
+      ContainerRegistry.register(ContainerType.SQS, container);
+      PropertyConfigurationService.configureSQS(container);
     }
   }
 
@@ -82,37 +99,6 @@ public final class DockerContainersManager {
     container.start();
     ContainerRegistry.register(ContainerType.ARTEMIS, container);
     PropertyConfigurationService.configureArtemis(container);
-  }
-
-  private static void initLocalStack(boolean dynamodbRequested, boolean sqsRequested) {
-    // Only services that are not running yet are started; a running LocalStack container keeps serving its own services
-    boolean dynamodb = dynamodbRequested && !ContainerRegistry.isEnabled(ContainerType.DYNAMODB);
-    boolean sqs = sqsRequested && !ContainerRegistry.isEnabled(ContainerType.SQS);
-    if (!dynamodb && !sqs) {
-      return;
-    }
-
-    List<String> services = new ArrayList<>();
-    if (dynamodb) {
-      services.add("dynamodb");
-    }
-    if (sqs) {
-      services.add("sqs");
-    }
-
-    LocalStackContainer container = CommonTestContainers.localStack(services.toArray(new String[0]));
-    container.start();
-
-    PropertyConfigurationService.configureLocalStack(container);
-
-    if (dynamodb) {
-      ContainerRegistry.register(ContainerType.DYNAMODB, container);
-      PropertyConfigurationService.configureDynamoDB(container);
-    }
-    if (sqs) {
-      ContainerRegistry.register(ContainerType.SQS, container);
-      PropertyConfigurationService.configureSQS(container);
-    }
   }
 
   private static void initPostgres() {
@@ -157,6 +143,23 @@ public final class DockerContainersManager {
     container.start();
     ContainerRegistry.register(ContainerType.WIREMOCK, container);
     PropertyConfigurationService.configureWireMock(container);
+  }
+
+  /**
+   * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well.
+   */
+  private static AwsEmulatorContainer runningOrNewAwsEmulator() {
+    if (ContainerRegistry.isEnabled(ContainerType.DYNAMODB)) {
+      return ContainerRegistry.getDynamoDb();
+    }
+    if (ContainerRegistry.isEnabled(ContainerType.SQS)) {
+      return ContainerRegistry.getSqs();
+    }
+
+    AwsEmulatorContainer container = CommonTestContainers.awsEmulator();
+    container.start();
+    PropertyConfigurationService.configureAwsEmulator(container);
+    return container;
   }
 
   private static void rejectRedisTogetherWithValkey(Set<ContainerType> containerTypes) {

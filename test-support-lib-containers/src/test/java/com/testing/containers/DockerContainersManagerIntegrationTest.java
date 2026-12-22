@@ -1,5 +1,6 @@
 package com.testing.containers;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -9,8 +10,8 @@ import java.util.EnumSet;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.localstack.LocalStackContainer;
 
+import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
 import com.testing.containers.services.DockerContainersManager;
@@ -31,15 +32,30 @@ class DockerContainersManagerIntegrationTest {
   }
 
   @Test
-  void shouldKeepRunningLocalStackWhenAnotherServiceIsAdded() {
+  void shouldServeAnotherAwsServiceFromTheRunningEmulator() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
-    LocalStackContainer sqsContainer = ContainerRegistry.getSqs();
+    AwsEmulatorContainer sqsContainer = ContainerRegistry.getSqs();
 
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS, ContainerType.DYNAMODB));
 
     assertSame(sqsContainer, ContainerRegistry.getSqs());
+    assertSame(sqsContainer, ContainerRegistry.getDynamoDb());
     assertTrue(sqsContainer.isRunning());
-    assertTrue(ContainerRegistry.getDynamoDb().isRunning());
+  }
+
+  @Test
+  void shouldServeSqsFromTheEmulatorThatRunsForDynamoDb() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.DYNAMODB));
+    AwsEmulatorContainer dynamoDbContainer = ContainerRegistry.getDynamoDb();
+
+    DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
+
+    assertSame(dynamoDbContainer, ContainerRegistry.getSqs());
+    assertEquals("us-east-1", dynamoDbContainer.getRegion());
+    assertEquals("test", dynamoDbContainer.getAccessKey());
+    assertEquals("test", dynamoDbContainer.getSecretKey());
+    String expectedEndpoint = "http://" + dynamoDbContainer.getHost() + ":" + dynamoDbContainer.getMappedPort(AwsEmulatorContainer.PORT);
+    assertEquals(expectedEndpoint, dynamoDbContainer.getEndpoint().toString());
   }
 
   @Test

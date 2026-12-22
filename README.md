@@ -24,8 +24,8 @@ The library currently supports the following container types:
 - **Redis** - In-memory data structure store
 - **Valkey** - In-memory data structure store, the open-source fork of Redis
 - **Artemis** - JMS message broker
-- **DynamoDB** - NoSQL database (via LocalStack)
-- **SQS** - Message queuing service (via LocalStack)
+- **DynamoDB** - NoSQL database (via the Floci AWS emulator)
+- **SQS** - Message queuing service (via the Floci AWS emulator)
 - **WireMock** - HTTP service mocking
 
 ## Installation
@@ -107,9 +107,9 @@ Access running containers through the `ContainerRegistry` class:
 ```java
 // Get specific container types
 ArtemisContainer artemis = ContainerRegistry.getArtemis();
-LocalStackContainer dynamodb = ContainerRegistry.getDynamoDb();
+AwsEmulatorContainer dynamodb = ContainerRegistry.getDynamoDb();
 PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
-LocalStackContainer sqs = ContainerRegistry.getSqs();
+AwsEmulatorContainer sqs = ContainerRegistry.getSqs();
 WireMockContainer wiremock = ContainerRegistry.getWireMock();
 
 // Redis and Valkey have no method of their own
@@ -133,8 +133,8 @@ public enum ContainerType {
   REDIS,      // Redis cache
   VALKEY,     // Valkey cache
   ARTEMIS,    // ActiveMQ Artemis JMS broker
-  DYNAMODB,   // DynamoDB via LocalStack
-  SQS,        // SQS via LocalStack
+  DYNAMODB,   // DynamoDB via the AWS emulator
+  SQS,        // SQS via the AWS emulator
   WIREMOCK    // WireMock HTTP service mock
 }
 ```
@@ -228,14 +228,17 @@ Every image is pinned to a fixed version in the `ContainerImage` enum, which is 
 | Container        | Image                             |
 |------------------|-----------------------------------|
 | Artemis          | `apache/activemq-artemis:2.44.0`  |
-| DynamoDB and SQS | `localstack/localstack:4.14.0`    |
+| DynamoDB and SQS | `floci/floci:2.4.0`               |
 | PostgreSQL       | `postgres:18.3-alpine`            |
 | Redis            | `redis:8.12.0`                    |
 | Valkey           | `valkey/valkey:9.1.2`             |
 | WireMock         | `wiremock/wiremock:3.13.2-alpine` |
 
-Renovate proposes newer versions as pull requests, so the table can be behind the enum. LocalStack stays at 4.14.0: newer images do not start without an auth
-token.
+Renovate proposes newer versions as pull requests, so the table can be behind the enum.
+
+DynamoDB and SQS are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. `getDynamoDb()` and
+`getSqs()` return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials for any AWS client. Floci accepts requests that AWS
+would reject for missing permissions, so a missing queue policy or a wrong role is not found by these tests.
 
 ## Architecture
 
