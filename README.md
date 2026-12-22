@@ -257,7 +257,7 @@ Every image is pinned to a fixed version in the `ContainerImage` enum, which is 
 | PostgreSQL       | `postgres:18.3-alpine`            |
 | Redis            | `redis:8.12.0`                    |
 | Valkey           | `valkey/valkey:9.1.2`             |
-| WireMock         | `wiremock/wiremock:3.13.2-alpine` |
+| WireMock         | `wiremock/wiremock:3.13.2`        |
 
 Renovate proposes newer versions as pull requests, so the table can be behind the enum.
 

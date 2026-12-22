@@ -11,7 +11,8 @@ public enum ContainerImage {
   POSTGRES("postgres", "18.3-alpine"),
   REDIS("redis", "8.12.0"),
   VALKEY("valkey/valkey", "9.1.2"),
-  WIREMOCK("wiremock/wiremock", "3.13.2-alpine");
+  // Not the alpine variant: it exists for amd64 only and does not start on arm64, which is what Apple Silicon needs
+  WIREMOCK("wiremock/wiremock", "3.13.2");
 
   private final String repository;
   private final String tag;
