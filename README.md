@@ -7,9 +7,13 @@ integrations under a single, extensible annotation model. The library automatica
 
 - **Unified Annotation Model**: Single `@EnableTestContainers` annotation to manage multiple container types
 - **Automatic Lifecycle Management**: Containers are automatically started before tests and cleaned up after
-- **Selective Container Activation**: Enable only the containers you need for specific test classes
+- **Selective Container Activation**: Enable only the containers you need, for a test class or for a single test method
 - **Spring Boot Integration**: Seamless integration with Spring Boot test framework
+- **Works Without Spring**: The same annotations work on plain JUnit test classes
+- **Shortcut Annotations**: One annotation per container type, such as `@EnablePostgresOnlyTest`
+- **WireMock Stubs**: Declare stubbed paths with `@WireMockConfig`, or use the WireMock client directly
 - **Container Registry**: Centralized access to running containers through `ContainerRegistry`
+- **Pinned Images**: Every container image has a fixed version, kept up to date by Renovate
 - **Exception Safety**: Proper error handling for disabled containers
 
 ## Supported Container Types
@@ -18,6 +22,7 @@ The library currently supports the following container types:
 
 - **PostgreSQL** - Relational database testing
 - **Redis** - In-memory data structure store
+- **Valkey** - In-memory data structure store, the open-source fork of Redis
 - **Artemis** - JMS message broker
 - **DynamoDB** - NoSQL database (via LocalStack)
 - **SQS** - Message queuing service (via LocalStack)
@@ -62,6 +67,39 @@ class DemoApplicationTests {
 }
 ```
 
+### Without Spring
+
+The same annotation works on a plain JUnit test class. The containers start before the first test and stop after the last one:
+
+```java
+
+@EnableTestContainers({ContainerType.POSTGRES, ContainerType.WIREMOCK})
+class PlainJUnitTest {
+
+  @Test
+  void containersAreRunning() {
+    Assertions.assertTrue(ContainerRegistry.getPostgres().isRunning());
+  }
+}
+```
+
+On a plain JUnit class the annotation can also go on single test methods. The containers then live only for that method:
+
+```java
+class MethodLevelTest {
+
+  @Test
+  @EnableTestContainers(ContainerType.SQS)
+  void needsSqs() {
+    Assertions.assertNotNull(ContainerRegistry.getSqs());
+  }
+
+  @Test
+  void needsNoContainer() {
+  }
+}
+```
+
 ### Container Registry
 
 Access running containers through the `ContainerRegistry` class:
@@ -74,6 +112,10 @@ PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
 LocalStackContainer sqs = ContainerRegistry.getSqs();
 WireMockContainer wiremock = ContainerRegistry.getWireMock();
 
+// Redis and Valkey have no method of their own
+GenericContainer<?> redis = ContainerRegistry.get(ContainerType.REDIS);
+GenericContainer<?> valkey = ContainerRegistry.get(ContainerType.VALKEY);
+
 // Generic container access
 GenericContainer<?> container = ContainerRegistry.get(ContainerType.POSTGRES);
 
@@ -81,12 +123,15 @@ GenericContainer<?> container = ContainerRegistry.get(ContainerType.POSTGRES);
 boolean isEnabled = ContainerRegistry.isEnabled(ContainerType.REDIS);
 ```
 
+`WireMockContainer` is the library's own class, `com.testing.containers.common.WireMockContainer`. It offers `getBaseUrl()` and `getPort()`.
+
 ### Available Container Types
 
 ```java
 public enum ContainerType {
   POSTGRES,   // PostgreSQL database
   REDIS,      // Redis cache
+  VALKEY,     // Valkey cache
   ARTEMIS,    // ActiveMQ Artemis JMS broker
   DYNAMODB,   // DynamoDB via LocalStack
   SQS,        // SQS via LocalStack
@@ -96,7 +141,17 @@ public enum ContainerType {
 
 ### Specialized Annotations
 
-For convenience, the library also provides specialized annotations for single container types:
+For convenience, the library also provides one annotation per container type. Like `@EnableTestContainers`, they work on a class and on a method:
+
+| Annotation                | Starts     |
+|---------------------------|------------|
+| `@EnableArtemisOnlyTest`  | Artemis    |
+| `@EnableDynamodbOnlyTest` | DynamoDB   |
+| `@EnablePostgresOnlyTest` | PostgreSQL |
+| `@EnableRedisOnlyTest`    | Redis      |
+| `@EnableSqsOnlyTest`      | SQS        |
+| `@EnableValkeyOnlyTest`   | Valkey     |
+| `@EnableWireMockOnlyTest` | WireMock   |
 
 ```java
 
@@ -111,20 +166,110 @@ class DynamoDbOnlyTest {
 }
 ```
 
+### WireMock Stubs
+
+`@WireMockConfig` stubs one path on the WireMock container. Place it, as often as needed, next to any annotation that enables WireMock, on a class or on a
+method:
+
+```java
+
+@EnableWireMockOnlyTest
+@WireMockConfig(path = "/api/found")
+@WireMockConfig(path = "/api/missing", status = 404)
+class WireMockTest {
+
+  @Test
+  void callsTheStub() {
+    String url = ContainerRegistry.getWireMock().getBaseUrl() + "/api/found";
+    // call the url with your HTTP client
+  }
+}
+```
+
+The same stubs can be listed inside `@EnableTestContainers`:
+
+```java
+@EnableTestContainers(value = ContainerType.WIREMOCK, wireMockConfig = {@WireMockConfig(path = "/api/found")})
+```
+
+Whenever the WireMock container runs, the static WireMock client points at it, so a test can add richer stubs itself:
+
+```java
+WireMock.stubFor(WireMock.get("/api/orders/1").willReturn(WireMock.okJson("{\"id\": 1}")));
+```
+
+`AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested. A `@WireMockConfig` without the WireMock
+container enabled fails the test with an `IllegalStateException`.
+
+### Properties
+
+A started container is announced to the application through properties, so a Spring Boot application connects to it without further configuration:
+
+- **PostgreSQL**: `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`
+- **Redis and Valkey**: `spring.data.redis.host`, `spring.data.redis.port`, `spring.redis.host`, `spring.redis.port`
+- **Artemis**: `spring.artemis.mode`, `spring.artemis.host`, `spring.artemis.port`, `spring.artemis.user`, `spring.artemis.password`,
+  `spring.artemis.broker-url`
+- **DynamoDB**: `spring.cloud.aws.dynamodb.endpoint`, `dynamodb.endpoint`, `dynamodb.region`
+- **SQS**: `spring.cloud.aws.sqs.endpoint`, `sqs.endpoint`, `sqs.region`
+- **DynamoDB and SQS**: `aws.accessKeyId`, `aws.secretKey`, `aws.region`
+- **WireMock**: `wiremock.server.port`
+
+### Rules
+
+- Use the annotations either on the class or on its methods, not on both. Mixing them fails with an `IllegalStateException`.
+- On a `@SpringBootTest` class the annotations belong on the class. Method-level annotations are not supported there.
+- Redis and Valkey are configured through the same properties, so only one of them can run at a time.
+- Every Spring test class that uses containers gets its own application context, because its containers stop when the class ends.
+
+### Container Images
+
+Every image is pinned to a fixed version in the `ContainerImage` enum, which is the only place to change for an upgrade:
+
+| Container        | Image                             |
+|------------------|-----------------------------------|
+| Artemis          | `apache/activemq-artemis:2.44.0`  |
+| DynamoDB and SQS | `localstack/localstack:4.14.0`    |
+| PostgreSQL       | `postgres:18.3-alpine`            |
+| Redis            | `redis:8.12.0`                    |
+| Valkey           | `valkey/valkey:9.1.2`             |
+| WireMock         | `wiremock/wiremock:3.13.2-alpine` |
+
+Renovate proposes newer versions as pull requests, so the table can be behind the enum. LocalStack stays at 4.14.0: newer images do not start without an auth
+token.
+
 ## Architecture
 
 The library is built around several key components:
 
-- **Annotations**: `@EnableTestContainers` and specialized single-container annotations
+- **Annotations**: `@EnableTestContainers`, the specialized single-container annotations and `@WireMockConfig`
 - **Container Registry**: Centralized container management and access
-- **Context Initializer**: Spring context initialization for container setup
-- **Test Execution Listener**: Manages container lifecycle during test execution
+- **Container Images**: The `ContainerImage` enum with the pinned version of every image
+- **Context Initializer and Context Customizer**: Put the container properties into the Spring context
+- **Test Execution Listener**: Manages container lifecycle during test execution of Spring test classes
+- **JUnit Extension**: Manages container lifecycle for plain JUnit test classes and method-level annotations
 - **Container Manager**: Handles Docker container operations
 - **Property Configuration**: Manages container configuration properties
 
 ### Test Execution Lifecycle
 
-![Lifecycle](test-support-lib-containers/src/main/resources/lifecycle.png)
+For a Spring test class:
+
+```mermaid
+flowchart TD
+  A["Test class discovered"] --> B["SelectiveContainersListener.beforeTestClass()<br/>start containers, register WireMock stubs"]
+  B --> C["JUnit @BeforeAll"]
+  C --> D["TestContainersContextInitializer.initialize()<br/>add container properties"]
+  D --> E["@DynamicPropertySource methods"]
+  E --> F["Spring context refresh"]
+  F --> G["JUnit @BeforeEach"]
+  G --> H["Run test method"]
+  H --> I["JUnit @AfterEach"]
+  I -->|next test method| G
+  I --> J["SelectiveContainersListener.afterTestClass()<br/>discard the Spring context, stop containers"]
+```
+
+On a plain JUnit class, `JupiterContainersExtension` starts and stops the containers instead: before and after the class, or before and after each
+annotated method.
 
 <details>
 <summary>Click to view PlantUML source code</summary>
@@ -138,7 +283,8 @@ The library is built around several key components:
 The library provides proper error handling through:
 
 - `ContainerNotEnabledException`: Thrown when attempting to access a container that wasn't enabled
-- Automatic cleanup of containers on test completion
+- `IllegalStateException`: Thrown for a combination that cannot work, see [Rules](#rules)
+- Automatic cleanup of containers on test completion, and again when the JVM exits
 - Safe container state management
 
 ## Future Enhancements
@@ -148,10 +294,7 @@ The following features are planned for future releases:
 ### Short Term
 
 - **More Container Types**: Additional container support as needed
-- **Method Level Support**: Enable containers at the method level
-- **Annotation Validation**: Prevent using class and method level annotations simultaneously
 - **Custom Configuration**: Support for custom container configuration files
-- **WireMock Integration**: Support for WireMock
 - **JMS Integration**: Support for JMS
 
 ### Medium Term
@@ -162,16 +305,24 @@ The following features are planned for future releases:
 
 ### Long Term
 
-- **Enhanced WireMock Integration**: Array-based configuration with request verification
 - **Enhanced JMS Testing Utilities**: Comprehensive JMS testing support
 - **Performance Optimizations**: Advanced caching and container sharing strategies
 
 ## Requirements
 
 - Java 25+
-- Spring Boot 3.x
+- Spring Boot 3.x (built and tested with 3.5)
 - Maven 3.6+
 - Docker (for running containers)
+
+## Building
+
+```
+mvn verify
+```
+
+The build starts the real containers, so it needs Docker. It fails when SpotBugs reports a finding or when less than 95% of the lines are covered by tests.
+Every pull request runs the same build through GitHub Actions.
 
 ## Contributing
 
