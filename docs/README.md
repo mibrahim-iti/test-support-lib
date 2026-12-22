@@ -4,7 +4,7 @@
 |----------------------------------------|----------------------------------|------------------------------------------------------------------------|
 | [Using the library](usage.md)          | A team that adopts the library   | Setup per Spring Boot version, every container, properties, WireMock  |
 | [Flows](flows.md)                      | Anyone who needs to see how it works | The life of a test class, properties, WireMock stubs and the build |
-| [Decision records](adr/README.md)      | Anyone who asks "why is it so"   | Thirteen decisions with their options and consequences                  |
+| [Decision records](adr/README.md)      | Anyone who asks "why is it so"   | Fourteen decisions with their options and consequences                  |
 | [Contributing](contributing.md)        | Anyone who changes the library   | Build, gates, code style, how to add a container or a service         |
 | [Open items](open-items.md)            | Maintainers                      | Known gaps, with what is verified and what is only suspected          |
 

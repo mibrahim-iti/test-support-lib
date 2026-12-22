@@ -214,11 +214,34 @@ With the setting:
 
 What the tests of the service have to take care of:
 
-- Data stays. Rows, queue messages, buckets and cache keys of one class are there for the next one, so tests clean up after themselves or use names of
-  their own.
+- Data stays. Rows, queue messages, buckets and cache keys of one class are there for the next one, so tests clean up after themselves, use names of
+  their own, or ask for fresh containers.
 - A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
   runs.
 - `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
+
+### Fresh containers for one class
+
+A test class that must start from empty containers says so:
+
+```java
+@SpringBootTest
+@EnablePostgresOnlyTest
+@FreshContainers
+class ImportJobIntegrationTest {
+}
+```
+
+Before the class runs, the kept container of every type it asks for is stopped and a new one starts. Spring application contexts that were built with
+a replaced container are discarded, so no class is handed an address that is gone; they are built again when a class needs them. The new containers
+are kept after the class like any others.
+
+- It costs what the setting saves: a container start, and a context start for this class and for the classes that shared the replaced container. Use
+  it for the few classes that need it.
+- The AWS emulator serves all AWS services, so fresh `S3` also means fresh `SQS`.
+- On a `@Nested` class it replaces only what the nested class adds. The containers of the class around it are in use and stay.
+- On a plain JUnit class it also works on a test method that enables its own containers.
+- Without `test-support-lib.keep-containers` it changes nothing: every class gets new containers anyway.
 
 ## Properties
 

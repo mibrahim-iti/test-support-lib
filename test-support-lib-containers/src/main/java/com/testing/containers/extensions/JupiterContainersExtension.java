@@ -84,7 +84,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
     if (runsClassLevelContainers(testClass)) {
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
-      DockerContainersManager.init(EnabledContainers.typesOf(testClass));
+      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
       WireMockStubs.apply(testClass);
     }
   }
@@ -101,7 +101,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     Method testMethod = extensionContext.getRequiredTestMethod();
 
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(testMethod)) {
-      DockerContainersManager.init(EnabledContainers.typesOf(testMethod));
+      DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
       WireMockStubs.apply(testMethod);
     } else if (!isSpringTest(testClass)) {
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method

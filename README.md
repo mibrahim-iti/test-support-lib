@@ -272,7 +272,8 @@ the system properties go back to what they were before, so a later test class do
 - Several shortcut annotations next to each other start all their containers.
 - A `@Nested` class uses the containers of the class around it; they stop when the outer class ends.
 - With `test-support-lib.keep-containers=true` containers and Spring contexts are shared between test classes, see
-  [Keeping containers for the whole test run](docs/usage.md#keeping-containers-for-the-whole-test-run).
+  [Keeping containers for the whole test run](docs/usage.md#keeping-containers-for-the-whole-test-run). A class that needs empty containers adds
+  `@FreshContainers`.
 - Every Spring test class that uses containers gets its own application context, because its containers stop when the class ends.
 
 ### Container Images

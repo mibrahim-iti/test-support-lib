@@ -22,6 +22,7 @@ class UtilityClassConstructorTest {
       "com.testing.containers.services.ContainerProperties",
       "com.testing.containers.services.DockerContainersManager",
       "com.testing.containers.services.EnabledContainers",
+      "com.testing.containers.services.KeptApplicationContexts",
       "com.testing.containers.services.LibrarySettings",
       "com.testing.containers.services.ParallelRunner",
       "com.testing.containers.services.WireMockStubs"

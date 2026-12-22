@@ -1,7 +1,9 @@
 package com.testing.containers.registry;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Optional;
@@ -36,20 +38,7 @@ public final class ContainerRegistry {
    * @throws IllegalStateException when a container could not be stopped
    */
   public static void cleanup() {
-    // The AWS emulator is registered once per AWS service and must be stopped once
-    Set<GenericContainer<?>> distinctContainers = Collections.newSetFromMap(new IdentityHashMap<>());
-    distinctContainers.addAll(containers.values());
-
-    List<RuntimeException> failures = new ArrayList<>();
-    for (GenericContainer<?> container : distinctContainers) {
-      try {
-        if (container.isRunning()) {
-          container.stop();
-        }
-      } catch (RuntimeException failure) {
-        failures.add(failure);
-      }
-    }
+    List<RuntimeException> failures = stopAll(containers.values());
 
     containers.clear();
     enabled.clear();
@@ -59,11 +48,7 @@ public final class ContainerRegistry {
     // The addresses of the stopped containers must not reach the test classes that run next
     SystemPropertyRegistry.restore();
 
-    if (!failures.isEmpty()) {
-      IllegalStateException failure = new IllegalStateException(failures.size() + " container(s) could not be stopped: " + failures.get(0), failures.get(0));
-      failures.stream().skip(1).forEach(failure::addSuppressed);
-      throw failure;
-    }
+    report(failures);
   }
 
   /**
@@ -143,6 +128,22 @@ public final class ContainerRegistry {
     return Boolean.TRUE.equals(enabled.get(type));
   }
 
+  /**
+   * The given types whose container was kept after {@link #release()}, together with every other type that the same container serves: the AWS emulator
+   * serves several. A container that a test class uses at the moment, for any of its types, is left out.
+   */
+  public static Set<ContainerType> keptTypesServedWith(Set<ContainerType> containerTypes) {
+    Set<ContainerType> keptTypes = EnumSet.noneOf(ContainerType.class);
+    for (ContainerType containerType : containerTypes) {
+      GenericContainer<?> container = containers.get(containerType);
+      List<ContainerType> servedTypes = containers.keySet().stream().filter(type -> containers.get(type) == container).toList();
+      if (container != null && servedTypes.stream().noneMatch(ContainerRegistry::isEnabled)) {
+        keptTypes.addAll(servedTypes);
+      }
+    }
+    return keptTypes;
+  }
+
   public static synchronized void register(ContainerType type, GenericContainer<?> container) {
     containers.put(type, container);
     enabled.put(type, Boolean.TRUE);
@@ -158,5 +159,52 @@ public final class ContainerRegistry {
     AnnotationConfigRegistry.clear();
     // The next test class gets the properties of the containers it asks for, not of everything that still runs
     SystemPropertyRegistry.restore();
+  }
+
+  /**
+   * Stops the containers of the given types and forgets them. The other containers are not touched.
+   *
+   * @throws IllegalStateException when a container could not be stopped
+   */
+  public static void stop(Set<ContainerType> containerTypes) {
+    List<GenericContainer<?>> toStop = new ArrayList<>();
+    for (ContainerType containerType : containerTypes) {
+      GenericContainer<?> container = containers.remove(containerType);
+      if (container != null) {
+        toStop.add(container);
+      }
+      enabled.remove(containerType);
+    }
+
+    report(stopAll(toStop));
+  }
+
+  private static void report(List<RuntimeException> failures) {
+    if (!failures.isEmpty()) {
+      IllegalStateException failure = new IllegalStateException(failures.size() + " container(s) could not be stopped: " + failures.get(0), failures.get(0));
+      failures.stream().skip(1).forEach(failure::addSuppressed);
+      throw failure;
+    }
+  }
+
+  /**
+   * Stops every given container, also when one of them cannot be stopped, and returns what went wrong.
+   */
+  private static List<RuntimeException> stopAll(Collection<GenericContainer<?>> toStop) {
+    // The AWS emulator is registered once per AWS service and must be stopped once
+    Set<GenericContainer<?>> distinctContainers = Collections.newSetFromMap(new IdentityHashMap<>());
+    distinctContainers.addAll(toStop);
+
+    List<RuntimeException> failures = new ArrayList<>();
+    for (GenericContainer<?> container : distinctContainers) {
+      try {
+        if (container.isRunning()) {
+          container.stop();
+        }
+      } catch (RuntimeException failure) {
+        failures.add(failure);
+      }
+    }
+    return failures;
   }
 }

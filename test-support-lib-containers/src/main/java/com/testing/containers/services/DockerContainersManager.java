@@ -46,9 +46,23 @@ public final class DockerContainersManager {
    * @throws IllegalStateException when REDIS and VALKEY would run at the same time
    */
   public static void init(Set<ContainerType> containerTypes) {
+    init(containerTypes, false);
+  }
+
+  /**
+   * Starts the given containers, see {@link #init(Set)}.
+   *
+   * @param freshContainers {@code true} to replace a kept container by a new one, so the test class gets containers that no earlier class has used. The
+   *                        Spring contexts that were built with a replaced container are discarded. A container that is in use at the moment stays.
+   * @throws IllegalStateException when REDIS and VALKEY would run at the same time, or when a replaced container could not be stopped
+   */
+  public static void init(Set<ContainerType> containerTypes, boolean freshContainers) {
     lock.lock();
     try {
       rejectRedisTogetherWithValkey(containerTypes);
+      if (freshContainers) {
+        replaceKeptContainers(containerTypes);
+      }
 
       List<Runnable> starts = new ArrayList<>();
       for (ContainerType containerType : containerTypes) {
@@ -128,6 +142,14 @@ public final class DockerContainersManager {
     for (ContainerType awsService : awsServices) {
       register(awsService, container);
     }
+  }
+
+  private static void replaceKeptContainers(Set<ContainerType> containerTypes) {
+    Set<ContainerType> replacedTypes = ContainerRegistry.keptTypesServedWith(containerTypes);
+
+    // The contexts close first, while the containers they are connected to still run
+    KeptApplicationContexts.discard(replacedTypes);
+    ContainerRegistry.stop(replacedTypes);
   }
 
   /**
