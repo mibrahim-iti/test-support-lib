@@ -19,6 +19,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.EnumSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 import org.springframework.context.ApplicationContext;
@@ -40,6 +41,8 @@ import software.amazon.awssdk.services.sts.StsClient;
 public final class Probe {
   private static final int ARTEMIS_PORT = 61616;
   private static final int REDIS_PORT = 6379;
+  // The paths that the scenarios which ran so far have stubbed in WireMock
+  private static final Set<String> stubbedPaths = new LinkedHashSet<>();
 
   private Probe() {
   }
@@ -54,6 +57,22 @@ public final class Probe {
     } catch (IOException e) {
       throw new AssertionError("WireMock does not answer for " + path, e);
     }
+  }
+
+  /**
+   * Checks that WireMock answers with the stub of the scenario and knows no stub of a scenario that ran before. With kept containers the scenarios share one
+   * WireMock container, so a stub that the library did not remove answers here.
+   *
+   * @param path the path the scenario has stubbed on its class
+   */
+  public static void verifyOnlyTheStubOf(String path) {
+    assertEquals(201, status(path), "The stub of the class does not answer");
+    for (String earlier : stubbedPaths) {
+      if (!earlier.equals(path)) {
+        assertEquals(404, status(earlier), "WireMock still answers for the stub of an earlier scenario: " + earlier);
+      }
+    }
+    stubbedPaths.add(path);
   }
 
   /**

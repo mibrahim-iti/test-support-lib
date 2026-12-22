@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,6 +16,7 @@ import org.testcontainers.containers.GenericContainer;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
+import com.testing.containers.services.ContainerProperties;
 
 /**
  * Valkey speaks the Redis protocol, so Spring must find it under the Redis properties.
@@ -22,6 +26,15 @@ import com.testing.containers.registry.ContainerRegistry;
 class ValkeyContainerIntegrationTest {
   @Autowired
   private Environment environment;
+
+  @Test
+  void shouldAnnounceValkeyUnderTheNamesOfSpringBoot2AsWell() {
+    Map<String, String> properties = ContainerProperties.of(ContainerType.VALKEY);
+
+    assertEquals(Set.of("spring.data.redis.host", "spring.data.redis.port", "spring.redis.host", "spring.redis.port"), properties.keySet());
+    assertEquals(properties.get("spring.data.redis.host"), environment.getProperty("spring.redis.host"));
+    assertEquals(properties.get("spring.data.redis.port"), environment.getProperty("spring.redis.port"));
+  }
 
   @Test
   void shouldPointSpringRedisPropertiesAtValkey() {

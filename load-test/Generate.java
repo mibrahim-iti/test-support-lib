@@ -135,8 +135,7 @@ public final class Generate {
 
         @Test
         void shouldAnswerWithTheStubOfTheClass() {
-          assertEquals(201, Probe.status("/api/${name}"));
-          assertEquals(404, Probe.status("/api/of-another-class"));
+          Probe.verifyOnlyTheStubOf("/api/${name}");
         }
 
         @Test
