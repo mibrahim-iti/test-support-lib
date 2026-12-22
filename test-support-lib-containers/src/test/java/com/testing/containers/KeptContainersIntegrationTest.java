@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
@@ -11,11 +12,14 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.util.EnumSet;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.springframework.context.ApplicationContext;
+import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
@@ -33,6 +37,7 @@ import com.testing.containers.services.LibrarySettings;
 
 /**
  * With {@code test-support-lib.keep-containers} set, a container outlives the test class that started it and serves the next class that asks for its type.
+ * The setting has to be the same for the whole test run.
  */
 class KeptContainersIntegrationTest {
   private static ExtensionContext contextFor(Class<?> testClass) {
@@ -59,6 +64,18 @@ class KeptContainersIntegrationTest {
     extension.beforeAll(contextFor(ClassWithoutStub.class));
     assertEquals(404, client.getStatus(stubbedUrl));
     assertTrue(AnnotationConfigRegistry.getWireMockConfigs().isEmpty());
+  }
+
+  @Test
+  void shouldGoWithTheTestRunWhenAClassHasNoSetting() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+    WireMockContainer container = ContainerRegistry.getWireMock();
+    DockerContainersManager.release(Optional.of(true));
+
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+    DockerContainersManager.release(Optional.empty());
+
+    assertTrue(container.isRunning());
   }
 
   @Test
@@ -94,10 +111,38 @@ class KeptContainersIntegrationTest {
   }
 
   @Test
+  void shouldReadTheSettingFromTheApplicationContextOfASpringTestClass() {
+    System.clearProperty(LibrarySettings.KEEP_CONTAINERS);
+    ApplicationContext applicationContext = mock(ApplicationContext.class);
+    doReturn(new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "true")).when(applicationContext).getEnvironment();
+    TestContext testContext = mock(TestContext.class);
+    doReturn(ClassWithoutStub.class).when(testContext).getTestClass();
+    doReturn(true).when(testContext).hasApplicationContext();
+    doReturn(applicationContext).when(testContext).getApplicationContext();
+    SelectiveContainersListener listener = new SelectiveContainersListener();
+
+    listener.beforeTestClass(testContext);
+    WireMockContainer container = ContainerRegistry.getWireMock();
+    listener.afterTestClass(testContext);
+
+    verify(testContext, never()).markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+    assertTrue(container.isRunning());
+  }
+
+  @Test
+  void shouldRejectAClassThatStopsContainersAfterAnEarlierClassKeptThem() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+    DockerContainersManager.release(Optional.of(true));
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+
+    assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.release(Optional.of(false)));
+  }
+
+  @Test
   void shouldServeAnotherAwsServiceFromTheKeptEmulator() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
     AwsEmulatorContainer emulator = ContainerRegistry.getSqs();
-    DockerContainersManager.release();
+    DockerContainersManager.release(LibrarySettings.keepContainers());
 
     DockerContainersManager.init(EnumSet.of(ContainerType.S3));
 
@@ -109,9 +154,19 @@ class KeptContainersIntegrationTest {
   void shouldStopKeptContainersWhenEverythingIsCleanedUp() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
     WireMockContainer container = ContainerRegistry.getWireMock();
-    DockerContainersManager.release();
+    DockerContainersManager.release(LibrarySettings.keepContainers());
 
     ContainerRegistry.cleanup();
+
+    assertFalse(container.isRunning());
+  }
+
+  @Test
+  void shouldStopTheContainersOfAClassWithoutSettingWhenNoneWereKept() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+    WireMockContainer container = ContainerRegistry.getWireMock();
+
+    DockerContainersManager.release(Optional.empty());
 
     assertFalse(container.isRunning());
   }

@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
@@ -21,6 +22,8 @@ import com.testing.containers.exceptions.ContainerNotEnabledException;
 public final class ContainerRegistry {
   private static final ConcurrentMap<ContainerType, GenericContainer<?>> containers = new ConcurrentHashMap<>();
   private static final ConcurrentMap<ContainerType, Boolean> enabled = new ConcurrentHashMap<>();
+  // Whether a test class has ended and left its containers running since the last time everything was stopped
+  private static final AtomicBoolean keptAfterRelease = new AtomicBoolean();
 
   private ContainerRegistry() {
     throw new IllegalStateException("You must not instantiate that class");
@@ -50,6 +53,7 @@ public final class ContainerRegistry {
 
     containers.clear();
     enabled.clear();
+    keptAfterRelease.set(false);
     // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
     AnnotationConfigRegistry.clear();
     // The addresses of the stopped containers must not reach the test classes that run next
@@ -128,6 +132,13 @@ public final class ContainerRegistry {
     return (WireMockContainer) get(ContainerType.WIREMOCK);
   }
 
+  /**
+   * Whether an earlier test class has ended with {@link #release()}, so its containers may still run and a Spring context may still hold their addresses.
+   */
+  public static boolean holdsKeptContainers() {
+    return keptAfterRelease.get();
+  }
+
   public static boolean isEnabled(ContainerType type) {
     return Boolean.TRUE.equals(enabled.get(type));
   }
@@ -142,6 +153,7 @@ public final class ContainerRegistry {
    * {@link #cleanup()} stops them.
    */
   public static void release() {
+    keptAfterRelease.set(true);
     enabled.clear();
     AnnotationConfigRegistry.clear();
     // The next test class gets the properties of the containers it asks for, not of everything that still runs

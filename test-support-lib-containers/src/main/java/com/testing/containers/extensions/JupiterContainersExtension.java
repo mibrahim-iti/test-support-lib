@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.services.DockerContainersManager;
 import com.testing.containers.services.EnabledContainers;
+import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
@@ -54,7 +55,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // A @Nested class leaves the containers to the class around it: they must still run for the nested classes that follow
     if (runsClassLevelContainers(testClass) && !EnabledContainers.isPresentOnEnclosingClass(testClass)) {
-      DockerContainersManager.release();
+      DockerContainersManager.release(LibrarySettings.keepContainers());
     }
   }
 
@@ -63,7 +64,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
-      DockerContainersManager.release();
+      DockerContainersManager.release(LibrarySettings.keepContainers());
     } else if (!isSpringTest(testClass)) {
       // On a Spring test class the listener takes care of the stubs of a method
       WireMockStubs.removeMethodStubs();

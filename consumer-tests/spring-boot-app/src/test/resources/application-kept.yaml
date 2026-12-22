@@ -1,0 +1,3 @@
+# Active in one of the CI runs: the library reads its setting from the configuration of the application
+test-support-lib:
+  keep-containers: true

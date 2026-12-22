@@ -184,13 +184,24 @@ class OrderClientTest {
 By default containers stop when the test class or test method that started them ends, and a Spring test class gets an application context of its own.
 A service with many integration test classes pays for that with a container start and a context start per class.
 
-One setting changes it. Put a file `test-support-lib.properties` into `src/test/resources`:
+One setting changes it: `test-support-lib.keep-containers=true`. The library looks for it in this order, and the first place that has it decides:
 
-```properties
-test-support-lib.keep-containers=true
+1. A system property, for a single run: `mvn verify -Dtest-support-lib.keep-containers=true`.
+2. For a Spring test class, the configuration of the application as Spring resolves it: `application.yml`, the file of an active profile such as
+   `application-test.yml`, `@TestPropertySource`, or the environment variable `TEST_SUPPORT_LIB_KEEP_CONTAINERS`.
+3. A file `test-support-lib.yml`, `test-support-lib.yaml` or `test-support-lib.properties` in `src/test/resources`.
+
+```yaml
+test-support-lib:
+  keep-containers: true
 ```
 
-or pass it for a single run, which wins over the file: `mvn verify -Dtest-support-lib.keep-containers=true`.
+The setting has to be the same for the whole test run, because a kept container must not be stopped by a later class. Two rules follow:
+
+- A test class that has no setting goes with the run: it keeps its containers once an earlier class has kept them. So a class without Spring works
+  next to Spring test classes that take the setting from `application.yml`.
+- A test class whose setting is `false` after an earlier class kept its containers fails with an `IllegalStateException`. This happens when only some
+  classes activate the profile that has the setting. Put it where every class sees it.
 
 With the setting:
 

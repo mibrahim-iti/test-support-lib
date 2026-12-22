@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.Environment;
 
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.registry.ContainerRegistry;
@@ -16,7 +17,8 @@ import com.testing.containers.services.LibrarySettings;
 
 /**
  * Two test classes extend this one, so they ask for the same container and have the same configuration. With {@code test-support-lib.keep-containers} they
- * share the container and the application context; without it each class gets its own.
+ * share the container and the application context; without it each class gets its own. The setting can come from a system property or from the
+ * configuration of the application, for example the profile {@code kept}.
  */
 @SpringBootTest
 @EnablePostgresOnlyTest
@@ -27,6 +29,8 @@ abstract class SharedContainersCheck {
 
   @Autowired
   private ApplicationContext context;
+  @Autowired
+  private Environment environment;
 
   @Test
   void shouldShareContainerAndContextWithTheOtherClassOnlyWhenContainersAreKept() {
@@ -37,7 +41,8 @@ abstract class SharedContainersCheck {
       return;
     }
 
-    assertEquals(LibrarySettings.keepContainers(), containerIds.get(0).equals(containerIds.get(1)), "same container");
-    assertEquals(LibrarySettings.keepContainers(), contexts.get(0) == contexts.get(1), "same application context");
+    boolean kept = LibrarySettings.keepContainers(environment).orElse(false);
+    assertEquals(kept, containerIds.get(0).equals(containerIds.get(1)), "same container");
+    assertEquals(kept, contexts.get(0) == contexts.get(1), "same application context");
   }
 }

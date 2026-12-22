@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
@@ -18,6 +19,8 @@ import com.testing.containers.registry.SystemPropertyRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
+  private static final String MIXED_SETTINGS = LibrarySettings.KEEP_CONTAINERS + " is false for the test class that ends now, and an earlier test class kept"
+      + " its containers. The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml";
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
   private static final Thread SHUTDOWN_HOOK = new Thread(ContainerRegistry::cleanup, "test-containers-shutdown");
   private static final ReentrantLock lock = new ReentrantLock(true);
@@ -38,7 +41,7 @@ public final class DockerContainersManager {
 
   /**
    * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
-   * container that was kept after {@link #release()} is used again and not started a second time.
+   * container that was kept after {@link #release(Optional)} is used again and not started a second time.
    *
    * @throws IllegalStateException when REDIS and VALKEY would run at the same time
    */
@@ -65,15 +68,33 @@ public final class DockerContainersManager {
   }
 
   /**
-   * Ends the use of the containers by a test class or test method. They stop, unless {@link LibrarySettings#keepContainers()} is set: then they keep running
-   * for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
+   * Whether the containers outlive the test class that ends now. A class without the setting goes with the test run: it keeps its containers when an earlier
+   * class kept them, because a Spring context of that class may still hold their addresses.
    *
-   * @throws IllegalStateException when a container could not be stopped
+   * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
+   * @throws IllegalStateException when the setting is {@code false} and an earlier test class kept its containers
    */
-  public static void release() {
+  public static boolean keepsContainers(Optional<Boolean> keepContainers) {
+    boolean earlierClassKeptContainers = ContainerRegistry.holdsKeptContainers();
+    boolean keep = keepContainers.orElse(earlierClassKeptContainers);
+
+    if (!keep && earlierClassKeptContainers) {
+      throw new IllegalStateException(MIXED_SETTINGS);
+    }
+    return keep;
+  }
+
+  /**
+   * Ends the use of the containers by a test class or test method. They stop, unless they are kept, see {@link #keepsContainers(Optional)}: then they keep
+   * running for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
+   *
+   * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
+   * @throws IllegalStateException when a container could not be stopped, or when the setting contradicts an earlier test class
+   */
+  public static void release(Optional<Boolean> keepContainers) {
     lock.lock();
     try {
-      if (LibrarySettings.keepContainers()) {
+      if (keepsContainers(keepContainers)) {
         WireMockStubs.reset();
         ContainerRegistry.release();
       } else {

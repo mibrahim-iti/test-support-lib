@@ -29,6 +29,6 @@ abstract class SharedContainerCheck {
       return;
     }
 
-    assertEquals(LibrarySettings.keepContainers(), containerIds.get(0).equals(containerIds.get(1)), "same container");
+    assertEquals(LibrarySettings.keepContainers().orElse(false), containerIds.get(0).equals(containerIds.get(1)), "same container");
   }
 }
