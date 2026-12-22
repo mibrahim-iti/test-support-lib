@@ -1,7 +1,7 @@
 package com.testing.containers.extensions;
 
 import java.util.Arrays;
-import java.util.EnumSet;
+import java.util.Set;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.extension.AfterAllCallback;
@@ -55,7 +55,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
     if (classAnnotations != null && !testClass.isAnnotationPresent(SpringBootTest.class)) {
       classLevelUsed = true;
-      EnumSet<ContainerType> containerTypes = EnumSet.copyOf(Arrays.asList(classAnnotations.value()));
+      Set<ContainerType> containerTypes = ContainerType.setOf(classAnnotations.value());
       DockerContainersManager.init(containerTypes);
     }
   }
@@ -76,7 +76,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       EnableTestContainers methodAnnotations = extensionContext.getRequiredTestMethod().getAnnotation(EnableTestContainers.class);
 
       if (methodAnnotations != null) {
-        EnumSet<ContainerType> containerTypes = EnumSet.copyOf(Arrays.asList(methodAnnotations.value()));
+        Set<ContainerType> containerTypes = ContainerType.setOf(methodAnnotations.value());
         DockerContainersManager.init(containerTypes);
       }
     }
