@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
@@ -40,6 +41,13 @@ class JupiterContainersExtensionTest {
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeAll(extensionContext));
   }
 
+  @Test
+  void shouldRejectMethodLevelOnSpringBootTest() {
+    ExtensionContext extensionContext = contextFor(SpringBootMethodLevel.class);
+
+    assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeEach(extensionContext));
+  }
+
   static class MethodLevelOnly {
     @EnableTestContainers({ContainerType.WIREMOCK})
     void methodWithContainers() {
@@ -59,6 +67,13 @@ class JupiterContainersExtensionTest {
 
   @EnablePostgresOnlyTest
   static class ComposedClassLevel {
+    @EnableTestContainers({ContainerType.WIREMOCK})
+    void methodWithContainers() {
+    }
+  }
+
+  @SpringBootTest
+  static class SpringBootMethodLevel {
     @EnableTestContainers({ContainerType.WIREMOCK})
     void methodWithContainers() {
     }

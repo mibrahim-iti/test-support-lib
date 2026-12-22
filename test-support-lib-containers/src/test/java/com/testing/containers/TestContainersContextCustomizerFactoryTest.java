@@ -24,6 +24,14 @@ class TestContainersContextCustomizerFactoryTest {
   }
 
   @Test
+  void shouldCompareCustomizerWithItselfAndWithOtherObjects() {
+    ContextCustomizer customizer = customizerFor(PostgresOnly.class);
+
+    assertEquals(customizer, customizer);
+    assertNotEquals(customizer, new Object());
+  }
+
+  @Test
   void shouldCreateDifferentCustomizersForDifferentContainerTypes() {
     assertNotEquals(customizerFor(PostgresAndSqs.class), customizerFor(PostgresOnly.class));
   }
