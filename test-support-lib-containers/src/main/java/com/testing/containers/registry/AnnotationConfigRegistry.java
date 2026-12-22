@@ -14,6 +14,10 @@ public final class AnnotationConfigRegistry {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
+  public static void clear() {
+    wireMockConfigs.clear();
+  }
+
   public static List<WireMockConfig> getWireMockConfigs() {
     return Collections.unmodifiableList(wireMockConfigs);
   }
