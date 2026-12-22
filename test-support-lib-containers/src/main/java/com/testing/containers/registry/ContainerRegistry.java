@@ -49,8 +49,24 @@ public final class ContainerRegistry {
     return (AwsEmulatorContainer) get(ContainerType.DYNAMODB);
   }
 
+  public static AwsEmulatorContainer getParameterStore() {
+    return (AwsEmulatorContainer) get(ContainerType.PARAMETER_STORE);
+  }
+
   public static PostgreSQLContainer getPostgres() {
     return (PostgreSQLContainer) get(ContainerType.POSTGRES);
+  }
+
+  public static AwsEmulatorContainer getS3() {
+    return (AwsEmulatorContainer) get(ContainerType.S3);
+  }
+
+  public static AwsEmulatorContainer getSecretsManager() {
+    return (AwsEmulatorContainer) get(ContainerType.SECRETS_MANAGER);
+  }
+
+  public static AwsEmulatorContainer getSns() {
+    return (AwsEmulatorContainer) get(ContainerType.SNS);
   }
 
   public static AwsEmulatorContainer getSqs() {

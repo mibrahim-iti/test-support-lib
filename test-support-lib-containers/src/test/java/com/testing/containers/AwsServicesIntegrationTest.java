@@ -1,0 +1,52 @@
+package com.testing.containers;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Map;
+
+import org.junit.jupiter.api.Test;
+
+import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.common.AwsEmulatorContainer;
+import com.testing.containers.customizers.TestContainersPropertyBuilder;
+import com.testing.containers.enums.ContainerType;
+import com.testing.containers.registry.ContainerRegistry;
+
+/**
+ * The AWS services share one emulator container, and each enabled service gets its own properties that point at it.
+ */
+@EnableTestContainers({ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SNS})
+class AwsServicesIntegrationTest {
+  @Test
+  void shouldAnnounceEachEnabledServiceToSpring() {
+    String endpoint = ContainerRegistry.getS3().getEndpoint().toString();
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties();
+
+    for (String service : new String[] {"parameterstore", "s3", "secretsmanager", "sns"}) {
+      assertEquals(endpoint, System.getProperty("spring.cloud.aws." + service + ".endpoint"));
+      assertEquals(endpoint, properties.get(service + ".endpoint"));
+      assertEquals("us-east-1", properties.get(service + ".region"));
+    }
+    assertEquals("true", System.getProperty("spring.cloud.aws.s3.path-style-access-enabled"));
+  }
+
+  @Test
+  void shouldLeaveOtherServicesDisabled() {
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.SQS));
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.DYNAMODB));
+    assertFalse(TestContainersPropertyBuilder.buildProperties().containsKey("sqs.endpoint"));
+  }
+
+  @Test
+  void shouldServeEveryServiceFromOneRunningEmulator() {
+    AwsEmulatorContainer emulator = ContainerRegistry.getS3();
+
+    assertTrue(emulator.isRunning());
+    assertSame(emulator, ContainerRegistry.getParameterStore());
+    assertSame(emulator, ContainerRegistry.getSecretsManager());
+    assertSame(emulator, ContainerRegistry.getSns());
+  }
+}

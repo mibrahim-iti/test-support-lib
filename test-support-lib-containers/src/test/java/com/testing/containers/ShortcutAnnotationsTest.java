@@ -15,8 +15,12 @@ import org.springframework.core.annotation.AnnotationUtils;
 
 import com.testing.containers.annotations.EnableArtemisOnlyTest;
 import com.testing.containers.annotations.EnableDynamodbOnlyTest;
+import com.testing.containers.annotations.EnableParameterStoreOnlyTest;
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.annotations.EnableRedisOnlyTest;
+import com.testing.containers.annotations.EnableS3OnlyTest;
+import com.testing.containers.annotations.EnableSecretsManagerOnlyTest;
+import com.testing.containers.annotations.EnableSnsOnlyTest;
 import com.testing.containers.annotations.EnableSqsOnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableValkeyOnlyTest;
@@ -31,8 +35,12 @@ class ShortcutAnnotationsTest {
     return Stream.of(
         Arguments.of(EnableArtemisOnlyTest.class, ContainerType.ARTEMIS),
         Arguments.of(EnableDynamodbOnlyTest.class, ContainerType.DYNAMODB),
+        Arguments.of(EnableParameterStoreOnlyTest.class, ContainerType.PARAMETER_STORE),
         Arguments.of(EnablePostgresOnlyTest.class, ContainerType.POSTGRES),
         Arguments.of(EnableRedisOnlyTest.class, ContainerType.REDIS),
+        Arguments.of(EnableS3OnlyTest.class, ContainerType.S3),
+        Arguments.of(EnableSecretsManagerOnlyTest.class, ContainerType.SECRETS_MANAGER),
+        Arguments.of(EnableSnsOnlyTest.class, ContainerType.SNS),
         Arguments.of(EnableSqsOnlyTest.class, ContainerType.SQS),
         Arguments.of(EnableValkeyOnlyTest.class, ContainerType.VALKEY),
         Arguments.of(EnableWireMockOnlyTest.class, ContainerType.WIREMOCK));

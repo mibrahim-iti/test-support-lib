@@ -26,6 +26,10 @@ The library currently supports the following container types:
 - **Artemis** - JMS message broker
 - **DynamoDB** - NoSQL database (via the Floci AWS emulator)
 - **SQS** - Message queuing service (via the Floci AWS emulator)
+- **S3** - Object storage (via the Floci AWS emulator)
+- **SNS** - Publish and subscribe messaging (via the Floci AWS emulator)
+- **Secrets Manager** - Secrets (via the Floci AWS emulator)
+- **Parameter Store** - Configuration parameters (via the Floci AWS emulator)
 - **WireMock** - HTTP service mocking
 
 ## Installation
@@ -108,7 +112,11 @@ Access running containers through the `ContainerRegistry` class:
 // Get specific container types
 ArtemisContainer artemis = ContainerRegistry.getArtemis();
 AwsEmulatorContainer dynamodb = ContainerRegistry.getDynamoDb();
+AwsEmulatorContainer parameterStore = ContainerRegistry.getParameterStore();
 PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
+AwsEmulatorContainer s3 = ContainerRegistry.getS3();
+AwsEmulatorContainer secretsManager = ContainerRegistry.getSecretsManager();
+AwsEmulatorContainer sns = ContainerRegistry.getSns();
 AwsEmulatorContainer sqs = ContainerRegistry.getSqs();
 WireMockContainer wiremock = ContainerRegistry.getWireMock();
 
@@ -129,13 +137,17 @@ boolean isEnabled = ContainerRegistry.isEnabled(ContainerType.REDIS);
 
 ```java
 public enum ContainerType {
-  POSTGRES,   // PostgreSQL database
-  REDIS,      // Redis cache
-  VALKEY,     // Valkey cache
-  ARTEMIS,    // ActiveMQ Artemis JMS broker
-  DYNAMODB,   // DynamoDB via the AWS emulator
-  SQS,        // SQS via the AWS emulator
-  WIREMOCK    // WireMock HTTP service mock
+  POSTGRES,        // PostgreSQL database
+  REDIS,           // Redis cache
+  VALKEY,          // Valkey cache
+  ARTEMIS,         // ActiveMQ Artemis JMS broker
+  DYNAMODB,        // DynamoDB via the AWS emulator
+  SQS,             // SQS via the AWS emulator
+  WIREMOCK,        // WireMock HTTP service mock
+  PARAMETER_STORE, // Parameter Store via the AWS emulator
+  S3,              // S3 via the AWS emulator
+  SECRETS_MANAGER, // Secrets Manager via the AWS emulator
+  SNS              // SNS via the AWS emulator
 }
 ```
 
@@ -143,15 +155,19 @@ public enum ContainerType {
 
 For convenience, the library also provides one annotation per container type. Like `@EnableTestContainers`, they work on a class and on a method:
 
-| Annotation                | Starts     |
-|---------------------------|------------|
-| `@EnableArtemisOnlyTest`  | Artemis    |
-| `@EnableDynamodbOnlyTest` | DynamoDB   |
-| `@EnablePostgresOnlyTest` | PostgreSQL |
-| `@EnableRedisOnlyTest`    | Redis      |
-| `@EnableSqsOnlyTest`      | SQS        |
-| `@EnableValkeyOnlyTest`   | Valkey     |
-| `@EnableWireMockOnlyTest` | WireMock   |
+| Annotation                      | Starts          |
+|---------------------------------|-----------------|
+| `@EnableArtemisOnlyTest`        | Artemis         |
+| `@EnableDynamodbOnlyTest`       | DynamoDB        |
+| `@EnableParameterStoreOnlyTest` | Parameter Store |
+| `@EnablePostgresOnlyTest`       | PostgreSQL      |
+| `@EnableRedisOnlyTest`          | Redis           |
+| `@EnableS3OnlyTest`             | S3              |
+| `@EnableSecretsManagerOnlyTest` | Secrets Manager |
+| `@EnableSnsOnlyTest`            | SNS             |
+| `@EnableSqsOnlyTest`            | SQS             |
+| `@EnableValkeyOnlyTest`         | Valkey          |
+| `@EnableWireMockOnlyTest`       | WireMock        |
 
 ```java
 
@@ -211,7 +227,11 @@ A started container is announced to the application through properties, so a Spr
   `spring.artemis.broker-url`
 - **DynamoDB**: `spring.cloud.aws.dynamodb.endpoint`, `dynamodb.endpoint`, `dynamodb.region`
 - **SQS**: `spring.cloud.aws.sqs.endpoint`, `sqs.endpoint`, `sqs.region`
-- **DynamoDB and SQS**: `aws.accessKeyId`, `aws.secretKey`, `aws.region`
+- **S3**: `spring.cloud.aws.s3.endpoint`, `spring.cloud.aws.s3.path-style-access-enabled`, `s3.endpoint`, `s3.region`
+- **SNS**: `spring.cloud.aws.sns.endpoint`, `sns.endpoint`, `sns.region`
+- **Secrets Manager**: `spring.cloud.aws.secretsmanager.endpoint`, `secretsmanager.endpoint`, `secretsmanager.region`
+- **Parameter Store**: `spring.cloud.aws.parameterstore.endpoint`, `parameterstore.endpoint`, `parameterstore.region`
+- **Every AWS service**: `aws.accessKeyId`, `aws.secretKey`, `aws.region`
 - **WireMock**: `wiremock.server.port`
 
 ### Rules
@@ -228,7 +248,7 @@ Every image is pinned to a fixed version in the `ContainerImage` enum, which is 
 | Container        | Image                             |
 |------------------|-----------------------------------|
 | Artemis          | `apache/activemq-artemis:2.44.0`  |
-| DynamoDB and SQS | `floci/floci:2.4.0`               |
+| AWS services     | `floci/floci:2.4.0`               |
 | PostgreSQL       | `postgres:18.3-alpine`            |
 | Redis            | `redis:8.12.0`                    |
 | Valkey           | `valkey/valkey:9.1.2`             |
@@ -236,9 +256,9 @@ Every image is pinned to a fixed version in the `ContainerImage` enum, which is 
 
 Renovate proposes newer versions as pull requests, so the table can be behind the enum.
 
-DynamoDB and SQS are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. `getDynamoDb()` and
-`getSqs()` return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials for any AWS client. Floci accepts requests that AWS
-would reject for missing permissions, so a missing queue policy or a wrong role is not found by these tests.
+The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. `getDynamoDb()`, `getSqs()`,
+`getS3()` and the other AWS methods return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials for any AWS client. Floci
+accepts requests that AWS would reject for missing permissions, so a missing queue policy or a wrong role is not found by these tests.
 
 ## Architecture
 
