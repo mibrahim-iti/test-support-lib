@@ -36,6 +36,10 @@ public final class DockerContainersManager {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
+  /**
+   * Starts the given containers. A container type that is already running is left as it is, so calling this again for
+   * the same types starts nothing new.
+   */
   public static void init(Set<ContainerType> containerTypes) {
     lock.lock();
     try {
@@ -62,13 +66,24 @@ public final class DockerContainersManager {
   }
 
   private static void initArtemis() {
+    if (ContainerRegistry.isEnabled(ContainerType.ARTEMIS)) {
+      return;
+    }
+
     ArtemisContainer container = CommonTestContainers.artemis();
     container.start();
     ContainerRegistry.register(ContainerType.ARTEMIS, container);
     PropertyConfigurationService.configureArtemis(container);
   }
 
-  private static void initLocalStack(boolean dynamodb, boolean sqs) {
+  private static void initLocalStack(boolean dynamodbRequested, boolean sqsRequested) {
+    // Only services that are not running yet are started; a running LocalStack container keeps serving its own services
+    boolean dynamodb = dynamodbRequested && !ContainerRegistry.isEnabled(ContainerType.DYNAMODB);
+    boolean sqs = sqsRequested && !ContainerRegistry.isEnabled(ContainerType.SQS);
+    if (!dynamodb && !sqs) {
+      return;
+    }
+
     List<String> services = new ArrayList<>();
     if (dynamodb) {
       services.add("dynamodb");
@@ -93,6 +108,10 @@ public final class DockerContainersManager {
   }
 
   private static void initPostgres() {
+    if (ContainerRegistry.isEnabled(ContainerType.POSTGRES)) {
+      return;
+    }
+
     PostgreSQLContainer container = CommonTestContainers.postgres();
     container.start();
     ContainerRegistry.register(ContainerType.POSTGRES, container);
@@ -100,6 +119,10 @@ public final class DockerContainersManager {
   }
 
   private static void initRedis() {
+    if (ContainerRegistry.isEnabled(ContainerType.REDIS)) {
+      return;
+    }
+
     GenericContainer<?> container = CommonTestContainers.redis();
     container.start();
     ContainerRegistry.register(ContainerType.REDIS, container);
@@ -107,6 +130,10 @@ public final class DockerContainersManager {
   }
 
   private static void initWireMock() {
+    if (ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
+      return;
+    }
+
     WireMockContainer container = CommonTestContainers.wiremock();
     container.start();
     ContainerRegistry.register(ContainerType.WIREMOCK, container);
