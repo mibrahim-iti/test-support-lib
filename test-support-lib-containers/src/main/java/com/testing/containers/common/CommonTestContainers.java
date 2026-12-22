@@ -4,7 +4,6 @@ import java.time.Duration;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -24,9 +23,8 @@ public final class CommonTestContainers {
   }
 
   @SuppressWarnings("resource")
-  public static LocalStackContainer localStack(String... services) {
-    return new LocalStackContainer(getDockerImageName(ContainerImage.LOCALSTACK))
-        .withServices(services);
+  public static AwsEmulatorContainer awsEmulator() {
+    return new AwsEmulatorContainer(getDockerImageName(ContainerImage.FLOCI));
   }
 
   @SuppressWarnings("resource")

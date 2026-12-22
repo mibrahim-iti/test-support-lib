@@ -1,8 +1,9 @@
 package com.testing.containers.services;
 
 import org.testcontainers.containers.ContainerState;
-import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import com.testing.containers.common.AwsEmulatorContainer;
 
 final class PropertyConfigurationService {
   private PropertyConfigurationService() {
@@ -15,14 +16,14 @@ final class PropertyConfigurationService {
     System.setProperty("spring.artemis.port", container.getMappedPort(61616).toString());
   }
 
-  public static void configureDynamoDB(LocalStackContainer container) {
-    System.setProperty("spring.cloud.aws.dynamodb.endpoint", container.getEndpoint().toString());
-  }
-
-  public static void configureLocalStack(LocalStackContainer container) {
+  public static void configureAwsEmulator(AwsEmulatorContainer container) {
     System.setProperty("aws.accessKeyId", container.getAccessKey());
     System.setProperty("aws.secretKey", container.getSecretKey());
     System.setProperty("aws.region", container.getRegion());
+  }
+
+  public static void configureDynamoDB(AwsEmulatorContainer container) {
+    System.setProperty("spring.cloud.aws.dynamodb.endpoint", container.getEndpoint().toString());
   }
 
   public static void configurePostgres(PostgreSQLContainer container) {
@@ -36,7 +37,7 @@ final class PropertyConfigurationService {
     System.setProperty("spring.redis.port", String.valueOf(container.getMappedPort(6379)));
   }
 
-  public static void configureSQS(LocalStackContainer container) {
+  public static void configureSQS(AwsEmulatorContainer container) {
     System.setProperty("spring.cloud.aws.sqs.endpoint", container.getEndpoint().toString());
   }
 

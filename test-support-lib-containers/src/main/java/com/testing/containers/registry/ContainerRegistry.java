@@ -5,9 +5,9 @@ import java.util.concurrent.ConcurrentMap;
 
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.localstack.LocalStackContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.exceptions.ContainerNotEnabledException;
@@ -45,16 +45,16 @@ public final class ContainerRegistry {
     return (ArtemisContainer) get(ContainerType.ARTEMIS);
   }
 
-  public static LocalStackContainer getDynamoDb() {
-    return (LocalStackContainer) get(ContainerType.DYNAMODB);
+  public static AwsEmulatorContainer getDynamoDb() {
+    return (AwsEmulatorContainer) get(ContainerType.DYNAMODB);
   }
 
   public static PostgreSQLContainer getPostgres() {
     return (PostgreSQLContainer) get(ContainerType.POSTGRES);
   }
 
-  public static LocalStackContainer getSqs() {
-    return (LocalStackContainer) get(ContainerType.SQS);
+  public static AwsEmulatorContainer getSqs() {
+    return (AwsEmulatorContainer) get(ContainerType.SQS);
   }
 
   public static WireMockContainer getWireMock() {

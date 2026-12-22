@@ -6,8 +6,8 @@ package com.testing.containers.enums;
  */
 public enum ContainerImage {
   ARTEMIS("apache/activemq-artemis", "2.44.0"),
-  // Newer LocalStack images (2026.03.0 and later) do not start without a LOCALSTACK_AUTH_TOKEN
-  LOCALSTACK("localstack/localstack", "4.14.0"),
+  // The emulator of the AWS services
+  FLOCI("floci/floci", "2.4.0"),
   POSTGRES("postgres", "18.3-alpine"),
   REDIS("redis", "8.12.0"),
   VALKEY("valkey/valkey", "9.1.2"),

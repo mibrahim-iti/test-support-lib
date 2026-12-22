@@ -22,10 +22,10 @@
       "automerge": true
     },
     {
-      "description": "LocalStack images newer than 4.14.0 do not start without an auth token",
+      "description": "The AWS emulator is a young project that changes fast, so a person looks at each of its updates",
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["localstack/localstack"],
-      "enabled": false
+      "matchPackageNames": ["floci/floci"],
+      "automerge": false
     },
     {
       "description": "The WireMock image and the WireMock client move together",
