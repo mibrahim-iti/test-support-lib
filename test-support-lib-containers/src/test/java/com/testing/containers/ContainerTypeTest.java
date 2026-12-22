@@ -11,13 +11,12 @@ import com.testing.containers.enums.ContainerType;
 
 class ContainerTypeTest {
   @Test
-  void shouldReturnEmptySetForNoTypes() {
-    assertTrue(ContainerType.setOf().isEmpty());
+  void shouldCollectTypesWithoutDuplicates() {
+    assertEquals(EnumSet.of(ContainerType.POSTGRES, ContainerType.SQS), ContainerType.setOf(ContainerType.SQS, ContainerType.POSTGRES, ContainerType.SQS));
   }
 
   @Test
-  void shouldCollectTypesWithoutDuplicates() {
-    assertEquals(EnumSet.of(ContainerType.POSTGRES, ContainerType.SQS),
-        ContainerType.setOf(ContainerType.SQS, ContainerType.POSTGRES, ContainerType.SQS));
+  void shouldReturnEmptySetForNoTypes() {
+    assertTrue(ContainerType.setOf().isEmpty());
   }
 }

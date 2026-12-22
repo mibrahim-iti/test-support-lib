@@ -44,8 +44,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
 
     // Include composed annotations and inherited methods, because the Spring listener also starts containers for them
     boolean classLevelDeclared = AnnotationUtils.findAnnotation(testClass, EnableTestContainers.class) != null;
-    boolean methodLevelUsed = !AnnotationSupport.findAnnotatedMethods(
-        testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
+    boolean methodLevelUsed = !AnnotationSupport.findAnnotatedMethods(testClass, EnableTestContainers.class, HierarchyTraversalMode.TOP_DOWN).isEmpty();
 
     if (classLevelDeclared && methodLevelUsed) {
       throw new IllegalStateException(

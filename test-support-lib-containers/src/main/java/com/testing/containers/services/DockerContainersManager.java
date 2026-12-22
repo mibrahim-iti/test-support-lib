@@ -37,8 +37,7 @@ public final class DockerContainersManager {
   }
 
   /**
-   * Starts the given containers. A container type that is already running is left as it is, so calling this again for
-   * the same types starts nothing new.
+   * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new.
    */
   public static void init(Set<ContainerType> containerTypes) {
     lock.lock();

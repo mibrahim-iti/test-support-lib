@@ -14,17 +14,17 @@ public enum ContainerType {
     this.name = name;
   }
 
-  public String getName() {
-    return name;
-  }
-
   /**
-   * Collects the given types into a set. Unlike {@link EnumSet#copyOf(java.util.Collection)}, no types gives an empty set
-   * and does not throw, so an annotation without container types simply starts nothing.
+   * Collects the given types into a set. Unlike {@link EnumSet#copyOf(java.util.Collection)}, no types gives an empty set and does not throw, so an annotation
+   * without container types simply starts nothing.
    */
   public static Set<ContainerType> setOf(ContainerType... containerTypes) {
     Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
     types.addAll(Arrays.asList(containerTypes));
     return types;
+  }
+
+  public String getName() {
+    return name;
   }
 }

@@ -3,6 +3,7 @@ package com.testing.containers.listeners;
 import java.util.Objects;
 
 import org.springframework.core.annotation.AnnotationUtils;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
 import org.wiremock.integrations.testcontainers.WireMockContainer;
@@ -27,6 +28,11 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void afterTestClass(TestContext testContext) {
+    // The context holds the addresses of containers that stop here, so it must not be reused from the context cache
+    if (Objects.nonNull(AnnotationUtils.findAnnotation(testContext.getTestClass(), EnableTestContainers.class))) {
+      testContext.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+    }
+
     ContainerRegistry.cleanup();
   }
 

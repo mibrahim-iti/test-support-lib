@@ -3,7 +3,7 @@ name: Build
 on:
   # Branches are built through their pull request; a push trigger for every branch would build each pull request twice
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
 
 permissions:
