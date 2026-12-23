@@ -67,6 +67,7 @@ expect 10.0.0 patch "a renamed public method"
 
 change annotations/WireMockConfig.java 'String path() default "\/"' 'String[] path() default "\/"'
 change internal/services/WireMockStubs.java '\.path()' '.path()[0]'
+change registry/AnnotationConfigRegistry.java '\.path()' '.path()[0]'
 expect 10.0.0 patch "another type of an annotation element"
 
 expect 9.1.0 minor "no change, raised by hand to a minor version"
