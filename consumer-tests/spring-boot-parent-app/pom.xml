@@ -22,6 +22,7 @@
 
   <properties>
     <java.version>17</java.version>
+    <test-support-lib.version>1.0.0-SNAPSHOT</test-support-lib.version>
 
     <!--
       Spring Boot 3.5 manages Testcontainers 1, the library needs Testcontainers 2. With the parent, the version is changed through the property of
@@ -115,7 +116,7 @@
     <dependency>
       <groupId>io.github.mibrahim-iti</groupId>
       <artifactId>test-support-lib-containers</artifactId>
-      <version>1.0.0-SNAPSHOT</version>
+      <version>${test-support-lib.version}</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

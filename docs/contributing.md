@@ -20,16 +20,16 @@ with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`
 
 ## What the build enforces
 
-| Gate                    | Where                         | Rule                                                              |
-|-------------------------|-------------------------------|-------------------------------------------------------------------|
-| Compiler                | `maven-compiler-plugin`       | A warning fails the build                                         |
-| Tests                   | Surefire                      | Real containers, no mocks of the containers                       |
-| Javadoc                 | `maven-javadoc-plugin`        | An error in a comment fails the build, a missing comment does not |
-| Coverage                | JaCoCo                        | At least 95 percent of the lines                                  |
-| Static analysis         | SpotBugs, effort Max, Low     | One finding fails the build. It runs after the tests              |
-| Architectures           | CI                            | amd64 and arm64                                                   |
-| Versions                | CI                            | Java 17 with JUnit 5.12 and the latest 5, Java 25 with JUnit 6    |
-| Consumers               | CI                            | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
+| Gate            | Where                     | Rule                                                              |
+|-----------------|---------------------------|-------------------------------------------------------------------|
+| Compiler        | `maven-compiler-plugin`   | A warning fails the build                                         |
+| Tests           | Surefire                  | Real containers, no mocks of the containers                       |
+| Javadoc         | `maven-javadoc-plugin`    | An error in a comment fails the build, a missing comment does not |
+| Coverage        | JaCoCo                    | At least 95 percent of the lines                                  |
+| Static analysis | SpotBugs, effort Max, Low | One finding fails the build. It runs after the tests              |
+| Architectures   | CI                        | amd64 and arm64                                                   |
+| Versions        | CI                        | Java 17 with JUnit 5.12 and the latest 5, Java 25 with JUnit 6    |
+| Consumers       | CI                        | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
 
 SpotBugs looks at the compiled classes of the library, not at the tests. It is strict: for example it rejects a method that throws a plain
 `RuntimeException`.
