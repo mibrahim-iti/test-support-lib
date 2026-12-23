@@ -18,6 +18,7 @@ add nothing measurable. Everything the JUnit extension calls exists in JUnit 5 a
 - The library is compiled for Java 17. `ParallelRunner` starts one ordinary thread per container.
 - It supports JUnit 5.12, the version of Spring Boot 3.5, and everything newer, JUnit 6 included. A project decides its own JUnit version.
 - Only what CI runs is promised, so both ends are tested: Java 17 with JUnit 5.12, and Java 25 with JUnit 6.
+  `plain-junit` also runs on the latest JUnit 5.
 
 ## Options considered
 
@@ -33,4 +34,5 @@ add nothing measurable. Everything the JUnit extension calls exists in JUnit 5 a
 - The library itself is built with JUnit 6, so a project without a JUnit version of its own gets JUnit 6.
 - The job `verify-java-17` builds the library on the lowest versions. The consumer projects run on Java 17 and JUnit 5 with Spring Boot 3.5, and on Java 25
   and JUnit 6 with Spring Boot 4.2.
-- Renovate leaves the JUnit 5 version of `plain-junit` alone. A higher lowest version is a decision for a person, and a breaking change.
+- Renovate leaves the JUnit 5.12 of `plain-junit` alone and keeps its latest JUnit 5 and 6 up to date. A higher lowest version is a decision for
+  a person, and a breaking change.

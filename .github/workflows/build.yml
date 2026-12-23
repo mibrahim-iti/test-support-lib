@@ -122,6 +122,11 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
           --projects spring-boot-app -Dspring.profiles.active=kept -Dexpect.kept=true
 
+      # The runs above have the lowest JUnit 5 the library supports; this one has the latest
+      - name: Test the project without Spring with the latest JUnit 5
+        if: matrix.boot == '3.5'
+        run: mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --projects plain-junit --activate-profiles junit-5-latest
+
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v6
