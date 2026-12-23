@@ -27,4 +27,7 @@ mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2 # Spring B
 ## Spring Boot versions
 
 `spring-boot-app` has one Maven profile per Spring Boot version. The `boot-3.5` profile shows what a service on Spring Boot 3.5 has to add: Spring Boot 3.5
-manages JUnit 5 and Testcontainers 1, the library needs JUnit 6 and Testcontainers 2, so the two BOMs are imported before Spring Boot's.
+manages Testcontainers 1, the library needs Testcontainers 2, so its BOM is imported before Spring Boot's.
+
+The profile also decides the JUnit version. On `boot-3.5` every project runs on JUnit 5.12, on `boot-4.2` on JUnit 6. That holds for `plain-junit` too,
+which has no Spring Boot. In CI the first runs on Java 17 and the second on Java 25.

@@ -7,15 +7,16 @@ How to change the library, and what a change has to pass.
 ```bash
 mvn verify                                    # the library: tests with real containers, coverage, SpotBugs
 mvn install -DskipTests                       # put the library into the local Maven repository
-mvn --file consumer-tests/pom.xml verify      # the consumer projects on Spring Boot 3.5, with and without spring-boot-starter-parent
-mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2
+mvn --file consumer-tests/pom.xml verify      # the consumer projects on Spring Boot 3.5 and JUnit 5, with and without spring-boot-starter-parent
+mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2   # and on Spring Boot 4.2 and JUnit 6
 mvn --file consumer-tests/pom.xml verify -Dtest-support-lib.keep-containers=true -Dexpect.kept=true   # the same tests with kept containers
 ```
 
 `expect.kept` is not a setting of the library. It tells the consumer tests and the load test what the run is meant to do, so that a setting which does
 not arrive fails them. Without it they expect containers that stop after every class.
 
-The build needs Docker and Java 25.
+The build needs Docker and Java 17 or newer; the load test needs Java 25. The compiler rejects what Java 17 does not have, also on a newer JDK. To build
+with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`.
 
 ## What the build enforces
 
@@ -26,6 +27,7 @@ The build needs Docker and Java 25.
 | Coverage                | JaCoCo                        | At least 95 percent of the lines                                  |
 | Static analysis         | SpotBugs, effort Max, Low     | One finding fails the build. It runs after the tests              |
 | Architectures           | CI                            | amd64 and arm64                                                   |
+| Versions                | CI                            | Java 17 with JUnit 5.12, and Java 25 with JUnit 6                 |
 | Consumers               | CI                            | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
 
 SpotBugs looks at the compiled classes of the library, not at the tests. It is strict: for example it rejects a method that throws a plain

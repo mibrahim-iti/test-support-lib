@@ -60,7 +60,7 @@ The containers live for one method. A class may carry the annotations on the cla
 ```mermaid
 flowchart TD
   A["DockerContainersManager.init(types)"] --> B["One task per container type<br/>all AWS services share one task"]
-  B --> C["ParallelRunner.run()<br/>each task on a virtual thread"]
+  B --> C["ParallelRunner.run()<br/>each task on a thread of its own"]
   C --> D["Container starts and its wait strategy succeeds"]
   D --> E["RunningContainers.register(type, container)"]
   E --> F["ContainerProperties.of(type)<br/>the property names and values"]
@@ -104,23 +104,26 @@ Stubs that a test adds itself through `WireMock.stubFor(...)` are not removed by
 
 ## The build
 
-Every pull request and every push to `main` runs four jobs.
+Every pull request and every push to `main` runs five jobs.
 
 ```mermaid
 flowchart LR
   P["Pull request or push to main"] --> V["verify<br/>amd64"]
   P --> A["verify-arm64"]
+  P --> J["verify-java-17"]
   P --> C1["consumer-boot-3.5"]
   P --> C2["consumer-boot-4.2"]
   V --> G["Compile with failOnWarning<br/>tests with real containers<br/>95 percent line coverage<br/>SpotBugs"]
   A --> G
+  J --> G
   C1 --> I["Install the library<br/>build consumer-tests against it"]
   C2 --> I
 ```
 
-| Job                 | What it proves                                                                                      |
-|---------------------|-----------------------------------------------------------------------------------------------------|
-| `verify`            | The library compiles without warnings, its tests pass, coverage and SpotBugs are clean. Required   |
-| `verify-arm64`      | The same on arm64, so every image starts on Apple Silicon as well                                   |
-| `consumer-boot-3.5` | Spring Boot 3.5 services with and without the Boot parent, and a plain project, can use the library |
-| `consumer-boot-4.2` | A Spring Boot 4.2 service and a plain project can use the library                                   |
+| Job                 | What it proves                                                                                                              |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------|
+| `verify`            | The library compiles without warnings, its tests pass, coverage and SpotBugs are clean. Required                            |
+| `verify-arm64`      | The same on arm64, so every image starts on Apple Silicon as well                                                           |
+| `verify-java-17`    | The same on Java 17 with JUnit 5.12, the lowest versions the library supports                                               |
+| `consumer-boot-3.5` | Spring Boot 3.5 services with and without the Boot parent, and a plain project, can use the library. On Java 17 and JUnit 5 |
+| `consumer-boot-4.2` | A Spring Boot 4.2 service and a plain project can use the library. On Java 25 and JUnit 6                                   |

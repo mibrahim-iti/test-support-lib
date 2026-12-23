@@ -37,12 +37,16 @@ class ParallelRunnerTest {
 
   @Test
   void shouldKeepTheInterruptWhenTheCallerIsInterrupted() {
-    // The task is still running when the caller starts to wait, because a wait for a task that has already ended does not notice the interrupt
-    Runnable slowTask = () -> LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(500));
+    AtomicInteger finished = new AtomicInteger();
+    Runnable slowTask = () -> {
+      LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(500));
+      finished.incrementAndGet();
+    };
     Thread.currentThread().interrupt();
     try {
       assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(List.of(slowTask)));
       assertTrue(Thread.currentThread().isInterrupted());
+      assertEquals(1, finished.get(), "The runner returned before the task had ended");
     } finally {
       // The flag must not leak into the tests that run after this one
       Thread.interrupted();
@@ -50,12 +54,12 @@ class ParallelRunnerTest {
   }
 
   @Test
-  void shouldRunTheTasksSideBySideOnVirtualThreads() {
+  void shouldRunTheTasksSideBySideOnDaemonThreads() {
     // Each task waits for the other one, so the two only end when they run at the same time
     CountDownLatch bothStarted = new CountDownLatch(2);
-    Queue<Boolean> virtual = new ConcurrentLinkedQueue<>();
+    Queue<Boolean> daemon = new ConcurrentLinkedQueue<>();
     Runnable task = () -> {
-      virtual.add(Thread.currentThread().isVirtual());
+      daemon.add(Thread.currentThread().isDaemon());
       bothStarted.countDown();
       try {
         assertTrue(bothStarted.await(30, TimeUnit.SECONDS), "The other task did not start in time");
@@ -67,6 +71,6 @@ class ParallelRunnerTest {
 
     ParallelRunner.run(List.of(task, task));
 
-    assertEquals(List.of(true, true), List.copyOf(virtual));
+    assertEquals(List.of(true, true), List.copyOf(daemon));
   }
 }

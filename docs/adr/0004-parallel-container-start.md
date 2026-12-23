@@ -1,6 +1,6 @@
 # 4. Containers start side by side on virtual threads
 
-- **Status:** Accepted
+- **Status:** Accepted, but no longer on virtual threads: see [record 18](0018-java-17-and-junit-5.md)
 - **Date:** 2026-12-22
 
 ## Context

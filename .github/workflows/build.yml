@@ -21,9 +21,16 @@ jobs:
         include:
           - name: verify
             runner: ubuntu-latest
+            java: "25"
           # Developers work on Apple Silicon, so every container image must also exist for arm64
           - name: verify-arm64
             runner: ubuntu-24.04-arm
+            java: "25"
+          # The lowest Java and JUnit versions the library supports
+          - name: verify-java-17
+            runner: ubuntu-latest
+            java: "17"
+            maven-args: -Djunit.version=5.12.2
     steps:
       - uses: actions/checkout@v5
 
@@ -31,12 +38,12 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: ${{ matrix.java }}
           cache: maven
 
       # Tests start real containers through Testcontainers; the hosted runner provides Docker.
       - name: Build and test
-        run: mvn --batch-mode --no-transfer-progress verify
+        run: mvn --batch-mode --no-transfer-progress verify ${{ matrix.maven-args }}
 
       # Prints the classes that still have uncovered lines and the overall line coverage that the build enforces
       - name: Coverage summary
@@ -74,7 +81,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        boot: [ "3.5", "4.2" ]
+        include:
+          # The older side of what the library supports: with this Spring Boot the projects run on JUnit 5
+          - boot: "3.5"
+            java: "17"
+          # The newer side, with JUnit 6
+          - boot: "4.2"
+            java: "25"
     steps:
       - uses: actions/checkout@v5
 
@@ -82,7 +95,7 @@ jobs:
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: ${{ matrix.java }}
           cache: maven
 
       # The projects and the examples use the library the way a service does, so they must not need its internal classes

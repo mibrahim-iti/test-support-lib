@@ -58,9 +58,7 @@ class NestedClassesTest {
     void shouldAnswerTheStubbedPath() throws IOException, InterruptedException {
       HttpRequest request = HttpRequest.newBuilder(URI.create(ContainerRegistry.getWireMock().getBaseUrl() + "/api/greeting")).build();
 
-      try (HttpClient client = HttpClient.newHttpClient()) {
-        assertEquals(200, client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
-      }
+      assertEquals(200, HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.discarding()).statusCode());
     }
   }
 

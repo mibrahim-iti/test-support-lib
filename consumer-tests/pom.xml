@@ -21,7 +21,7 @@
   </modules>
 
   <properties>
-    <java.version>25</java.version>
+    <java.version>17</java.version>
     <maven.compiler.release>${java.version}</maven.compiler.release>
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -34,8 +34,8 @@
 
   <profiles>
     <!--
-      The profiles select the Spring Boot version of spring-boot-app and spring-boot-jpa-app. The project with spring-boot-starter-parent exists for
-      Spring Boot 3.5 only.
+      The profiles select the Spring Boot version of spring-boot-app and spring-boot-jpa-app, and with it JUnit 5 or 6 for every project, plain-junit
+      included. The project with spring-boot-starter-parent exists for Spring Boot 3.5 only.
     -->
     <profile>
       <id>boot-3.5</id>
