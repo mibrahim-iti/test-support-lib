@@ -65,9 +65,12 @@
     <commons-lang3.version>3.20.0</commons-lang3.version>
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
+    <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
     <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+    <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
+    <semver-check-maven-plugin.version>1.1.3</semver-check-maven-plugin.version>
     <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 
     <!-- The build fails when less than this share of the lines is covered by tests -->
@@ -165,6 +168,17 @@
           <configuration>
             <release>${java.version}</release>
             <failOnWarning>true</failOnWarning>
+          </configuration>
+        </plugin>
+        <!-- Compares the public API with the last release. Not part of the build: release/next-version.sh calls it -->
+        <plugin>
+          <groupId>io.github.jagodevreede</groupId>
+          <artifactId>semver-check-maven-plugin</artifactId>
+          <version>${semver-check-maven-plugin.version}</version>
+          <configuration>
+            <excludePackages>
+              <excludePackage>io\.github\.mibrahimiti\.containers\.internal.*</excludePackage>
+            </excludePackages>
           </configuration>
         </plugin>
       </plugins>
@@ -276,4 +290,41 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <!-- Signs the files and packs them for Maven Central. It never uploads them: release/upload.sh sends the bundle once it has been checked -->
+    <profile>
+      <id>release</id>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-gpg-plugin</artifactId>
+            <version>${maven-gpg-plugin.version}</version>
+            <configuration>
+              <!-- Reads the key from MAVEN_GPG_KEY and its passphrase from MAVEN_GPG_PASSPHRASE, without a gpg installation -->
+              <signer>bc</signer>
+            </configuration>
+            <executions>
+              <execution>
+                <id>sign-artifacts</id>
+                <goals>
+                  <goal>sign</goal>
+                </goals>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.sonatype.central</groupId>
+            <artifactId>central-publishing-maven-plugin</artifactId>
+            <version>${central-publishing-maven-plugin.version}</version>
+            <extensions>true</extensions>
+            <configuration>
+              <skipUpload>true</skipUpload>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

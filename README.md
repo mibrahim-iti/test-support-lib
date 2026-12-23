@@ -91,6 +91,7 @@ this table can be behind the enum.
 | [Flows](docs/flows.md)                 | The life of a test class, properties, WireMock stubs and the build, as diagrams                 |
 | [Decision records](docs/adr/README.md) | Why the library is built the way it is                                                          |
 | [Contributing](docs/contributing.md)   | Build, gates, code style, how to add a container or a service                                   |
+| [Releasing](docs/releasing.md)         | How a version gets to Maven Central, for the maintainer                                         |
 | [Open items](docs/open-items.md)       | Known gaps and what is planned                                                                  |
 
 The projects in [`consumer-tests`](consumer-tests) use the library the way a service does and are the examples that the build runs.

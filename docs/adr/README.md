@@ -23,6 +23,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 17  | [Spring is optional in one artifact](0017-spring-is-optional.md)                                          |
 | 18  | [Java 17 and JUnit 5.12 are the lowest supported versions](0018-java-17-and-junit-5.md)                   |
 | 19  | [The names are those of the GitHub account](0019-names-for-maven-central.md)                              |
+| 20  | [A release is started by hand and finds its own version](0020-release-workflow-and-automatic-version.md)  |
 
 ## Adding a record
 
