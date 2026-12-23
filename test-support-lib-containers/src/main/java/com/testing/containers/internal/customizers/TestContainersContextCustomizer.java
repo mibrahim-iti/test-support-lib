@@ -1,4 +1,4 @@
-package com.testing.containers.customizers;
+package com.testing.containers.internal.customizers;
 
 import java.util.Set;
 
@@ -9,7 +9,7 @@ import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.MergedContextConfiguration;
 
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.services.DockerContainersManager;
+import com.testing.containers.internal.services.DockerContainersManager;
 
 /**
  * Makes the container types of a test class part of the key Spring uses to cache application contexts, so test classes that ask for different containers never

@@ -85,6 +85,10 @@ jobs:
           java-version: "25"
           cache: maven
 
+      # The projects and the examples use the library the way a service does, so they must not need its internal classes
+      - name: Check that no example uses an internal class
+        run: "! grep --recursive --line-number 'import .*com.testing.containers.internal' consumer-tests README.md docs/usage.md docs/examples.md"
+
       # The library's own tests run in the verify job
       - name: Install the library
         run: mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true

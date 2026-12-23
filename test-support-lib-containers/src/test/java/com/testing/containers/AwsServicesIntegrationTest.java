@@ -12,8 +12,9 @@ import org.junit.jupiter.api.Test;
 
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.common.AwsEmulatorContainer;
-import com.testing.containers.customizers.TestContainersPropertyBuilder;
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.customizers.TestContainersPropertyBuilder;
+import com.testing.containers.internal.registry.RunningContainers;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
@@ -24,7 +25,7 @@ class AwsServicesIntegrationTest {
   @Test
   void shouldAnnounceEachEnabledServiceToSpring() {
     String endpoint = ContainerRegistry.getS3().getEndpoint().toString();
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes());
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes());
 
     for (String service : new String[] {"parameterstore", "s3", "secretsmanager", "sns"}) {
       assertEquals(endpoint, System.getProperty("spring.cloud.aws." + service + ".endpoint"));
@@ -37,7 +38,7 @@ class AwsServicesIntegrationTest {
 
   @Test
   void shouldAnnounceTheCredentialsAndTheRegion() {
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes());
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes());
     Map<String, String> expected = Map.of(
         "spring.cloud.aws.credentials.access-key", "test",
         "spring.cloud.aws.credentials.secret-key", "test",
@@ -57,7 +58,7 @@ class AwsServicesIntegrationTest {
   void shouldLeaveOtherServicesDisabled() {
     assertFalse(ContainerRegistry.isEnabled(ContainerType.SQS));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.DYNAMODB));
-    assertFalse(TestContainersPropertyBuilder.buildProperties(ContainerRegistry.enabledTypes()).containsKey("sqs.endpoint"));
+    assertFalse(TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes()).containsKey("sqs.endpoint"));
   }
 
   @Test

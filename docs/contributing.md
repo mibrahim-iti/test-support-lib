@@ -74,7 +74,7 @@ fault has to follow. A new check in the load test deserves a fault that only thi
    `spring.cloud.aws.<name>.endpoint`.
 2. `registry/ContainerRegistry`: a `getXxx()` method.
 3. `annotations/EnableXxxOnlyTest`: the shortcut annotation.
-4. `services/ContainerProperties`: only when the service needs a property of its own, as S3 does.
+4. `internal/services/ContainerProperties`: only when the service needs a property of its own, as S3 does.
 5. Tests: `ContainerTypeTest`, `ShortcutAnnotationsTest`, and a real call in `AwsEmulatorAnswersIntegrationTest`.
 6. `consumer-tests`: a case in `AwsIntegrationTest`.
 7. Documentation: `README.md` and `docs/usage.md`.
@@ -85,15 +85,15 @@ The start code needs no change: one emulator serves every AWS service.
 
 Everything above, and in addition:
 
-1. `enums/ContainerImage`: the image with a fixed version that exists for amd64 and arm64.
-2. `common/CommonTestContainers`: how the container is created.
-3. `services/DockerContainersManager`: its entry in `INIT_ACTIONS`.
-4. `services/ContainerProperties`: the properties of the container.
+1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64.
+2. `internal/common/CommonTestContainers`: how the container is created.
+3. `internal/services/DockerContainersManager`: its entry in `INIT_ACTIONS`.
+4. `internal/services/ContainerProperties`: the properties of the container.
 
 ## Changing an image version
 
-Change the version in `enums/ContainerImage` and in the table of the README. Renovate does the first for you: it reads the enum and proposes updates as
-pull requests. The arm64 job shows whether the new image exists for both architectures.
+Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does the first for you: it reads the enum and proposes
+updates as pull requests. The arm64 job shows whether the new image exists for both architectures.
 
 ## Pull requests
 

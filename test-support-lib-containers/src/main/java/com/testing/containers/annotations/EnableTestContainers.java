@@ -6,6 +6,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.annotations.EnableJupiterTestContainers;
+import com.testing.containers.internal.annotations.EnableSpringTestContainers;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})

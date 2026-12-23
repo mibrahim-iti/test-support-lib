@@ -1,4 +1,4 @@
-package com.testing.containers.services;
+package com.testing.containers.internal.services;
 
 import java.io.IOException;
 import java.io.InputStream;

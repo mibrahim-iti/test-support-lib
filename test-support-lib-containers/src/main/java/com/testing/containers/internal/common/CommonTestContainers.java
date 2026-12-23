@@ -1,4 +1,4 @@
-package com.testing.containers.common;
+package com.testing.containers.internal.common;
 
 import java.time.Duration;
 
@@ -7,7 +7,8 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
-import com.testing.containers.enums.ContainerImage;
+import com.testing.containers.common.AwsEmulatorContainer;
+import com.testing.containers.common.WireMockContainer;
 
 public final class CommonTestContainers {
   private static final String SHARED_SERVICES_DOCKER_PUBLIC = ""; //CHANGE ME if you must use a private registery for your company, example: docker.io/

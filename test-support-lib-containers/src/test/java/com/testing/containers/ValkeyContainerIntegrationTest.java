@@ -16,7 +16,7 @@ import org.testcontainers.containers.GenericContainer;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.ContainerProperties;
+import com.testing.containers.internal.services.ContainerProperties;
 
 /**
  * Valkey speaks the Redis protocol, so Spring must find it under the Redis properties.

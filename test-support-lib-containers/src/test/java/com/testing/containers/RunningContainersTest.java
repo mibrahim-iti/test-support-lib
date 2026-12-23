@@ -13,27 +13,28 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
 
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.registry.SystemPropertyRegistry;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.registry.SystemPropertyRegistry;
 
 /**
  * A container that cannot be stopped must not keep the other containers running or leave the registry in the state of the test class that has ended.
  */
-class ContainerRegistryCleanupTest {
+class RunningContainersTest {
   private static final String PROPERTY = "test-support-lib.cleanup";
 
   @AfterEach
   void forgetContainers() {
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
     System.clearProperty(PROPERTY);
   }
 
   @Test
   void shouldReportEveryContainerThatCannotBeStopped() {
-    ContainerRegistry.register(ContainerType.POSTGRES, new StubContainer(true));
-    ContainerRegistry.register(ContainerType.REDIS, new StubContainer(true));
+    RunningContainers.register(ContainerType.POSTGRES, new StubContainer(true));
+    RunningContainers.register(ContainerType.REDIS, new StubContainer(true));
 
-    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, ContainerRegistry::cleanup);
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, RunningContainers::stopAll);
 
     assertEquals(1, failure.getSuppressed().length);
   }
@@ -41,10 +42,10 @@ class ContainerRegistryCleanupTest {
   @Test
   void shouldStopAContainerOnceWhenItServesSeveralTypes() {
     StubContainer emulator = new StubContainer(false);
-    ContainerRegistry.register(ContainerType.S3, emulator);
-    ContainerRegistry.register(ContainerType.SQS, emulator);
+    RunningContainers.register(ContainerType.S3, emulator);
+    RunningContainers.register(ContainerType.SQS, emulator);
 
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
 
     assertEquals(1, emulator.stops);
   }
@@ -53,11 +54,11 @@ class ContainerRegistryCleanupTest {
   void shouldStopAndForgetEveryContainerWhenOneCannotBeStopped() {
     StubContainer broken = new StubContainer(true);
     StubContainer healthy = new StubContainer(false);
-    ContainerRegistry.register(ContainerType.POSTGRES, broken);
-    ContainerRegistry.register(ContainerType.REDIS, healthy);
+    RunningContainers.register(ContainerType.POSTGRES, broken);
+    RunningContainers.register(ContainerType.REDIS, healthy);
     SystemPropertyRegistry.set(Map.of(PROPERTY, "address of a container"));
 
-    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, ContainerRegistry::cleanup);
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, RunningContainers::stopAll);
 
     assertSame(broken.failure, failure.getCause());
     assertEquals(1, healthy.stops);

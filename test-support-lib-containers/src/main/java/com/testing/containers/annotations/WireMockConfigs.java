@@ -7,7 +7,7 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
 
 /**
  * Holds several {@link WireMockConfig} annotations on one class or method. Java adds it when {@link WireMockConfig} is repeated.

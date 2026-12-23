@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.annotations.WireMockConfig;
+import com.testing.containers.internal.registry.WireMockConfigRegistry;
 import com.testing.containers.registry.AnnotationConfigRegistry;
 import com.testing.containers.registry.ContainerRegistry;
 
@@ -39,14 +40,14 @@ class WireMockConfigClassLevelIntegrationTest {
 
     assertEquals(200, client.getStatus(baseUrl + "/api/found"));
     assertEquals(404, client.getStatus(baseUrl + "/api/only-in-one-method"));
-    assertEquals(2, AnnotationConfigRegistry.getWireMockConfigs().size());
+    assertEquals(2, WireMockConfigRegistry.getWireMockConfigs().size());
   }
 
   @Test
   @WireMockConfig(path = "/api/only-in-one-method", status = 202)
   void shouldStubThePathDeclaredOnTheMethod() {
     assertEquals(202, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/only-in-one-method"));
-    assertEquals(3, AnnotationConfigRegistry.getWireMockConfigs().size());
+    assertEquals(3, WireMockConfigRegistry.getWireMockConfigs().size());
   }
 
   @Test

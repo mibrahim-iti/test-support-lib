@@ -1,4 +1,4 @@
-package com.testing.containers.registry;
+package com.testing.containers.internal.registry;
 
 import java.util.Map;
 import java.util.Optional;

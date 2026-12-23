@@ -7,12 +7,12 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.testing.containers.annotations.WireMockConfig;
-import com.testing.containers.registry.AnnotationConfigRegistry;
+import com.testing.containers.internal.registry.WireMockConfigRegistry;
 
-class AnnotationConfigRegistryTest {
+class WireMockConfigRegistryTest {
   @Test
   void shouldExposeWireMockConfigsAsReadOnlyList() {
-    List<WireMockConfig> wireMockConfigs = AnnotationConfigRegistry.getWireMockConfigs();
+    List<WireMockConfig> wireMockConfigs = WireMockConfigRegistry.getWireMockConfigs();
 
     assertThrowsExactly(UnsupportedOperationException.class, wireMockConfigs::clear);
   }

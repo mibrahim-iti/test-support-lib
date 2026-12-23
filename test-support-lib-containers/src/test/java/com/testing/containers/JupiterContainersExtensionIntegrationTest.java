@@ -13,7 +13,8 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import com.testing.containers.annotations.EnableValkeyOnlyTest;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.registry.RunningContainers;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
@@ -56,7 +57,7 @@ class JupiterContainersExtensionIntegrationTest {
 
   @AfterEach
   void stopContainers() {
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
   }
 
   @EnableWireMockOnlyTest

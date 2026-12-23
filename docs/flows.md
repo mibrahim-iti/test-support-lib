@@ -35,7 +35,7 @@ flowchart TD
   D --> E["Run the test method"]
   E --> F["afterEach()<br/>remove the WireMock stubs of the method"]
   F -->|next test method| D
-  F --> G["afterAll()<br/>DockerContainersManager.release()"]
+  F --> G["afterAll()<br/>DockerContainersManager.endUse()"]
 ```
 
 `beforeAll()` and `afterAll()` run for every `@Nested` class too. There `beforeAll()` starts only what the nested class adds, and `afterAll()` leaves the
@@ -49,7 +49,7 @@ flowchart TD
   B -->|yes| C["DockerContainersManager.init()<br/>start the containers of this method"]
   C --> D["WireMockStubs.apply(method)"]
   D --> E["Run the test method"]
-  E --> F["afterEach()<br/>DockerContainersManager.release()"]
+  E --> F["afterEach()<br/>DockerContainersManager.endUse()"]
   B -->|no| G["Run the test method without containers"]
 ```
 
@@ -62,11 +62,11 @@ flowchart TD
   A["DockerContainersManager.init(types)"] --> B["One task per container type<br/>all AWS services share one task"]
   B --> C["ParallelRunner.run()<br/>each task on a virtual thread"]
   C --> D["Container starts and its wait strategy succeeds"]
-  D --> E["ContainerRegistry.register(type, container)"]
+  D --> E["RunningContainers.register(type, container)"]
   E --> F["ContainerProperties.of(type)<br/>the property names and values"]
   F --> G["SystemPropertyRegistry.set()<br/>remember the old value, set the new one"]
   F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the properties of the types a Spring context is built for"]
-  G --> I["ContainerRegistry.cleanup()"]
+  G --> I["RunningContainers.stopAll()"]
   I --> J["Stop the containers"]
   J --> K["SystemPropertyRegistry.restore()<br/>old values back, new ones removed"]
 ```
@@ -74,14 +74,14 @@ flowchart TD
 If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
 test class stops what did start.
 
-With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.release()` does not stop the containers.
+With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.endUse()` does not stop the containers.
 `LibrarySettings` finds the setting in a system property, in the `Environment` of a Spring test class or in a file of the library. It empties the
 WireMock container, marks every container as not in use and puts the system properties back. `init()` of the next test class finds a kept container
-through `ContainerRegistry.findRunning()` and sets its properties again. The Spring listener then does not discard the application context; it
+through `RunningContainers.findRunning()` and sets its properties again. The Spring listener then does not discard the application context; it
 remembers the test class in `KeptApplicationContexts`.
 
 For a class with `@FreshContainers`, `init()` first replaces the kept containers of the types the class asks for: `KeptApplicationContexts.discard()`
-closes the contexts that were built with them, `ContainerRegistry.stop()` stops them, and the normal start follows.
+closes the contexts that were built with them, `RunningContainers.stop()` stops them, and the normal start follows.
 
 If a container cannot be stopped, the cleanup still stops the others, forgets all of them and puts the system properties back. Then it throws an
 `IllegalStateException` with the first failure as its cause and the further ones as suppressed exceptions.

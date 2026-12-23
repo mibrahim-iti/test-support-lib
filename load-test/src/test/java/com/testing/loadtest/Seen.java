@@ -20,6 +20,7 @@ import org.springframework.context.ApplicationContext;
 import org.testcontainers.containers.GenericContainer;
 
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.registry.RunningContainers;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
@@ -92,7 +93,7 @@ public final class Seen {
   static int runningContainers() {
     Set<GenericContainer<?>> running = Collections.newSetFromMap(new IdentityHashMap<>());
     for (ContainerType type : ContainerType.values()) {
-      ContainerRegistry.findRunning(type).ifPresent(running::add);
+      RunningContainers.findRunning(type).ifPresent(running::add);
     }
     return running.size();
   }

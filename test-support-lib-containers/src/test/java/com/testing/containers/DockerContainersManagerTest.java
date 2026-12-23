@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.DockerContainersManager;
-import com.testing.containers.services.LibrarySettings;
+import com.testing.containers.internal.services.DockerContainersManager;
+import com.testing.containers.internal.services.LibrarySettings;
 
 class DockerContainersManagerTest {
   @Test

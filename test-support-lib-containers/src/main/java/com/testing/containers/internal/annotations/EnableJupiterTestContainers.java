@@ -1,4 +1,4 @@
-package com.testing.containers.annotations;
+package com.testing.containers.internal.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -7,10 +7,10 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @ExtendWith(JupiterContainersExtension.class)
-@interface EnableJupiterTestContainers {
+public @interface EnableJupiterTestContainers {
 }

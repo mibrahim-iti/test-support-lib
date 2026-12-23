@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
-import com.testing.containers.enums.ContainerImage;
+import com.testing.containers.internal.common.ContainerImage;
 
 class ContainerImageTest {
   @ParameterizedTest

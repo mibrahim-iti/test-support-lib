@@ -25,7 +25,7 @@ import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**

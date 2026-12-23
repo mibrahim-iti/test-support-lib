@@ -12,7 +12,7 @@ import org.springframework.test.context.ContextCustomizer;
 
 import com.testing.containers.annotations.EnablePostgresOnlyTest;
 import com.testing.containers.annotations.EnableTestContainers;
-import com.testing.containers.customizers.TestContainersContextCustomizerFactory;
+import com.testing.containers.internal.customizers.TestContainersContextCustomizerFactory;
 import com.testing.containers.enums.ContainerType;
 
 /**

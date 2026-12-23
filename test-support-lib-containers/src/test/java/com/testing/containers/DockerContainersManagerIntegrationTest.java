@@ -14,8 +14,9 @@ import org.testcontainers.containers.GenericContainer;
 
 import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.services.DockerContainersManager;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.DockerContainersManager;
 
 /**
  * Starting containers must be repeatable: asking again for a container that is already running keeps that container.
@@ -67,7 +68,7 @@ class DockerContainersManagerIntegrationTest {
     assertEquals(String.valueOf(ContainerRegistry.getWireMock().getPort()), System.getProperty("wiremock.server.port"));
     assertEquals(ContainerRegistry.getSqs().getEndpoint().toString(), System.getProperty("spring.cloud.aws.sqs.endpoint"));
 
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
 
     assertNull(System.getProperty("wiremock.server.base-url"));
     assertNull(System.getProperty("wiremock.server.port"));
@@ -86,6 +87,6 @@ class DockerContainersManagerIntegrationTest {
 
   @AfterEach
   void stopContainers() {
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
   }
 }

@@ -308,6 +308,12 @@ back to what they were before.
 
 `<service>` is `dynamodb`, `sqs`, `s3`, `sns`, `secretsmanager` or `parameterstore`.
 
+## What you can rely on
+
+The annotations and the classes that this guide and the [examples](examples.md) name are the public API. Everything in
+`com.testing.containers.internal` belongs to the library itself: it can change or disappear in any version, so do not import it. If something you need
+is only there, open an issue. See [decision 16](adr/0016-public-api-and-internal-classes.md).
+
 ## What the AWS emulator does not check
 
 The emulator accepts requests that AWS would reject for missing permissions. A missing queue policy for an SNS subscription, or a role whose trust

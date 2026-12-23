@@ -8,7 +8,7 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-import com.testing.containers.registry.SystemPropertyRegistry;
+import com.testing.containers.internal.registry.SystemPropertyRegistry;
 
 class SystemPropertyRegistryTest {
   private static final String EXISTING = "test-support-lib.existing";

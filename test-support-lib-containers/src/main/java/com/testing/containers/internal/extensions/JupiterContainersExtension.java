@@ -1,4 +1,4 @@
-package com.testing.containers.extensions;
+package com.testing.containers.internal.extensions;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -24,11 +24,11 @@ import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.internal.services.DockerContainersManager;
+import com.testing.containers.internal.services.EnabledContainers;
+import com.testing.containers.internal.services.LibrarySettings;
+import com.testing.containers.internal.services.WireMockStubs;
 import com.testing.containers.listeners.SelectiveContainersListener;
-import com.testing.containers.services.DockerContainersManager;
-import com.testing.containers.services.EnabledContainers;
-import com.testing.containers.services.LibrarySettings;
-import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension
     implements TestInstancePreConstructCallback, BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
@@ -122,7 +122,7 @@ public class JupiterContainersExtension
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // A @Nested class leaves the containers to the class around it: they must still run for the nested classes that follow
     if (runsClassLevelContainers(testClass) && !EnabledContainers.isPresentOnEnclosingClass(testClass)) {
-      DockerContainersManager.release(LibrarySettings.keepContainers());
+      DockerContainersManager.endUse(LibrarySettings.keepContainers());
     }
   }
 
@@ -131,7 +131,7 @@ public class JupiterContainersExtension
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
-      DockerContainersManager.release(LibrarySettings.keepContainers());
+      DockerContainersManager.endUse(LibrarySettings.keepContainers());
     } else if (!leavesTheWorkToTheListener(testClass)) {
       WireMockStubs.removeMethodStubs();
     }
