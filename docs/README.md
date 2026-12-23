@@ -3,10 +3,13 @@
 | Document                               | For whom                         | What it holds                                                          |
 |----------------------------------------|----------------------------------|------------------------------------------------------------------------|
 | [Using the library](usage.md)          | A team that adopts the library   | Setup per Spring Boot version, every container, properties, WireMock  |
+| [Examples](examples.md)                | Anyone who writes a test with it | One test class to copy per situation, and the messages you may see     |
 | [Flows](flows.md)                      | Anyone who needs to see how it works | The life of a test class, properties, WireMock stubs and the build |
 | [Decision records](adr/README.md)      | Anyone who asks "why is it so"   | Fifteen decisions with their options and consequences                  |
 | [Contributing](contributing.md)        | Anyone who changes the library   | Build, gates, code style, how to add a container or a service         |
 | [Open items](open-items.md)            | Maintainers                      | Known gaps, with what is verified and what is only suspected          |
 
 The [README](../README.md) of the repository is the short overview. The projects in [`consumer-tests`](../consumer-tests) are the examples that the
-build runs.
+build runs; [Examples](examples.md) shows them by situation.
+
+A new way to use the library gets an example there, with the test of the build that runs it.

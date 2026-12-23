@@ -1,7 +1,7 @@
 # Using the library
 
 For a service that wants its tests to run against real containers. The examples are taken from the projects in
-[`consumer-tests`](../consumer-tests), which the build runs on every pull request.
+[`consumer-tests`](../consumer-tests), which the build runs on every pull request. [Examples](examples.md) has a whole test class per situation.
 
 ## Requirements
 

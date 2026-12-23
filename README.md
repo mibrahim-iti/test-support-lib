@@ -87,6 +87,7 @@ this table can be behind the enum.
 | Document                               | What it holds                                                                                   |
 |----------------------------------------|-------------------------------------------------------------------------------------------------|
 | [Using the library](docs/usage.md)     | Setup per Spring Boot version, the registry, WireMock, the properties, the rules, kept containers |
+| [Examples](docs/examples.md)           | One test class to copy per situation, and the messages you may see                              |
 | [Flows](docs/flows.md)                 | The life of a test class, properties, WireMock stubs and the build, as diagrams                 |
 | [Decision records](docs/adr/README.md) | Why the library is built the way it is                                                          |
 | [Contributing](docs/contributing.md)   | Build, gates, code style, how to add a container or a service                                   |
