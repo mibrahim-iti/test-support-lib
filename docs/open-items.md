@@ -7,12 +7,14 @@ cannot be stopped.
 
 ## Correctness
 
-| Item                                                                                                                        | State     |
-|-----------------------------------------------------------------------------------------------------------------------------|-----------|
-| The registry does not check whether an enabled container still runs, so a crashed container is not replaced                 | Verified  |
-| When a class ends, the containers of every class stop, so test classes must not run in parallel inside one JVM              | Verified  |
-| An interrupt while containers start is only reported after every start has ended                                            | Verified  |
-| A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account  | Verified  |
+| Item                                                                                                                             | State    |
+|----------------------------------------------------------------------------------------------------------------------------------|----------|
+| The registry does not check whether an enabled container still runs, so a crashed container is not replaced                      | Verified |
+| When a class ends, the containers of every class stop, so test classes must not run in parallel inside one JVM                   | Verified |
+| A Spring test class with `@TestInstance(PER_CLASS)` whose context does not start leaves its containers in use for the next class | Verified |
+| Without Spring, a `PER_CLASS` test class cannot use a container in a field initialiser or constructor: they start after it       | Verified |
+| An interrupt while containers start is only reported after every start has ended                                                 | Verified |
+| A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account       | Verified |
 
 ## Performance
 
