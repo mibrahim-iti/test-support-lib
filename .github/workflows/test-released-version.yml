@@ -50,6 +50,7 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
           -Dtest-support-lib.version="$VERSION"
 
+      # From Maven Central, or from the copy of it that the builds on GitHub ask first
       - name: Show where the library came from
         run: grep -H "$VERSION" ~/.m2/repository/io/github/mibrahim-iti/test-support-lib-containers/"$VERSION"/_remote.repositories
 
