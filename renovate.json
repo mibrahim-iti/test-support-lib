@@ -20,6 +20,14 @@
       "matchStrings": ["<testcontainers\\.version>(?<currentValue>[^<]+)</testcontainers\\.version>"],
       "depNameTemplate": "org.testcontainers:testcontainers-bom",
       "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "description": "The released version of the library that the documents tell people to use",
+      "managerFilePatterns": ["/^README\\.md$/", "/^docs/usage\\.md$/"],
+      "matchStrings": ["<artifactId>test-support-lib-containers</artifactId>\\s*<version>(?<currentValue>[^<]+)</version>"],
+      "depNameTemplate": "io.github.mibrahim-iti:test-support-lib-containers",
+      "datasourceTemplate": "maven"
     }
   ],
   "packageRules": [
@@ -52,6 +60,14 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
+    },
+    {
+      "description": "The documents follow the released version of the library. A person merges that, once the test of the released version is green",
+      "matchFileNames": ["README.md", "docs/usage.md"],
+      "matchPackageNames": ["io.github.mibrahim-iti:test-support-lib-containers"],
+      "groupName": "released version",
+      "enabled": true,
+      "automerge": false
     },
     {
       "description": "A new minor version of Spring Boot changes which versions the consumer projects prove, so a person decides",

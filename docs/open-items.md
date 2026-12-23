@@ -31,7 +31,6 @@ cannot be stopped.
 
 ## For services that use the library
 
-- The library is not published to a repository yet. The version `1.0.0-SNAPSHOT` says that `1.0.0` has not been released.
 - A service cannot change an image version, add environment variables or add a container type of its own without changing the library.
 - The constant for a private registry in `CommonTestContainers` could be replaced by the setting Testcontainers already has.
 - Everything the library needs is a compile dependency, so a service gets WireMock and the database modules of Testcontainers whether it uses them or not.

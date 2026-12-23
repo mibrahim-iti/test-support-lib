@@ -12,7 +12,10 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
 4. Publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published version can never be changed or
    removed.**
 5. Publish the draft on the [releases page](https://github.com/mibrahim-iti/test-support-lib/releases). That makes the tag. If the version was dropped on
-   Central, delete the draft.
+   Central, delete the draft. The generated notes list every pull request; shorten them to what a user notices. GitHub takes an annotation in a title, such
+   as `@DataJpaTest`, for the name of a person.
+6. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
+   library from Maven Central.
 
 It can take some time before a published version can be downloaded everywhere.
 
@@ -26,7 +29,7 @@ The public API is compared with the last release on Maven Central by [semver-che
 | Something public is added                                                       | `1.5.0`                    |
 | Anything else, also every change in `io.github.mibrahimiti.containers.internal` | `1.4.3`                    |
 
-`at-least` can raise the version, never lower it. The version in the poms on `main` ends in `-SNAPSHOT` and only counts for the first release; the workflow
+`at-least` can raise the version, never lower it. The version in the poms on `main` ends in `-SNAPSHOT` and only counted for the first release; the workflow
 writes the version it found into the poms of its own copy and does not commit it.
 
 What the comparison does not see, so a person has to:
@@ -59,6 +62,9 @@ Only the owner of the account can do this. Never put one of these values in an i
    gpg --list-secret-keys --keyid-format long            # the ID stands after rsa4096/
    gpg --keyserver keyserver.ubuntu.com --send-keys <ID>
    ```
+
+   Check that the key server has it: `gpg --keyserver keyserver.ubuntu.com --recv-keys <ID>` has to say `unchanged: 1`. Without the public key, Central
+   refuses the release with "Could not find a public key by the key fingerprint". Then send it again and re-run the failed job.
 
    Keep a copy of the key and its passphrase in a password manager.
 4. **Secrets.** In the settings of the repository, under Environments, create `maven-central`. Allow it for the branch `main` only, and add four secrets:

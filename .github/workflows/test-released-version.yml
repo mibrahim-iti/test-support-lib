@@ -1,0 +1,63 @@
+name: Test the released version
+
+# Runs the consumer projects against the version that the README tells people to use, downloaded from Maven Central. It runs when the README changes, which
+# is when a new version gets into it, and can be started by hand.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - README.md
+      - .github/workflows/test-released-version.yml
+
+permissions:
+  contents: read
+
+jobs:
+  released:
+    name: released-boot-${{ matrix.boot }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - boot: "3.5"
+            java: "17"
+          - boot: "4.2"
+            java: "25"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+
+      - name: Read the version from the README
+        run: |
+          version=$(grep -A 1 '<artifactId>test-support-lib-containers</artifactId>' README.md | sed -n 's:.*<version>\(.*\)</version>.*:\1:p')
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "The README has no released version: $version"; exit 1; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Version **$version** from Maven Central" >> "$GITHUB_STEP_SUMMARY"
+
+      # The library itself is not built here, and an old copy in the cache must not stand in for the one on Maven Central
+      - name: Remove the library from the local Maven repository
+        run: rm -rf ~/.m2/repository/io/github/mibrahim-iti
+
+      - name: Test the consumer projects with it
+        run: >-
+          mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
+          -Dtest-support-lib.version="$VERSION"
+
+      - name: Show where the library came from
+        run: grep -H "$VERSION" ~/.m2/repository/io/github/mibrahim-iti/test-support-lib-containers/"$VERSION"/_remote.repositories
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: surefire-reports-released-boot-${{ matrix.boot }}
+          path: "consumer-tests/**/target/surefire-reports/"
+          if-no-files-found: ignore

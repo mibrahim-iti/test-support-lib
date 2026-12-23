@@ -14,17 +14,13 @@ For a service that wants its tests to run against real containers. The examples 
 
 ## Adding the dependency
 
-The library is not published to a public repository yet. Build it into the local Maven repository first:
-
-```bash
-mvn install -DskipTests
-```
+The library is on Maven Central, so nothing has to be set up for the download:
 
 ```xml
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -81,23 +77,23 @@ class OrderServiceTest {
 }
 ```
 
-| Container type    | Shortcut annotation             | Served by                  |
-|-------------------|---------------------------------|----------------------------|
-| `POSTGRES`        | `@EnablePostgres`       | PostgreSQL                 |
-| `REDIS`           | `@EnableRedis`          | Redis                      |
-| `VALKEY`          | `@EnableValkey`         | Valkey                     |
-| `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis           |
-| `WIREMOCK`        | `@EnableWireMock`       | WireMock                   |
-| `DYNAMODB`        | `@EnableDynamoDb`       | The AWS emulator           |
-| `SQS`             | `@EnableSqs`            | The AWS emulator           |
-| `S3`              | `@EnableS3`             | The AWS emulator           |
-| `SNS`             | `@EnableSns`            | The AWS emulator           |
-| `SECRETS_MANAGER` | `@EnableSecretsManager` | The AWS emulator           |
-| `PARAMETER_STORE` | `@EnableParameterStore` | The AWS emulator           |
-| `STS`             | `@EnableSts`            | The AWS emulator           |
-| `SES`             | `@EnableSes`            | The AWS emulator           |
-| `COGNITO`         | `@EnableCognito`        | The AWS emulator           |
-| `LAMBDA`          | `@EnableLambda`         | The AWS emulator           |
+| Container type    | Shortcut annotation     | Served by        |
+|-------------------|-------------------------|------------------|
+| `POSTGRES`        | `@EnablePostgres`       | PostgreSQL       |
+| `REDIS`           | `@EnableRedis`          | Redis            |
+| `VALKEY`          | `@EnableValkey`         | Valkey           |
+| `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis |
+| `WIREMOCK`        | `@EnableWireMock`       | WireMock         |
+| `DYNAMODB`        | `@EnableDynamoDb`       | The AWS emulator |
+| `SQS`             | `@EnableSqs`            | The AWS emulator |
+| `S3`              | `@EnableS3`             | The AWS emulator |
+| `SNS`             | `@EnableSns`            | The AWS emulator |
+| `SECRETS_MANAGER` | `@EnableSecretsManager` | The AWS emulator |
+| `PARAMETER_STORE` | `@EnableParameterStore` | The AWS emulator |
+| `STS`             | `@EnableSts`            | The AWS emulator |
+| `SES`             | `@EnableSes`            | The AWS emulator |
+| `COGNITO`         | `@EnableCognito`        | The AWS emulator |
+| `LAMBDA`          | `@EnableLambda`         | The AWS emulator |
 
 Rules:
 
@@ -298,7 +294,7 @@ back to what they were before.
 | Container         | Properties                                                                                                             |
 |-------------------|------------------------------------------------------------------------------------------------------------------------|
 | PostgreSQL        | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
-| Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`                           |
+| Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`                                                                     |
 | Artemis           | `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, host and port    |
 | WireMock          | `wiremock.server.port`, `wiremock.server.base-url`                                                                     |
 | Each AWS service  | `spring.cloud.aws.<service>.endpoint`, `<service>.endpoint`, `<service>.region`                                        |

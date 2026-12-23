@@ -1,5 +1,7 @@
 # Test Support Library
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.mibrahim-iti/test-support-lib-containers)](https://central.sonatype.com/artifact/io.github.mibrahim-iti/test-support-lib-containers)
+
 A library that starts the containers an integration test needs, announces them to the application and cleans up afterwards. One annotation covers
 PostgreSQL, Redis, Valkey, Artemis, WireMock and ten AWS services, on Spring Boot test classes and on plain JUnit classes.
 
@@ -16,13 +18,13 @@ PostgreSQL, Redis, Valkey, Artemis, WireMock and ten AWS services, on Spring Boo
 
 ## Quick start
 
-The library is not published to a public repository yet. Build it into the local Maven repository with `mvn install -DskipTests`, then add:
+The library is on Maven Central:
 
 ```xml
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0-SNAPSHOT</version>
+  <version>1.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -60,8 +62,8 @@ class PlainJUnitTest {
 
 ## Containers
 
-| Container type    | Shortcut annotation             | Image                            |
-|-------------------|---------------------------------|----------------------------------|
+| Container type    | Shortcut annotation     | Image                            |
+|-------------------|-------------------------|----------------------------------|
 | `POSTGRES`        | `@EnablePostgres`       | `postgres:18.3-alpine`           |
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.0`                   |
 | `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.2`            |
@@ -84,15 +86,15 @@ this table can be behind the enum.
 
 ## Documentation
 
-| Document                               | What it holds                                                                                   |
-|----------------------------------------|-------------------------------------------------------------------------------------------------|
+| Document                               | What it holds                                                                                     |
+|----------------------------------------|---------------------------------------------------------------------------------------------------|
 | [Using the library](docs/usage.md)     | Setup per Spring Boot version, the registry, WireMock, the properties, the rules, kept containers |
-| [Examples](docs/examples.md)           | One test class to copy per situation, and the messages you may see                              |
-| [Flows](docs/flows.md)                 | The life of a test class, properties, WireMock stubs and the build, as diagrams                 |
-| [Decision records](docs/adr/README.md) | Why the library is built the way it is                                                          |
-| [Contributing](docs/contributing.md)   | Build, gates, code style, how to add a container or a service                                   |
-| [Releasing](docs/releasing.md)         | How a version gets to Maven Central, for the maintainer                                         |
-| [Open items](docs/open-items.md)       | Known gaps and what is planned                                                                  |
+| [Examples](docs/examples.md)           | One test class to copy per situation, and the messages you may see                                |
+| [Flows](docs/flows.md)                 | The life of a test class, properties, WireMock stubs and the build, as diagrams                   |
+| [Decision records](docs/adr/README.md) | Why the library is built the way it is                                                            |
+| [Contributing](docs/contributing.md)   | Build, gates, code style, how to add a container or a service                                     |
+| [Releasing](docs/releasing.md)         | How a version gets to Maven Central, for the maintainer                                           |
+| [Open items](docs/open-items.md)       | Known gaps and what is planned                                                                    |
 
 The projects in [`consumer-tests`](consumer-tests) use the library the way a service does and are the examples that the build runs.
 
