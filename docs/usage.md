@@ -8,6 +8,8 @@ For a service that wants its tests to run against real containers. The examples 
 - Java 25
 - Docker, on amd64 or arm64
 - JUnit 6 and Testcontainers 2
+- Spring is optional. A Spring project needs `spring-boot-starter-test`, or `spring-test` without Spring Boot, as a dependency of its own: the library
+  does not bring it.
 
 ## Adding the dependency
 
@@ -108,8 +110,9 @@ Rules:
 - Put the annotations on the class or on its methods, not on both.
 - On a Spring test class they belong on the class. That is every class that runs with Spring: `@SpringBootTest`, a slice such as `@DataJpaTest` or
   `@WebMvcTest`, `@SpringJUnitConfig`, and an annotation of your own that carries one of them.
-- A Spring test class with `@TestExecutionListeners` of its own has to name `SelectiveContainersListener.class` there as well: Spring takes the
-  declaration on the class and does not see the one of the library. Without it the class fails with a message that says so.
+- A Spring test class with `@TestExecutionListeners` of its own has to merge them with the defaults of Spring
+  (`mergeMode = MergeMode.MERGE_WITH_DEFAULTS`) or to name `SelectiveContainersListener.class` as well. Otherwise the class fails with a message that
+  says so.
 - Several enabling annotations next to each other add up: `@EnablePostgresOnlyTest` with `@EnableWireMockOnlyTest` starts both containers, the same as
   listing both types in `@EnableTestContainers`.
 - A subclass that carries an enabling annotation replaces the containers of its superclass; without one it inherits them.
@@ -153,6 +156,9 @@ JMS. Two ways to deal with that:
 - Set `spring.main.lazy-initialization=true` for tests. A bean is then built only when a test injects it. The consumer project does this.
 
 ## Without Spring
+
+The library recognises by itself that a project has no Spring. It brings `spring-core` to read its annotations and a YAML parser to read
+`test-support-lib.yml`, and nothing else of Spring.
 
 Take the address of a container from `ContainerRegistry`:
 

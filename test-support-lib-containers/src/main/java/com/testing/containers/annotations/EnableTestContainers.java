@@ -5,14 +5,19 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-import com.testing.containers.enums.ContainerType;
-import com.testing.containers.internal.annotations.EnableJupiterTestContainers;
-import com.testing.containers.internal.annotations.EnableSpringTestContainers;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
+
+/**
+ * Starts the given containers for a test class, or without Spring also for a single test method. On a Spring test class the
+ * {@code SelectiveContainersListener} does the work, which Spring finds through {@code META-INF/spring.factories}. No annotation of the library may name a
+ * class of Spring: a project without Spring would get compiler warnings for it.
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
-@EnableSpringTestContainers   // Works only when Spring TestContext is active
-@EnableJupiterTestContainers // Works only when JUnit 5 is active
+@ExtendWith(JupiterContainersExtension.class)
 public @interface EnableTestContainers {
   ContainerType[] value() default {};
 

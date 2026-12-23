@@ -746,7 +746,7 @@ load test runs it on test methods.
 |-------------------------------------------------------------------|----------------------------------------------------|------------------------------------|
 | Enabling annotations on a class and on one of its methods         | Fails the class with an `IllegalStateException`    | Keep them on one of the two        |
 | Enabling annotation on a method of a Spring test class            | Fails the test with a message that names the class | Move it to the class               |
-| `@TestExecutionListeners` of its own on a Spring test class       | Fails the class with an `IllegalStateException`    | Add `SelectiveContainersListener`  |
+| `@TestExecutionListeners` of its own on a Spring test class       | Fails the class with an `IllegalStateException`    | Merge them with the defaults       |
 | `@WireMockConfig` without a WireMock container                    | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
 | `ContainerRegistry.getPostgres()` in a test without Postgres      | Throws `ContainerNotEnabledException`              | Enable the container for that test |
 | `test-support-lib.keep-containers` is neither `true` nor `false`  | Fails the class and names the setting              | Correct the value                  |

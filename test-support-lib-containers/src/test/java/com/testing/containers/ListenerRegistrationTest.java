@@ -22,8 +22,9 @@ import com.testing.containers.internal.extensions.JupiterContainersExtension;
 import com.testing.containers.listeners.SelectiveContainersListener;
 
 /**
- * A Spring test class that declares listeners of its own hides the listener that the enabling annotation brings, and its containers would not start. The
- * extension reports that. Each test first asks Spring which listeners it runs, so the rule of the extension can not drift apart from what Spring does.
+ * The listener is a default listener of Spring. A Spring test class that declares listeners of its own without merging them with the defaults loses it, and
+ * its containers would not start. The extension reports that. Each test first asks Spring which listeners it runs, so the rule of the extension can not
+ * drift apart from what Spring does.
  */
 class ListenerRegistrationTest {
   private static ExtensionContext contextFor(Class<?> testClass) {
@@ -37,7 +38,8 @@ class ListenerRegistrationTest {
   }
 
   @ParameterizedTest
-  @ValueSource(classes = {NoListenersOfItsOwn.class, NamesTheListener.class, InheritsTheListener.class, NoListenersOfItsOwn.NestedWithListeners.class})
+  @ValueSource(classes = {NoListenersOfItsOwn.class, NoListenersOfItsOwn.NestedWithMergedListeners.class, NamesTheListener.class, MergesWithTheDefaults.class,
+      InheritsTheListener.class, InheritsTheMerge.class})
   void shouldAcceptAClassForWhichSpringRunsTheListener(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
@@ -46,7 +48,8 @@ class ListenerRegistrationTest {
   }
 
   @ParameterizedTest
-  @ValueSource(classes = {HidesTheListener.class, HidesTheListenerAndMerges.class, DoesNotInheritTheListener.class})
+  @ValueSource(classes = {ReplacesTheDefaults.class, NoListenersOfItsOwn.NestedWithListeners.class, SubclassReplacesTheDefaults.class,
+      DoesNotInheritTheListener.class})
   void shouldRejectAClassForWhichSpringDoesNotRunTheListener(Class<?> testClass) {
     ExtensionContext extensionContext = contextFor(testClass);
 
@@ -62,6 +65,11 @@ class ListenerRegistrationTest {
     @TestExecutionListeners(ListenerOfTheService.class)
     class NestedWithListeners {
     }
+
+    @Nested
+    @TestExecutionListeners(listeners = ListenerOfTheService.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
+    class NestedWithMergedListeners {
+    }
   }
 
   @SpringJUnitConfig(EmptyConfiguration.class)
@@ -70,24 +78,32 @@ class ListenerRegistrationTest {
   static class NamesTheListener {
   }
 
-  @TestExecutionListeners(ListenerOfTheService.class)
-  static class InheritsTheListener extends NoListenersOfItsOwn {
-  }
-
-  @SpringJUnitConfig(EmptyConfiguration.class)
-  @EnableWireMockOnlyTest
-  @TestExecutionListeners(ListenerOfTheService.class)
-  static class HidesTheListener {
-  }
-
   @SpringJUnitConfig(EmptyConfiguration.class)
   @EnableWireMockOnlyTest
   @TestExecutionListeners(listeners = ListenerOfTheService.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
-  static class HidesTheListenerAndMerges {
+  static class MergesWithTheDefaults {
+  }
+
+  @SpringJUnitConfig(EmptyConfiguration.class)
+  @EnableWireMockOnlyTest
+  @TestExecutionListeners(ListenerOfTheService.class)
+  static class ReplacesTheDefaults {
+  }
+
+  @TestExecutionListeners(ListenerOfTheService.class)
+  static class InheritsTheListener extends NamesTheListener {
+  }
+
+  @TestExecutionListeners(ListenerOfTheService.class)
+  static class InheritsTheMerge extends MergesWithTheDefaults {
+  }
+
+  @TestExecutionListeners(ListenerOfTheService.class)
+  static class SubclassReplacesTheDefaults extends NoListenersOfItsOwn {
   }
 
   @TestExecutionListeners(listeners = ListenerOfTheService.class, inheritListeners = false)
-  static class DoesNotInheritTheListener extends NoListenersOfItsOwn {
+  static class DoesNotInheritTheListener extends NamesTheListener {
   }
 
   @Configuration

@@ -4,14 +4,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URL;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Properties;
 
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
 import org.springframework.core.env.Environment;
-import org.springframework.core.io.UrlResource;
 
 /**
  * The settings a service can give the library. They are looked up in this order, and the first place that has a value decides:
@@ -89,9 +86,8 @@ public final class LibrarySettings {
     for (String file : FILES) {
       URL location = LibrarySettings.class.getResource(file);
       if (location != null) {
-        Properties ofFile = file.endsWith(".properties") ? readProperties(location) : readYaml(location);
-        // YAML gives values such as true as a Boolean, and Properties.getProperty only answers with strings
-        ofFile.forEach((name, value) -> settings.setProperty(String.valueOf(name), String.valueOf(value)));
+        Properties ofFile = file.endsWith(".properties") ? readProperties(location) : YamlSettings.read(location);
+        settings.putAll(ofFile);
       }
     }
     return settings;
@@ -105,16 +101,6 @@ public final class LibrarySettings {
       throw new UncheckedIOException("Cannot read " + location, e);
     }
     return properties;
-  }
-
-  private static Properties readYaml(URL location) {
-    YamlPropertiesFactoryBean yaml = new YamlPropertiesFactoryBean();
-    yaml.setResources(new UrlResource(location));
-    try {
-      return Objects.requireNonNullElseGet(yaml.getObject(), Properties::new);
-    } catch (RuntimeException e) {
-      throw new IllegalStateException("Cannot read %s".formatted(location), e);
-    }
   }
 
   /**
