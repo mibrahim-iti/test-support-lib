@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.test.support.lib.consumer</groupId>
+    <artifactId>consumer-tests</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!--
+    A Spring Boot service with Spring Data JPA, tested with the slice @DataJpaTest against a PostgreSQL container. Spring Boot 4 moved the slice
+    annotations to other packages and to a starter of their own, so the test class exists once per Spring Boot version and the profile selects its
+    directory.
+  -->
+  <artifactId>spring-boot-jpa-app</artifactId>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.test.support.lib</groupId>
+      <artifactId>test-support-lib-containers</artifactId>
+      <version>${test-support-lib.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <testSourceDirectory>src/test/java-${spring-boot.line}</testSourceDirectory>
+  </build>
+
+  <profiles>
+    <profile>
+      <id>boot-3.5</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <properties>
+        <spring-boot.line>boot-3.5</spring-boot.line>
+      </properties>
+      <dependencyManagement>
+        <dependencies>
+          <!--
+            Spring Boot 3.5 manages JUnit 5 and Testcontainers 1, the library needs JUnit 6 and Testcontainers 2.
+            The first import of a version wins, so these two stand before Spring Boot.
+          -->
+          <dependency>
+            <groupId>org.junit</groupId>
+            <artifactId>junit-bom</artifactId>
+            <version>6.0.1</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+          <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers-bom</artifactId>
+            <version>2.0.3</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+          <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>3.5.8</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+
+    <profile>
+      <id>boot-4.2</id>
+      <properties>
+        <spring-boot.line>boot-4.2</spring-boot.line>
+      </properties>
+      <dependencyManagement>
+        <dependencies>
+          <!-- Spring Boot 4 manages JUnit 6 and Testcontainers 2 itself -->
+          <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-dependencies</artifactId>
+            <version>4.2.1</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+      <dependencies>
+        <!-- Since Spring Boot 4 the slice @DataJpaTest comes with this starter -->
+        <dependency>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-starter-data-jpa-test</artifactId>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
+    </profile>
+  </profiles>
+</project>

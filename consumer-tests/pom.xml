@@ -17,6 +17,7 @@
   <modules>
     <module>plain-junit</module>
     <module>spring-boot-app</module>
+    <module>spring-boot-jpa-app</module>
   </modules>
 
   <properties>
@@ -32,7 +33,10 @@
   </properties>
 
   <profiles>
-    <!-- The profiles select the Spring Boot version of spring-boot-app. The project with spring-boot-starter-parent exists for Spring Boot 3.5 only -->
+    <!--
+      The profiles select the Spring Boot version of spring-boot-app and spring-boot-jpa-app. The project with spring-boot-starter-parent exists for
+      Spring Boot 3.5 only.
+    -->
     <profile>
       <id>boot-3.5</id>
       <activation>
