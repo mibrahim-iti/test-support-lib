@@ -4,7 +4,8 @@ How the library behaves over the life of a test, as diagrams. The class and meth
 
 ## A Spring test class
 
-`@EnableTestContainers`, or a shortcut such as `@EnablePostgresOnlyTest`, on a `@SpringBootTest` class.
+`@EnableTestContainers`, or a shortcut such as `@EnablePostgresOnlyTest`, on a class that runs with Spring: `@SpringBootTest`, a
+slice such as `@DataJpaTest`, `@SpringJUnitConfig`, or an annotation that carries one of them.
 
 ```mermaid
 flowchart TD
