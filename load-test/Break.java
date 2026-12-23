@@ -1,0 +1,56 @@
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+
+/**
+ * Breaks the library in one known way, to see whether the load test notices. Only for the throwaway branch that proves the load test; never merge this.
+ */
+public final class Break {
+  private static final Path SOURCES = Path.of("test-support-lib-containers", "src", "main", "java", "com", "testing", "containers");
+  private static final Map<String, Fault> FAULTS = Map.ofEntries(
+      Map.entry("contexts-not-discarded", new Fault("listeners/SelectiveContainersListener.java",
+          "endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "endedClass.getTestClass();")),
+      Map.entry("fresh-ignored", new Fault("services/DockerContainersManager.java", "if (freshContainers) {", "if (false && freshContainers) {")),
+      Map.entry("fresh-keeps-contexts", new Fault("services/KeptApplicationContexts.java",
+          "testClass.getKey().markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "testClass.getKey().getTestClass();")),
+      Map.entry("fresh-per-class-ignored", new Fault("extensions/JupiterContainersExtension.java", "if (oneInstancePerClass && ",
+          "if (false && oneInstancePerClass && ")),
+      Map.entry("kept-stay-enabled", new Fault("registry/ContainerRegistry.java", "keptAfterRelease.set(true);\n    enabled.clear();",
+          "keptAfterRelease.set(true);")),
+      Map.entry("method-stubs-stay", new Fault("services/WireMockStubs.java", "WireMock.removeStub(methodStub);", "methodStub.getId();")),
+      Map.entry("no-shutdown-cleanup", new Fault("services/DockerContainersManager.java", "Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);", "")),
+      Map.entry("properties-stay", new Fault("registry/SystemPropertyRegistry.java", "System.clearProperty(name);", "System.getProperty(name);")),
+      Map.entry("redis-not-stopped", new Fault("registry/ContainerRegistry.java", "if (container.isRunning()) {",
+          "if (container.isRunning() && !container.getDockerImageName().contains(\"redis\")) {")),
+      Map.entry("setting-always-on", new Fault("services/DockerContainersManager.java",
+          "return ContainerRegistry.holdsKeptContainers() || keepContainers.orElse(false);", "return true;")),
+      Map.entry("setting-ignored", new Fault("services/DockerContainersManager.java",
+          "return ContainerRegistry.holdsKeptContainers() || keepContainers.orElse(false);", "return false;")),
+      Map.entry("stubs-stay", new Fault("services/WireMockStubs.java", "      WireMock.reset();\n", "")));
+
+  private Break() {
+  }
+
+  public static void main(String[] arguments) throws IOException {
+    if (arguments[0].equals("nothing")) {
+      System.out.println("The library stays as it is");
+      return;
+    }
+    Fault fault = FAULTS.get(arguments[0]);
+    if (fault == null) {
+      throw new IllegalArgumentException("Unknown fault %s, known are %s".formatted(arguments[0], FAULTS.keySet()));
+    }
+
+    Path file = SOURCES.resolve(fault.file());
+    String source = Files.readString(file);
+    if (source.split(java.util.regex.Pattern.quote(fault.original()), -1).length != 2) {
+      throw new IllegalStateException("The line to break does not stand exactly once in %s".formatted(file));
+    }
+    Files.writeString(file, source.replace(fault.original(), fault.broken()));
+    System.out.println("Broke %s".formatted(file));
+  }
+
+  private record Fault(String file, String original, String broken) {
+  }
+}
