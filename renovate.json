@@ -12,6 +12,22 @@
       "managerFilePatterns": ["/(^|/)ContainerImage\\.java$/"],
       "matchStrings": ["[A-Z_]+\\(\"(?<depName>[^\"]+)\",\\s*\"(?<currentValue>[^\"]+)\"\\)"],
       "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "The JUnit version that the consumer project with the Spring Boot parent sets through a property of Spring Boot",
+      "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/"],
+      "matchStrings": ["<junit-jupiter\\.version>(?<currentValue>[^<]+)</junit-jupiter\\.version>"],
+      "depNameTemplate": "org.junit:junit-bom",
+      "datasourceTemplate": "maven"
+    },
+    {
+      "customType": "regex",
+      "description": "The Testcontainers version of the same project",
+      "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/"],
+      "matchStrings": ["<testcontainers\\.version>(?<currentValue>[^<]+)</testcontainers\\.version>"],
+      "depNameTemplate": "org.testcontainers:testcontainers-bom",
+      "datasourceTemplate": "maven"
     }
   ],
   "packageRules": [
@@ -20,6 +36,12 @@
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
+    },
+    {
+      "description": "A new minor version of Spring Boot changes which versions the consumer projects prove, so a person decides",
+      "matchPackageNames": ["org.springframework.boot**"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
     },
     {
       "description": "The AWS emulator is a young project that changes fast, so a person looks at each of its updates",
