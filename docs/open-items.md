@@ -49,7 +49,6 @@ cannot be stopped.
 
 ## Build
 
-- `verify-arm64` and the two consumer jobs are not required checks.
 - GitHub Actions are pinned by tag, not by commit.
 - No test covers a container that fails to start.
 - The load test covers PostgreSQL, Redis, Valkey, Artemis, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not mix kept and
