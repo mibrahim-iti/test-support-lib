@@ -41,4 +41,4 @@ build makes these jars, so a broken Javadoc comment fails a pull request and not
 
 - A project that uses the library already has to change the groupId, the version and its imports once.
 - The names contain the account. If the repository moves to an organisation, the groupId can stay, but it will not match any more.
-- Signing and publishing are not set up yet; they come with the release workflow.
+- Signing and publishing came later, with [record 20](0020-release-workflow-and-automatic-version.md).

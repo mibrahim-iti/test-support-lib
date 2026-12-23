@@ -1,0 +1,71 @@
+# Releasing
+
+How a version of the library gets to Maven Central. For the maintainer; a user of the library needs nothing from this page.
+
+## Releasing a version
+
+1. Open [Actions, Release](https://github.com/mibrahim-iti/test-support-lib/actions/workflows/release.yml), choose "Run workflow" on `main` with the mode
+   `trial`, and look at the version in its summary.
+2. Is a change in there that no comparison of the API can see, such as another behaviour or a new major version of Testcontainers? Choose the least to raise
+   with `at-least`.
+3. Run it again with the mode `release`. It builds, tests and signs the library and sends it to Maven Central, which checks it and holds it.
+4. Publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published version can never be changed or
+   removed.**
+5. Publish the draft on the [releases page](https://github.com/mibrahim-iti/test-support-lib/releases). That makes the tag. If the version was dropped on
+   Central, delete the draft.
+
+It can take some time before a published version can be downloaded everywhere.
+
+## How the version is found
+
+The public API is compared with the last release on Maven Central by [semver-check](https://github.com/jagodevreede/semver-check):
+
+| Change                                                                          | Next version after `1.4.2` |
+|---------------------------------------------------------------------------------|----------------------------|
+| Something public is removed or changed, or the library needs a newer Java       | `2.0.0`                    |
+| Something public is added                                                       | `1.5.0`                    |
+| Anything else, also every change in `io.github.mibrahimiti.containers.internal` | `1.4.3`                    |
+
+`at-least` can raise the version, never lower it. The version in the poms on `main` ends in `-SNAPSHOT` and only counts for the first release; the workflow
+writes the version it found into the poms of its own copy and does not commit it.
+
+What the comparison does not see, so a person has to:
+
+- another behaviour behind the same API,
+- a new major version of a dependency, such as Testcontainers,
+- an annotation element without a default value. It counts as something added, but breaks every use of the annotation. Give each new element a default.
+- another `@Target` or `@Retention` of an annotation.
+
+## The trial
+
+A trial does everything except sending the release: it finds the version, runs the whole build, signs with a throwaway key, packs the bundle and checks it. It
+needs no account and no secrets. It also runs on a pull request that changes the release workflow, its scripts or the poms of the library, together with
+`release/test-next-version.sh`, which changes the library in known ways and looks at the version that comes out.
+
+## Setting it up, once
+
+Only the owner of the account can do this. Never put one of these values in an issue, a chat or a file of the repository.
+
+1. **Account.** Sign in on [central.sonatype.com](https://central.sonatype.com) with the GitHub account `mibrahim-iti`. Under Namespaces,
+   `io.github.mibrahim-iti` has to be verified.
+2. **Token.** Generate one on [central.sonatype.com/usertoken](https://central.sonatype.com/usertoken). It is shown only once.
+3. **Key.** The name and the address in the key are public. It gets no subkey, because Central checks only the main key.
+
+   ```bash
+   brew install gnupg
+   gpg --quick-generate-key "Your Name <your address>" rsa4096 sign 2y
+   gpg --list-secret-keys --keyid-format long            # the ID stands after rsa4096/
+   gpg --keyserver keyserver.ubuntu.com --send-keys <ID>
+   ```
+
+   Keep a copy of the key and its passphrase in a password manager.
+4. **Secrets.** In the settings of the repository, under Environments, create `maven-central`. Allow it for the branch `main` only, and add four secrets:
+
+   | Secret             | Value                                                                                |
+   |--------------------|--------------------------------------------------------------------------------------|
+   | `CENTRAL_USERNAME` | The username of the token                                                            |
+   | `CENTRAL_PASSWORD` | The password of the token                                                            |
+   | `GPG_PRIVATE_KEY`  | What `gpg --armor --export-secret-keys <ID>` prints, from the first to the last line |
+   | `GPG_PASSPHRASE`   | The passphrase of the key                                                            |
+
+The key ends after two years. Extend it with `gpg --edit-key <ID>`, `expire` and `save`, send it to the key server again and replace the secret.

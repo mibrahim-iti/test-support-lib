@@ -1,0 +1,148 @@
+name: Release
+
+# Builds, tests and signs a release of the library. Started by hand it can send the release to Maven Central; without that, and on a pull request that
+# changes the release itself, it is a trial that signs with a throwaway key and sends nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: A trial does everything except sending the release
+        type: choice
+        options: [ trial, release ]
+        default: trial
+      at-least:
+        description: The least to raise. The API is compared with the last release and can raise it further
+        type: choice
+        options: [ patch, minor, major ]
+        default: patch
+  pull_request:
+    paths:
+      - release/**
+      - .github/workflows/release.yml
+      - pom.xml
+      - test-support-lib-containers/pom.xml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.mode || github.ref }}
+
+jobs:
+  # Changes the library in known ways and looks at the version that comes out
+  version-rules:
+    if: inputs.mode != 'release'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Test the rules for the next version
+        run: release/test-next-version.sh
+
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # The secrets are in this environment, so a trial and a pull request do not get them
+    environment: ${{ inputs.mode == 'release' && 'maven-central' || '' }}
+    permissions:
+      contents: read
+      checks: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check that main is released and that its build is green
+        if: inputs.mode == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "Only main can be released, this is $GITHUB_REF"; exit 1; fi
+          green=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?per_page=100" --jq '.check_runs[] | select(.conclusion == "success") | .name')
+          for check in verify verify-arm64 verify-java-17 consumer-boot-3.5 consumer-boot-4.2; do
+            if ! grep -qx "$check" <<< "$green"; then echo "The check $check is not green for this commit"; exit 1; fi
+          done
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Find the next version
+        id: version
+        env:
+          AT_LEAST: ${{ inputs.at-least || 'patch' }}
+        run: |
+          version=$(release/next-version.sh "$AT_LEAST")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version **$version**, ${{ inputs.mode == 'release' && 'a release' || 'a trial, nothing is sent' }}" >> "$GITHUB_STEP_SUMMARY"
+          release/set-version.sh "$version"
+          git diff
+
+      - name: Make a throwaway key
+        if: inputs.mode != 'release'
+        run: |
+          gpg --batch --passphrase trial --quick-generate-key "Trial <trial@example.com>" rsa3072 sign 1d
+          {
+            echo "TRIAL_KEY<<END_OF_KEY"
+            gpg --batch --pinentry-mode loopback --passphrase trial --armor --export-secret-keys trial@example.com
+            echo END_OF_KEY
+          } >> "$GITHUB_ENV"
+
+      # The whole build with all tests, so what is released is what was tested
+      - name: Build, test, sign and pack
+        env:
+          MAVEN_GPG_KEY: ${{ inputs.mode == 'release' && secrets.GPG_PRIVATE_KEY || env.TRIAL_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ inputs.mode == 'release' && secrets.GPG_PASSPHRASE || 'trial' }}
+        run: mvn --batch-mode --no-transfer-progress deploy --activate-profiles release
+
+      - name: Check the bundle
+        env:
+          MAVEN_GPG_KEY: ${{ inputs.mode == 'release' && secrets.GPG_PRIVATE_KEY || env.TRIAL_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ inputs.mode == 'release' && secrets.GPG_PASSPHRASE || 'trial' }}
+        run: release/check-bundle.sh "${{ steps.version.outputs.version }}" target/central-publishing/central-bundle.zip
+
+      - name: Keep the bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: bundle-${{ steps.version.outputs.version }}
+          path: target/central-publishing/central-bundle.zip
+
+      - name: Send the bundle to Maven Central
+        if: inputs.mode == 'release'
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          release/upload.sh "${{ steps.version.outputs.version }}" target/central-publishing/central-bundle.zip
+          echo "Next: publish it on https://central.sonatype.com/publishing/deployments, then publish the draft on the releases page" >> "$GITHUB_STEP_SUMMARY"
+
+      # The build installs the version it makes. In the Maven cache it would look like a version that was released
+      - name: Remove the library from the local Maven repository
+        if: always()
+        run: rm -rf ~/.m2/repository/io/github/mibrahim-iti
+
+  # The draft makes the tag when it is published, so there is no tag for a release that is dropped on Central
+  draft:
+    if: inputs.mode == 'release'
+    needs: bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Draft the release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.bundle.outputs.version }}
+        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

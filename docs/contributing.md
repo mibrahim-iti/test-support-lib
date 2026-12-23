@@ -104,6 +104,7 @@ updates as pull requests. The arm64 job shows whether the new image exists for b
 - `main` is protected: changes arrive through a pull request, and the checks `verify`, `verify-arm64`, `verify-java-17`, `consumer-boot-3.5` and
   `consumer-boot-4.2` must pass. The rule names the jobs, so a job that gets another name, for example for a new Spring Boot version, has to be renamed
   in the rule as well. The load test is not required, because it runs only for some changes and a pull request without it could never be merged.
+- A new element of a public annotation gets a default value; without one it breaks every use of the annotation.
 - The description has the sections Summary, Changes, Behaviour changes and Tests. A change in behaviour is always named, also a small one.
 - A new feature gets a test in the library, a case in the consumer projects, with and without Spring, and an example in [`docs/examples.md`](examples.md).
 - A decision that shapes the library gets a record in [`docs/adr`](adr/README.md).
