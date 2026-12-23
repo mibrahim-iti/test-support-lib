@@ -1,0 +1,46 @@
+name: Set up Java and Maven
+description: Installs a JDK and restores the downloads of an earlier build, so that the jobs do not ask Maven Central for everything at once
+
+# Maven Central refuses requests with "429 Too Many Requests" when many jobs download at the same time. Three things keep the number of requests down:
+# - Each kind of build has a cache of its own. With one for all, the job that ends first decides what is in it, and the others download the rest every time.
+# - After a change to a pom the newest older cache is used, and only what is new has to be downloaded.
+# - Only the build of main saves the caches. The caches of a pull request would be seen by that pull request only, and there is room for a few of them.
+inputs:
+  java-version:
+    description: The version of the JDK
+    required: true
+  cache:
+    description: The kind of build the downloads are for. The jobs of build.yml that save them are library, consumer-boot-3.5 and consumer-boot-4.2
+    required: true
+
+outputs:
+  cache-hit:
+    description: Whether there was a cache for exactly these poms
+    value: ${{ steps.cache.outputs.cache-hit }}
+  cache-key:
+    description: The key to save the downloads under
+    value: ${{ steps.cache.outputs.cache-primary-key }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up JDK
+      uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: ${{ inputs.java-version }}
+
+    - name: Restore the downloads of Maven
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ inputs.cache }}-${{ hashFiles('**/pom.xml') }}
+        restore-keys: |
+          maven-${{ inputs.cache }}-
+          maven-
+
+    # Maven waits 5 seconds longer before each new try, so eight tries bridge three minutes. The default of three gives up after half a minute
+    - name: Let Maven wait when Maven Central is busy
+      shell: bash
+      run: echo "MAVEN_ARGS=${MAVEN_ARGS:-} -Daether.connector.http.retryHandler.count=8" >> "$GITHUB_ENV"

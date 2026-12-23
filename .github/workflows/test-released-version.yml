@@ -28,12 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
         with:
-          distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+          cache: consumer-boot-${{ matrix.boot }}
 
       - name: Read the version from the README
         run: |

@@ -34,6 +34,9 @@ with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`
 SpotBugs looks at the compiled classes of the library, not at the tests. It is strict: for example it rejects a method that throws a plain
 `RuntimeException`.
 
+The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/actions/set-up-maven/action.yml). When one still fails with
+"429 Too Many Requests" from Maven Central, re-run the failed job.
+
 ## Code style
 
 - The formatter is the IntelliJ scheme of the project; `.editorconfig` holds the basics: two spaces, a line of at most 160 characters.

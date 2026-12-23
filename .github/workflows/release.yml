@@ -37,12 +37,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
         with:
-          distribution: temurin
           java-version: "25"
-          cache: maven
+          cache: library
 
       - name: Test the rules for the next version
         run: release/test-next-version.sh
@@ -71,12 +70,11 @@ jobs:
             if ! grep -qx "$check" <<< "$green"; then echo "The check $check is not green for this commit"; exit 1; fi
           done
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
         with:
-          distribution: temurin
           java-version: "25"
-          cache: maven
+          cache: library
 
       - name: Find the next version
         id: version

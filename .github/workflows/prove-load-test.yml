@@ -53,12 +53,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
         with:
-          distribution: temurin
           java-version: "25"
-          cache: maven
+          cache: consumer-boot-4.2
 
       - name: Break the library
         run: java load-test/Break.java ${{ matrix.fault }} && git diff
