@@ -1,7 +1,7 @@
 # Using the library
 
 For a service that wants its tests to run against real containers. The examples are taken from the projects in
-[`consumer-tests`](../consumer-tests), which the build runs on every pull request.
+[`consumer-tests`](../consumer-tests), which the build runs on every pull request. [Examples](examples.md) has a whole test class per situation.
 
 ## Requirements
 
@@ -106,7 +106,8 @@ class OrderServiceTest {
 Rules:
 
 - Put the annotations on the class or on its methods, not on both.
-- On a `@SpringBootTest` class they belong on the class.
+- On a Spring test class they belong on the class. That is every class that runs with Spring: `@SpringBootTest`, a slice such as `@DataJpaTest` or
+  `@WebMvcTest`, `@SpringJUnitConfig`, and an annotation of your own that carries one of them.
 - Several enabling annotations next to each other add up: `@EnablePostgresOnlyTest` with `@EnableWireMockOnlyTest` starts both containers, the same as
   listing both types in `@EnableTestContainers`.
 - A subclass that carries an enabling annotation replaces the containers of its superclass; without one it inherits them.
@@ -288,7 +289,7 @@ are kept after the class like any others.
 
 ## Properties
 
-Each property is set as a system property and in the Spring context of a `@SpringBootTest` class. When the containers stop, the system properties go
+Each property is set as a system property and in the application context of a Spring test class. When the containers stop, the system properties go
 back to what they were before.
 
 | Container         | Properties                                                                                                             |
