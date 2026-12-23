@@ -17,9 +17,22 @@ import com.testing.containers.internal.services.KeptApplicationContexts;
 import com.testing.containers.internal.services.LibrarySettings;
 import com.testing.containers.internal.services.WireMockStubs;
 
+/**
+ * Starts and stops the containers of a Spring test class. Spring runs it for every Spring test class by default; a class with {@code @TestExecutionListeners}
+ * of its own that does not merge with the defaults has to name it.
+ */
 public class SelectiveContainersListener implements TestExecutionListener {
   // The @Nested classes that have ended while the containers of the class around them still run. Their contexts are discarded when those containers stop.
   private static final List<TestContext> endedNestedClasses = new ArrayList<>();
+
+  /**
+   * Whether containers run for the class: its own, or the ones of a class around a {@code @Nested} class. Spring calls this listener for every Spring test
+   * class, also for one that has nothing to do with the library, and must notice nothing then.
+   */
+  private static boolean hasContainers(TestContext testContext) {
+    Class<?> testClass = testContext.getTestClass();
+    return EnabledContainers.isPresent(testClass) || EnabledContainers.isPresentOnEnclosingClass(testClass);
+  }
 
   /**
    * The setting as this test class sees it. Its application context knows {@code application.yml} and the active profiles; without a context, for example
@@ -48,8 +61,11 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void afterTestClass(TestContext testContext) {
-    Class<?> testClass = testContext.getTestClass();
+    if (!hasContainers(testContext)) {
+      return;
+    }
 
+    Class<?> testClass = testContext.getTestClass();
     if (EnabledContainers.isPresentOnEnclosingClass(testClass)) {
       // The containers belong to the class around this one and must still run for the nested classes that follow
       endedNestedClasses.add(testContext);
@@ -58,9 +74,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
     List<TestContext> endedClasses = new ArrayList<>(endedNestedClasses);
     endedNestedClasses.clear();
-    if (EnabledContainers.isPresent(testClass)) {
-      endedClasses.add(testContext);
-    }
+    endedClasses.add(testContext);
 
     // A context holds the addresses of containers that stop here, so it must not be reused from the context cache. Kept containers keep their addresses,
     // and Spring can hand the context to the next test class with the same configuration, until one of those containers is replaced.
@@ -83,16 +97,16 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void afterTestMethod(TestContext testContext) {
-    // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass: Spring registers this listener for a
-    // class with containers, and such a class can not have containers on a method as well
-    WireMockStubs.removeMethodStubs();
+    // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass
+    if (hasContainers(testContext)) {
+      WireMockStubs.removeMethodStubs();
+    }
   }
 
   @Override
   public void beforeTestClass(TestContext testContext) {
-    Class<?> testClass = testContext.getTestClass();
-
-    if (EnabledContainers.isPresent(testClass) || EnabledContainers.isPresentOnEnclosingClass(testClass)) {
+    if (hasContainers(testContext)) {
+      Class<?> testClass = testContext.getTestClass();
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
       DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
       WireMockStubs.apply(testClass);
@@ -102,6 +116,8 @@ public class SelectiveContainersListener implements TestExecutionListener {
   @Override
   public void beforeTestMethod(TestContext testContext) {
     // The containers of the class run already: a method can still declare stubs of its own, which last for that method
-    WireMockStubs.applyMethodStubs(testContext.getTestMethod());
+    if (hasContainers(testContext)) {
+      WireMockStubs.applyMethodStubs(testContext.getTestMethod());
+    }
   }
 }

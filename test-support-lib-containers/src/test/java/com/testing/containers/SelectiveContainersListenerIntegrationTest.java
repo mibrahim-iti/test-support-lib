@@ -7,6 +7,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.util.EnumSet;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.springframework.test.context.TestContext;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.services.DockerContainersManager;
 import com.testing.containers.listeners.SelectiveContainersListener;
 import com.testing.containers.registry.ContainerRegistry;
 
@@ -47,6 +50,21 @@ class SelectiveContainersListenerIntegrationTest {
     verify(outerClass).markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
   }
 
+  @Test
+  void shouldNotTouchContainersForASpringTestClassWithoutThem() {
+    TestContext classWithoutContainers = contextFor(WithoutContainers.class);
+    SelectiveContainersListener listener = new SelectiveContainersListener();
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+
+    listener.beforeTestClass(classWithoutContainers);
+    listener.beforeTestMethod(classWithoutContainers);
+    listener.afterTestMethod(classWithoutContainers);
+    listener.afterTestClass(classWithoutContainers);
+
+    assertTrue(ContainerRegistry.getWireMock().isRunning());
+    verify(classWithoutContainers, never()).markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
+  }
+
   @AfterEach
   void stopContainers() {
     RunningContainers.stopAll();
@@ -57,5 +75,8 @@ class SelectiveContainersListenerIntegrationTest {
     @Nested
     class NestedClass {
     }
+  }
+
+  static class WithoutContainers {
   }
 }

@@ -16,6 +16,7 @@ class UtilityClassConstructorTest {
   @ParameterizedTest
   @ValueSource(strings = {
       "com.testing.containers.internal.customizers.TestContainersPropertyBuilder",
+      "com.testing.containers.internal.extensions.SpringTestClasses",
       "com.testing.containers.internal.registry.RunningContainers",
       "com.testing.containers.internal.registry.SystemPropertyRegistry",
       "com.testing.containers.internal.registry.WireMockConfigRegistry",
@@ -26,6 +27,7 @@ class UtilityClassConstructorTest {
       "com.testing.containers.internal.services.LibrarySettings",
       "com.testing.containers.internal.services.ParallelRunner",
       "com.testing.containers.internal.services.WireMockStubs",
+      "com.testing.containers.internal.services.YamlSettings",
       "com.testing.containers.registry.AnnotationConfigRegistry",
       "com.testing.containers.registry.ContainerRegistry"
   })
