@@ -55,6 +55,7 @@ public final class Generate {
 
       import org.junit.jupiter.api.Nested;
       import org.junit.jupiter.api.Test;
+      import org.junit.jupiter.api.TestInstance;
       import org.springframework.beans.factory.annotation.Autowired;
       import org.springframework.boot.test.context.SpringBootTest;
       import org.springframework.context.ApplicationContext;
@@ -209,8 +210,10 @@ public final class Generate {
   /**
    * A class with containers on the class: with or without Spring, with one annotation or shortcuts, sometimes with fresh containers, WireMock stubs and
    * nested classes.
+   *
+   * @param oneInstance whether JUnit creates one test instance for the whole class, which makes Spring build the context earlier
    */
-  private String classLevel(String name, boolean spring) {
+  private String classLevel(String name, boolean spring, boolean oneInstance) {
     List<String> types = pick(1 + random.nextInt(3), List.of());
     boolean fresh = random.nextInt(10) == 0;
     boolean nested = random.nextInt(4) == 0;
@@ -225,6 +228,7 @@ public final class Generate {
         "verify", spring ? "Probe.verifySpring(context, " : "Probe.verify(");
     String annotations = String.join("",
         spring ? "@SpringBootTest\n" : "",
+        oneInstance ? "@TestInstance(TestInstance.Lifecycle.PER_CLASS)\n" : "",
         enabling(types, shortcuts, ""),
         fresh ? "@FreshContainers\n" : "",
         wireMock ? "@WireMockConfig(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
@@ -292,15 +296,17 @@ public final class Generate {
 
   private void writeScenario(int number) throws IOException {
     int kind = random.nextInt(100);
+    // Taken from the number and not from the seed, so the other choices for a seed stay what they were
+    boolean oneInstance = number % 3 == 0;
     String name;
     String source;
 
     if (kind < 35) {
       name = "Scenario%04dPlainClassTest".formatted(number);
-      source = classLevel(name, false);
+      source = classLevel(name, false, oneInstance);
     } else if (kind < 65) {
       name = "Scenario%04dSpringClassTest".formatted(number);
-      source = classLevel(name, true);
+      source = classLevel(name, true, oneInstance);
     } else if (kind < 85) {
       name = "Scenario%04dMethodLevelTest".formatted(number);
       source = methodLevel(name);

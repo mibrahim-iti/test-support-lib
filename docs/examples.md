@@ -736,8 +736,9 @@ class ImportTest {
 ```
 
 In the build: [`FreshContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/FreshContainersCheck.java) with
-Spring and [`FreshContainerCheck`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/FreshContainerCheck.java) without, each
-extended by two test classes. The load test runs it on test methods.
+Spring, extended by four test classes, two of them with `@TestInstance(PER_CLASS)`, and
+[`FreshContainerCheck`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/FreshContainerCheck.java) without, extended by two. The
+load test runs it on test methods.
 
 ## Messages you may see
 

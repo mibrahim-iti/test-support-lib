@@ -1,5 +1,6 @@
 package com.testing.containers;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -16,13 +17,17 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.TestInstanceFactoryContext;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.annotations.FreshContainers;
+import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
@@ -39,6 +44,18 @@ class FreshContainersIntegrationTest {
   private static ExtensionContext extensionContextFor(Class<?> testClass) {
     ExtensionContext extensionContext = mock(ExtensionContext.class);
     doReturn(testClass).when(extensionContext).getRequiredTestClass();
+    return extensionContext;
+  }
+
+  private static TestInstanceFactoryContext instanceOf(Class<?> testClass) {
+    TestInstanceFactoryContext factoryContext = mock(TestInstanceFactoryContext.class);
+    doReturn(testClass).when(factoryContext).getTestClass();
+    return factoryContext;
+  }
+
+  private static ExtensionContext lifecycleOf(TestInstance.Lifecycle lifecycle) {
+    ExtensionContext extensionContext = mock(ExtensionContext.class);
+    doReturn(Optional.of(lifecycle)).when(extensionContext).getTestInstanceLifecycle();
     return extensionContext;
   }
 
@@ -79,6 +96,30 @@ class FreshContainersIntegrationTest {
 
     assertSame(container, ContainerRegistry.getWireMock());
     assertTrue(container.isRunning());
+  }
+
+  @Test
+  void shouldLeaveTheStartToTheListenerWithOneInstancePerMethod() {
+    new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_METHOD));
+
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.WIREMOCK));
+  }
+
+  @Test
+  void shouldReplaceTheKeptContainerBeforeTheOnlyInstanceOfASpringTestClassIsCreated() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+    WireMockContainer keptContainer = ContainerRegistry.getWireMock();
+    DockerContainersManager.release(Optional.of(true));
+
+    new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_CLASS));
+
+    WireMockContainer freshContainer = ContainerRegistry.getWireMock();
+    assertNotSame(keptContainer, freshContainer);
+    assertFalse(keptContainer.isRunning());
+    assertEquals(204, new TestHttpClient().getStatus("%s/api/startup".formatted(freshContainer.getBaseUrl())));
+
+    new SelectiveContainersListener().beforeTestClass(testContextFor(FreshSpringClass.class));
+    assertSame(freshContainer, ContainerRegistry.getWireMock());
   }
 
   @Test
@@ -138,6 +179,13 @@ class FreshContainersIntegrationTest {
   @EnableWireMockOnlyTest
   @FreshContainers
   static class FreshWithWireMock {
+  }
+
+  @SpringJUnitConfig
+  @EnableWireMockOnlyTest
+  @FreshContainers
+  @WireMockConfig(path = "/api/startup", status = 204)
+  static class FreshSpringClass {
   }
 
   @EnableTestContainers

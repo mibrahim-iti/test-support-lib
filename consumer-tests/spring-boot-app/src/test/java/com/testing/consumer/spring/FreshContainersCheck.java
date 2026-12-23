@@ -11,8 +11,8 @@ import com.testing.containers.annotations.EnableRedisOnlyTest;
 import com.testing.containers.annotations.FreshContainers;
 
 /**
- * Two test classes extend this one. Each finds an empty Redis, whether containers are kept or not, because it asks for fresh containers. Without the
- * annotation the class that runs second would find the key of the first one when containers are kept.
+ * Four test classes extend this one. Each finds an empty Redis, whether containers are kept or not, because it asks for fresh containers. Without the
+ * annotation a class would find the key of the one that ran before it when containers are kept.
  */
 @SpringBootTest
 @EnableRedisOnlyTest

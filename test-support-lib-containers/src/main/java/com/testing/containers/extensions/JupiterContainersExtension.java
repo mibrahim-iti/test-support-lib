@@ -5,12 +5,15 @@ import java.util.Arrays;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.junit.jupiter.api.extension.TestInstanceFactoryContext;
+import org.junit.jupiter.api.extension.TestInstancePreConstructCallback;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.springframework.core.annotation.MergedAnnotation;
@@ -27,7 +30,8 @@ import com.testing.containers.services.EnabledContainers;
 import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
-public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
+public class JupiterContainersExtension
+    implements TestInstancePreConstructCallback, BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
   private static final String LISTENER_IS_MISSING = """
       %s declares @TestExecutionListeners without the listener of this library, so nothing would start its containers. Spring takes the declaration on \
       the class and does not see the one that the enabling annotation brings. Add SelectiveContainersListener.class to the listeners of the class.""";
@@ -82,6 +86,19 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     return isSpringTest(testClass) && hasClassLevelContainers(testClass);
   }
 
+  private static void rejectUnusableAnnotations(Class<?> testClass) {
+    // Composed annotations such as @EnablePostgresOnlyTest and inherited methods count as well, because the Spring listener also starts containers for them
+    if (hasClassLevelContainers(testClass) && hasMethodLevelContainers(testClass)) {
+      throw new IllegalStateException(
+          "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
+      );
+    }
+
+    if (leavesTheWorkToTheListener(testClass) && !isListenerRegistered(testClass)) {
+      throw new IllegalStateException(LISTENER_IS_MISSING.formatted(testClass.getName()));
+    }
+  }
+
   /**
    * Whether this extension keeps containers running for the whole class. On a Spring test class the listener does that.
    */
@@ -123,17 +140,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
   @Override
   public void beforeAll(ExtensionContext extensionContext) {
     Class<?> testClass = extensionContext.getRequiredTestClass();
-
-    // Composed annotations such as @EnablePostgresOnlyTest and inherited methods count as well, because the Spring listener also starts containers for them
-    if (hasClassLevelContainers(testClass) && hasMethodLevelContainers(testClass)) {
-      throw new IllegalStateException(
-          "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
-      );
-    }
-
-    if (leavesTheWorkToTheListener(testClass) && !isListenerRegistered(testClass)) {
-      throw new IllegalStateException(LISTENER_IS_MISSING.formatted(testClass.getName()));
-    }
+    rejectUnusableAnnotations(testClass);
 
     if (runsClassLevelContainers(testClass)) {
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
@@ -162,6 +169,23 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method. Without a WireMock container
       // this reports a @WireMockConfig that has nothing to stub
       WireMockStubs.applyMethodStubs(testMethod);
+    }
+  }
+
+  /**
+   * With one test instance per class, JUnit creates the instance and Spring builds the application context before anything else runs for the class. The
+   * containers are prepared here, before both: otherwise the context would be built with a kept container that {@code @FreshContainers} is about to replace,
+   * and without the stubs of the class. The listener finds the containers in use afterwards and leaves them as they are.
+   */
+  @Override
+  public void preConstructTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext extensionContext) {
+    Class<?> testClass = factoryContext.getTestClass();
+    boolean oneInstancePerClass = extensionContext.getTestInstanceLifecycle().filter(TestInstance.Lifecycle.PER_CLASS::equals).isPresent();
+
+    if (oneInstancePerClass && leavesTheWorkToTheListener(testClass)) {
+      rejectUnusableAnnotations(testClass);
+      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
+      WireMockStubs.apply(testClass);
     }
   }
 }

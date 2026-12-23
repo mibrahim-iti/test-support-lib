@@ -287,6 +287,7 @@ are kept after the class like any others.
 - On a `@Nested` class it replaces only a kept container that the nested class is the first to add. A container that already runs for the class
   around it, or that another nested class of the same outer class has added, is in use and stays.
 - On a plain JUnit class it also works on a test method that enables its own containers.
+- It also works with `@TestInstance(PER_CLASS)`, where Spring builds the application context earlier.
 - Without `test-support-lib.keep-containers` it changes nothing: every class gets new containers anyway.
 
 ## Properties
