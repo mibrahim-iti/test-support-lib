@@ -7,7 +7,6 @@ import java.lang.annotation.Target;
 
 import org.springframework.test.context.TestExecutionListeners;
 
-import com.testing.containers.enums.ContainerType;
 import com.testing.containers.listeners.SelectiveContainersListener;
 
 @Retention(RetentionPolicy.RUNTIME)
@@ -17,5 +16,4 @@ import com.testing.containers.listeners.SelectiveContainersListener;
     mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS
 )
 @interface EnableSpringTestContainers {
-  ContainerType[] value() default {};
 }

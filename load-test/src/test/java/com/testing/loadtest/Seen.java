@@ -55,14 +55,15 @@ public final class Seen {
       String id = ContainerRegistry.get(kind.getValue()).getContainerId();
       String first = idsByOwner.putIfAbsent(owner + "/" + kind.getKey(), id);
       if (first != null) {
-        assertEquals(first, id, owner + " got another " + kind.getKey() + " container while it ran");
+        assertEquals(first, id, "%s got another %s container while it ran".formatted(owner, kind.getKey()));
         continue;
       }
 
       if (fresh) {
-        assertFalse(allContainerIds.contains(id), owner + " asked for a fresh " + kind.getKey() + " container and got one that was used before");
+        assertFalse(allContainerIds.contains(id), "%s asked for a fresh %s container and got one that was used before".formatted(owner, kind.getKey()));
       } else if (kept && lastIdByKind.containsKey(kind.getKey())) {
-        assertEquals(lastIdByKind.get(kind.getKey()), id, "The kept " + kind.getKey() + " container was replaced although " + owner + " did not ask for that");
+        String replaced = "The kept %s container was replaced although %s did not ask for that".formatted(kind.getKey(), owner);
+        assertEquals(lastIdByKind.get(kind.getKey()), id, replaced);
       }
       String firstScenario = scenarioByContainerId.putIfAbsent(id, scenario);
       if (!kept && firstScenario != null) {

@@ -1,6 +1,5 @@
 package com.testing.containers.listeners;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -84,14 +83,9 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void afterTestMethod(TestContext testContext) {
-    // Containers declared on the class live until afterTestClass; only method-level containers end with their method.
-    if (EnabledContainers.isPresent(testContext.getTestMethod())) {
-      List<IllegalStateException> unreadable = new ArrayList<>();
-      DockerContainersManager.release(keepContainersSetting(testContext, unreadable));
-      report(unreadable);
-    } else {
-      WireMockStubs.removeMethodStubs();
-    }
+    // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass: Spring registers this listener for a
+    // class with containers, and such a class can not have containers on a method as well
+    WireMockStubs.removeMethodStubs();
   }
 
   @Override
@@ -107,13 +101,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
 
   @Override
   public void beforeTestMethod(TestContext testContext) {
-    if (EnabledContainers.isPresent(testContext.getTestMethod())) {
-      Method testMethod = testContext.getTestMethod();
-      DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
-      WireMockStubs.apply(testContext.getTestMethod());
-    } else {
-      // The containers of the class run already: a method can still declare stubs of its own, which last for that method
-      WireMockStubs.applyMethodStubs(testContext.getTestMethod());
-    }
+    // The containers of the class run already: a method can still declare stubs of its own, which last for that method
+    WireMockStubs.applyMethodStubs(testContext.getTestMethod());
   }
 }

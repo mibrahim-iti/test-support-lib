@@ -20,9 +20,13 @@ seconds=$(( $(date +%s) - started ))
 rm -rf "load-test/target/surefire-reports-$mode"
 cp -r load-test/target/surefire-reports "load-test/target/surefire-reports-$mode" 2> /dev/null
 
-# The JVM has ended, so the containers it started have to be gone as well. The Testcontainers reaper needs a moment to leave.
-sleep 20
-left=$(docker ps --quiet | wc -l | tr -d ' ')
+# The JVM has ended, so the containers it started have to be gone as well. Only containers of Testcontainers count: the machine may run others. With
+# TESTCONTAINERS_RYUK_DISABLED=true nothing but the library removes them, so the count then shows what the library leaves behind; otherwise the
+# Testcontainers reaper removes what is left and needs a moment for it.
+if [ "${TESTCONTAINERS_RYUK_DISABLED:-false}" != true ]; then
+  sleep 20
+fi
+left=$(docker ps --quiet --filter label=org.testcontainers=true | wc -l | tr -d ' ')
 
 tests=$(grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" "$log" | tail -1 | sed 's/^\[[A-Z]*\] //')
 {
@@ -45,7 +49,7 @@ if [ "$status" -ne 0 ]; then
 fi
 if [ "$left" -ne 0 ]; then
   echo "Containers that are still there:"
-  docker ps --format '{{.Image}} {{.Names}} {{.Status}}'
+  docker ps --filter label=org.testcontainers=true --format '{{.Image}} {{.Names}} {{.Status}}'
 fi
 
 [ "$status" -eq 0 ] && [ "$left" -eq 0 ]

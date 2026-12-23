@@ -36,6 +36,8 @@ jobs:
     env:
       CLASSES: ${{ inputs.classes || '120' }}
       SEED: ${{ inputs.seed || '1' }}
+      # Without the reaper of Testcontainers only the library removes containers, so a container that is left after a run is one the library left
+      TESTCONTAINERS_RYUK_DISABLED: "true"
     steps:
       - uses: actions/checkout@v5
 

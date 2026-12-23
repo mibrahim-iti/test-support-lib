@@ -1,12 +1,14 @@
 # Consumer tests
 
-Two small projects that use the library the way a service does: as a dependency from the local Maven repository, with dependency management of their own.
+Three small projects that use the library the way a service does: as a dependency from the local Maven repository, with dependency management of their own.
 They are not modules of the library build, so they see the library exactly as another repository would.
 
 | Project           | What it is                                                                                                |
 |-------------------|-----------------------------------------------------------------------------------------------------------|
 | `spring-boot-app` | A Spring Boot service with a data source, Redis, JMS and Spring Cloud AWS. Its tests use the real clients |
 | `plain-junit`     | A repository without Spring Boot. Plain JUnit tests reach the containers with plain clients               |
+
+A third project, `spring-boot-parent-app`, builds the sources and tests of `spring-boot-app` with `spring-boot-starter-parent` 3.5 as its parent.
 
 ## Running them
 

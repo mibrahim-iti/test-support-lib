@@ -220,7 +220,8 @@ public final class ContainerRegistry {
 
   private static void report(List<RuntimeException> failures) {
     if (!failures.isEmpty()) {
-      IllegalStateException failure = new IllegalStateException(failures.size() + " container(s) could not be stopped: " + failures.get(0), failures.get(0));
+      String message = "%d container(s) could not be stopped: %s".formatted(failures.size(), failures.get(0));
+      IllegalStateException failure = new IllegalStateException(message, failures.get(0));
       failures.stream().skip(1).forEach(failure::addSuppressed);
       throw failure;
     }

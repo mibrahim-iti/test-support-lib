@@ -78,7 +78,7 @@ Everything above, and in addition:
 
 1. `enums/ContainerImage`: the image with a fixed version that exists for amd64 and arm64.
 2. `common/CommonTestContainers`: how the container is created.
-3. `services/DockerContainersManager`: an `initXxx` method and its entry in `INIT_ACTIONS`.
+3. `services/DockerContainersManager`: its entry in `INIT_ACTIONS`.
 4. `services/ContainerProperties`: the properties of the container.
 
 ## Changing an image version

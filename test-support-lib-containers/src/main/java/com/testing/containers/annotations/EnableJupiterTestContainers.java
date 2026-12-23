@@ -7,12 +7,10 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.testing.containers.enums.ContainerType;
 import com.testing.containers.extensions.JupiterContainersExtension;
 
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @ExtendWith(JupiterContainersExtension.class)
 @interface EnableJupiterTestContainers {
-  ContainerType[] value() default {};
 }

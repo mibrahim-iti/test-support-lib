@@ -110,7 +110,7 @@ public final class Probe {
       if (expected.contains(type)) {
         assertEquals(System.getProperty(property), environment.getProperty(property), "The application context holds another address for " + type);
       } else if (!mayAlsoRun.contains(type) && !sharesItsProperty(type, expected, mayAlsoRun)) {
-        assertNull(environment.getProperty(property), "The application context knows " + property + " although nobody asked for " + type);
+        assertNull(environment.getProperty(property), "The application context knows %s although nobody asked for %s".formatted(property, type));
       }
     }
     if (expected.contains(ContainerType.POSTGRES)) {
