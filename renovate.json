@@ -32,6 +32,16 @@
   ],
   "packageRules": [
     {
+      "description": "Maven Central refuses many requests of the servers that all users of the Renovate app share, so versions are looked up in Google's mirror. It is some hours behind. The build itself still downloads from Maven Central",
+      "matchDatasources": ["maven"],
+      "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
+    },
+    {
+      "description": "The library itself comes from the same build and is not published",
+      "matchPackageNames": ["com.test.support.lib**"],
+      "enabled": false
+    },
+    {
       "description": "Patch and minor updates merge by themselves once the build is green; major updates and 0.x versions wait for a person",
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",

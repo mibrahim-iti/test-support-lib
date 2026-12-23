@@ -14,6 +14,10 @@ library, on a day nobody changed anything.
 - Renovate proposes updates of images, dependencies and GitHub Actions as pull requests, once a week, three days after a release at the earliest.
 - Minor and patch updates merge by themselves once the build is green. Major updates, `0.x` versions and the AWS emulator wait for a person.
 
+- Renovate looks up Maven versions in Google's mirror of Maven Central. Maven Central refuses many requests of the servers that all users of the hosted
+  Renovate share, and until this change Renovate had not opened a single pull request here. Mend plans a proxy of its own for early 2027; the rule can go
+  then.
+
 ## Options considered
 
 - No pinning: no work, and no protection.
