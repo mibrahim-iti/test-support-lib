@@ -10,12 +10,12 @@ import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
 
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.DockerContainersManager;
-import com.testing.containers.services.EnabledContainers;
-import com.testing.containers.services.KeptApplicationContexts;
-import com.testing.containers.services.LibrarySettings;
-import com.testing.containers.services.WireMockStubs;
+import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.services.DockerContainersManager;
+import com.testing.containers.internal.services.EnabledContainers;
+import com.testing.containers.internal.services.KeptApplicationContexts;
+import com.testing.containers.internal.services.LibrarySettings;
+import com.testing.containers.internal.services.WireMockStubs;
 
 public class SelectiveContainersListener implements TestExecutionListener {
   // The @Nested classes that have ended while the containers of the class around them still run. Their contexts are discarded when those containers stop.
@@ -68,7 +68,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
     Optional<Boolean> keepContainers = keepContainersSetting(testContext, unreadable);
     boolean containersAreKept = DockerContainersManager.keepsContainers(keepContainers);
     // Every container that ran for the class or one of its nested classes: a context of any of them may have read its address
-    Set<ContainerType> containerTypes = ContainerRegistry.enabledTypes();
+    Set<ContainerType> containerTypes = RunningContainers.enabledTypes();
     for (TestContext endedClass : endedClasses) {
       if (containersAreKept) {
         KeptApplicationContexts.remember(endedClass, containerTypes);
@@ -77,7 +77,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
       }
     }
 
-    DockerContainersManager.release(keepContainers);
+    DockerContainersManager.endUse(keepContainers);
     report(unreadable);
   }
 

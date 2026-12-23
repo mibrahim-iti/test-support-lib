@@ -19,6 +19,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 13  | [Containers can be kept for the whole test run](0013-kept-containers.md)                                  |
 | 14  | [A test class can ask for fresh containers](0014-fresh-containers.md)                                     |
 | 15  | [A generated load test, started by hand](0015-load-test.md)                                               |
+| 16  | [The public API is small, everything else is internal](0016-public-api-and-internal-classes.md)           |
 
 ## Adding a record
 

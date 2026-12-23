@@ -1,4 +1,4 @@
-package com.testing.containers.services;
+package com.testing.containers.internal.services;
 
 import java.lang.reflect.AnnotatedElement;
 import java.util.ArrayList;

@@ -1,12 +1,12 @@
-package com.testing.containers.customizers;
+package com.testing.containers.internal.customizers;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.services.ContainerProperties;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.ContainerProperties;
 
 /**
  * Builds the Spring properties that point an application context at its containers.

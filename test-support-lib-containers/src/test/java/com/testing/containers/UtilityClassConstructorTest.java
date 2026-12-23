@@ -15,17 +15,19 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UtilityClassConstructorTest {
   @ParameterizedTest
   @ValueSource(strings = {
-      "com.testing.containers.customizers.TestContainersPropertyBuilder",
+      "com.testing.containers.internal.customizers.TestContainersPropertyBuilder",
+      "com.testing.containers.internal.registry.RunningContainers",
+      "com.testing.containers.internal.registry.SystemPropertyRegistry",
+      "com.testing.containers.internal.registry.WireMockConfigRegistry",
+      "com.testing.containers.internal.services.ContainerProperties",
+      "com.testing.containers.internal.services.DockerContainersManager",
+      "com.testing.containers.internal.services.EnabledContainers",
+      "com.testing.containers.internal.services.KeptApplicationContexts",
+      "com.testing.containers.internal.services.LibrarySettings",
+      "com.testing.containers.internal.services.ParallelRunner",
+      "com.testing.containers.internal.services.WireMockStubs",
       "com.testing.containers.registry.AnnotationConfigRegistry",
-      "com.testing.containers.registry.ContainerRegistry",
-      "com.testing.containers.registry.SystemPropertyRegistry",
-      "com.testing.containers.services.ContainerProperties",
-      "com.testing.containers.services.DockerContainersManager",
-      "com.testing.containers.services.EnabledContainers",
-      "com.testing.containers.services.KeptApplicationContexts",
-      "com.testing.containers.services.LibrarySettings",
-      "com.testing.containers.services.ParallelRunner",
-      "com.testing.containers.services.WireMockStubs"
+      "com.testing.containers.registry.ContainerRegistry"
   })
   void shouldRefuseToBeInstantiated(String className) throws ReflectiveOperationException {
     Constructor<?> constructor = Class.forName(className).getDeclaredConstructor();

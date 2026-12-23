@@ -1,4 +1,4 @@
-package com.testing.containers.customizers;
+package com.testing.containers.internal.customizers;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.ContextCustomizerFactory;
 
 import com.testing.containers.annotations.EnableTestContainers;
-import com.testing.containers.services.EnabledContainers;
+import com.testing.containers.internal.services.EnabledContainers;
 
 /**
  * Registered in META-INF/spring.factories. Creates a customizer for every test class that carries {@link EnableTestContainers}, directly or through a composed

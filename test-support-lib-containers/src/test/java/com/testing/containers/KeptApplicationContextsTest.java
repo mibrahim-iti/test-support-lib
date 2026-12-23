@@ -13,7 +13,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.services.KeptApplicationContexts;
+import com.testing.containers.internal.services.KeptApplicationContexts;
 
 /**
  * When a kept container is replaced, only the application contexts that were built with it are discarded. Discarding more would pass every other test and

@@ -1,4 +1,4 @@
-package com.testing.containers.annotations;
+package com.testing.containers.internal.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -15,5 +15,5 @@ import com.testing.containers.listeners.SelectiveContainersListener;
     listeners = SelectiveContainersListener.class,
     mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS
 )
-@interface EnableSpringTestContainers {
+public @interface EnableSpringTestContainers {
 }

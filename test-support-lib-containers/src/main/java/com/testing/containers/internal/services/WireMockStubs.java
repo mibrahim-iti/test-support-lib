@@ -1,4 +1,4 @@
-package com.testing.containers.services;
+package com.testing.containers.internal.services;
 
 import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
@@ -13,7 +13,7 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.registry.AnnotationConfigRegistry;
+import com.testing.containers.internal.registry.WireMockConfigRegistry;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
@@ -49,7 +49,7 @@ public final class WireMockStubs {
     // With the static client pointed at the container, tests can add their own stubs through WireMock.stubFor(...)
     WireMock.configureFor(wireMockContainer.getHost(), wireMockContainer.getPort());
 
-    AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
+    WireMockConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
       WireMock.stubFor(stubOf(wireMockConfig));
     }
@@ -70,7 +70,7 @@ public final class WireMockStubs {
       throw new IllegalStateException(WIREMOCK_NOT_ENABLED + testMethod);
     }
 
-    AnnotationConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
+    WireMockConfigRegistry.registerWireMockConfig(wireMockConfigs.toArray(new WireMockConfig[0]));
     methodConfigs.addAll(wireMockConfigs);
     for (WireMockConfig wireMockConfig : wireMockConfigs) {
       // WireMock answers with the stub that was added last, so this one goes before a stub of the class for the same path
@@ -96,7 +96,7 @@ public final class WireMockStubs {
       }
     } finally {
       // Also when the container does not answer: the stubs must not be sent to the container of a later test
-      AnnotationConfigRegistry.unregisterWireMockConfig(methodConfigs);
+      WireMockConfigRegistry.unregisterWireMockConfig(methodConfigs);
       forgetMethodStubs();
     }
   }

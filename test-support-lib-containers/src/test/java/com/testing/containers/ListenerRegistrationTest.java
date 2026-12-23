@@ -18,7 +18,7 @@ import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
 import com.testing.containers.listeners.SelectiveContainersListener;
 
 /**

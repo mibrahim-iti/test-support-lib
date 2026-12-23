@@ -12,7 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.env.MockEnvironment;
 
-import com.testing.containers.services.LibrarySettings;
+import com.testing.containers.internal.services.LibrarySettings;
 
 /**
  * The file {@code test-support-lib.yml} of these tests says that containers are not kept. The application context of a Spring test class wins over the

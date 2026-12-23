@@ -1,4 +1,4 @@
-package com.testing.containers.services;
+package com.testing.containers.internal.services;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;

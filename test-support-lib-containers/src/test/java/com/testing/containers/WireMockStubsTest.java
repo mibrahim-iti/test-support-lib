@@ -9,15 +9,15 @@ import java.lang.reflect.Method;
 import org.junit.jupiter.api.Test;
 
 import com.testing.containers.annotations.WireMockConfig;
-import com.testing.containers.registry.AnnotationConfigRegistry;
-import com.testing.containers.services.WireMockStubs;
+import com.testing.containers.internal.registry.WireMockConfigRegistry;
+import com.testing.containers.internal.services.WireMockStubs;
 
 class WireMockStubsTest {
   @Test
   void shouldDoNothingWithoutWireMockAndWithoutConfigs() {
     assertDoesNotThrow(() -> WireMockStubs.apply(NoConfigs.class));
 
-    assertTrue(AnnotationConfigRegistry.getWireMockConfigs().isEmpty());
+    assertTrue(WireMockConfigRegistry.getWireMockConfigs().isEmpty());
   }
 
   @Test
@@ -37,7 +37,7 @@ class WireMockStubsTest {
     Method methodWithConfig = ConfigsWithoutWireMock.class.getDeclaredMethod("methodWithConfig");
 
     assertThrowsExactly(IllegalStateException.class, () -> WireMockStubs.applyMethodStubs(methodWithConfig));
-    assertTrue(AnnotationConfigRegistry.getWireMockConfigs().isEmpty());
+    assertTrue(WireMockConfigRegistry.getWireMockConfigs().isEmpty());
   }
 
   static class NoConfigs {

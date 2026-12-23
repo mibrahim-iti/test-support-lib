@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
 
 /**
  * Stubs one path on the WireMock container. Place it, as often as needed, next to any annotation that enables WireMock, for example

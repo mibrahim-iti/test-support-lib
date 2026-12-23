@@ -35,7 +35,7 @@ cannot be stopped.
 - A service cannot change an image version, add environment variables or add a container type of its own without changing the library.
 - The constant for a private registry in `CommonTestContainers` could be replaced by the setting Testcontainers already has.
 - Everything the library needs is a compile dependency, so a service gets Spring Boot's test starter and WireMock whether it uses them or not.
-- Most internal classes are public; a service could call `ContainerRegistry.cleanup()` in the middle of a test.
+- Java does not stop a service from importing a class of `com.testing.containers.internal`; only the name warns.
 
 ## AWS services
 

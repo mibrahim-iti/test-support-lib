@@ -9,7 +9,7 @@ import java.util.EnumSet;
 import org.junit.jupiter.api.Test;
 
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.services.LibrarySettings;
+import com.testing.containers.internal.services.LibrarySettings;
 
 /**
  * Runs after every scenario, see {@link SeededOrder}: nothing may be in use any more, no property may be left, and without kept containers nothing may run.

@@ -14,7 +14,7 @@ import org.springframework.core.env.Environment;
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.ContainerProperties;
+import com.testing.containers.internal.services.ContainerProperties;
 
 @SpringBootTest
 @EnableTestContainers({ContainerType.ARTEMIS, ContainerType.DYNAMODB, ContainerType.POSTGRES, ContainerType.WIREMOCK, ContainerType.SQS})

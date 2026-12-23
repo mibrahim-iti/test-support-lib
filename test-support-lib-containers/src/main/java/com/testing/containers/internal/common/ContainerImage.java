@@ -1,4 +1,4 @@
-package com.testing.containers.enums;
+package com.testing.containers.internal.common;
 
 /**
  * The Docker images of the containers. Every image is pinned to a fixed version, so a new release of an image cannot break the tests of the services that use

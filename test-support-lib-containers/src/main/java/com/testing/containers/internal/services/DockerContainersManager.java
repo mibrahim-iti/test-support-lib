@@ -1,4 +1,4 @@
-package com.testing.containers.services;
+package com.testing.containers.internal.services;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -12,10 +12,11 @@ import java.util.function.Supplier;
 import org.testcontainers.containers.GenericContainer;
 
 import com.testing.containers.common.AwsEmulatorContainer;
-import com.testing.containers.common.CommonTestContainers;
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.common.CommonTestContainers;
+import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.registry.SystemPropertyRegistry;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.registry.SystemPropertyRegistry;
 
 public final class DockerContainersManager {
   private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
@@ -24,7 +25,7 @@ public final class DockerContainersManager {
       The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml\
       """.formatted(LibrarySettings.KEEP_CONTAINERS);
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
-  private static final Thread SHUTDOWN_HOOK = new Thread(ContainerRegistry::cleanup, "test-containers-shutdown");
+  private static final Thread SHUTDOWN_HOOK = new Thread(RunningContainers::stopAll, "test-containers-shutdown");
   private static final ReentrantLock lock = new ReentrantLock(true);
 
   static {
@@ -43,7 +44,7 @@ public final class DockerContainersManager {
 
   /**
    * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
-   * container that was kept after {@link #release(Optional)} is used again and not started a second time.
+   * container that was kept after {@link #endUse(Optional)} is used again and not started a second time.
    *
    * @throws IllegalStateException when REDIS and VALKEY would run at the same time
    */
@@ -92,7 +93,7 @@ public final class DockerContainersManager {
    * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
    */
   public static boolean keepsContainers(Optional<Boolean> keepContainers) {
-    return ContainerRegistry.holdsKeptContainers() || keepContainers.orElse(false);
+    return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);
   }
 
   /**
@@ -103,21 +104,21 @@ public final class DockerContainersManager {
    * @throws IllegalStateException when a container could not be stopped, or when the setting is {@code false} although an earlier test class kept its
    *                               containers. The use of the containers has ended all the same
    */
-  public static void release(Optional<Boolean> keepContainers) {
+  public static void endUse(Optional<Boolean> keepContainers) {
     lock.lock();
     try {
-      boolean contradictsAnEarlierClass = ContainerRegistry.holdsKeptContainers() && !keepContainers.orElse(true);
+      boolean contradictsAnEarlierClass = RunningContainers.holdsKeptContainers() && !keepContainers.orElse(true);
 
       if (!keepsContainers(keepContainers)) {
         WireMockStubs.forgetMethodStubs();
-        ContainerRegistry.cleanup();
+        RunningContainers.stopAll();
         return;
       }
       try {
         WireMockStubs.reset();
       } finally {
         // Also when the WireMock container does not answer: the next test class must not find the containers of this one in use
-        ContainerRegistry.release();
+        RunningContainers.endUse();
       }
       if (contradictsAnEarlierClass) {
         throw new IllegalStateException(MIXED_SETTINGS);
@@ -133,7 +134,7 @@ public final class DockerContainersManager {
     }
 
     // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
-    GenericContainer<?> container = ContainerRegistry.findRunning(containerType).orElseGet(() -> start(newContainer.get()));
+    GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> start(newContainer.get()));
     register(containerType, container);
   }
 
@@ -153,11 +154,11 @@ public final class DockerContainersManager {
   }
 
   private static void replaceKeptContainers(Set<ContainerType> containerTypes) {
-    Set<ContainerType> replacedTypes = ContainerRegistry.keptTypesServedWith(containerTypes);
+    Set<ContainerType> replacedTypes = RunningContainers.keptTypesServedWith(containerTypes);
 
     // The contexts close first, while the containers they are connected to still run
     KeptApplicationContexts.discard(replacedTypes);
-    ContainerRegistry.stop(replacedTypes);
+    RunningContainers.stop(replacedTypes);
   }
 
   /**
@@ -166,7 +167,7 @@ public final class DockerContainersManager {
    */
   private static AwsEmulatorContainer runningOrNewAwsEmulator() {
     for (ContainerType awsService : ContainerType.awsServices()) {
-      if (ContainerRegistry.findRunning(awsService).orElse(null) instanceof AwsEmulatorContainer emulator) {
+      if (RunningContainers.findRunning(awsService).orElse(null) instanceof AwsEmulatorContainer emulator) {
         return emulator;
       }
     }
@@ -177,7 +178,7 @@ public final class DockerContainersManager {
   }
 
   private static void register(ContainerType containerType, GenericContainer<?> container) {
-    ContainerRegistry.register(containerType, container);
+    RunningContainers.register(containerType, container);
     SystemPropertyRegistry.set(ContainerProperties.of(containerType));
   }
 

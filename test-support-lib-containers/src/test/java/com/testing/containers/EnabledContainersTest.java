@@ -19,7 +19,7 @@ import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.annotations.FreshContainers;
 import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.services.EnabledContainers;
+import com.testing.containers.internal.services.EnabledContainers;
 
 /**
  * Enabling annotations next to each other count together, the nearest class in a hierarchy decides, and a {@code @Nested} class sees the classes around it.

@@ -31,11 +31,12 @@ import com.testing.containers.annotations.WireMockConfig;
 import com.testing.containers.common.AwsEmulatorContainer;
 import com.testing.containers.common.WireMockContainer;
 import com.testing.containers.enums.ContainerType;
-import com.testing.containers.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.extensions.JupiterContainersExtension;
+import com.testing.containers.internal.registry.RunningContainers;
+import com.testing.containers.internal.services.DockerContainersManager;
+import com.testing.containers.internal.services.LibrarySettings;
 import com.testing.containers.listeners.SelectiveContainersListener;
 import com.testing.containers.registry.ContainerRegistry;
-import com.testing.containers.services.DockerContainersManager;
-import com.testing.containers.services.LibrarySettings;
 
 /**
  * With kept containers, a test class that carries {@link FreshContainers} gets new containers, and the Spring contexts built with the old ones are discarded.
@@ -109,7 +110,7 @@ class FreshContainersIntegrationTest {
   void shouldReplaceTheKeptContainerBeforeTheOnlyInstanceOfASpringTestClassIsCreated() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
     WireMockContainer keptContainer = ContainerRegistry.getWireMock();
-    DockerContainersManager.release(Optional.of(true));
+    DockerContainersManager.endUse(Optional.of(true));
 
     new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_CLASS));
 
@@ -140,20 +141,20 @@ class FreshContainersIntegrationTest {
   void shouldReplaceTheKeptEmulatorForEveryAwsServiceItServed() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS, ContainerType.S3));
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
-    DockerContainersManager.release(Optional.of(true));
+    DockerContainersManager.endUse(Optional.of(true));
 
     DockerContainersManager.init(EnumSet.of(ContainerType.S3), true);
 
     assertNotSame(keptEmulator, ContainerRegistry.getS3());
     assertFalse(keptEmulator.isRunning());
-    assertTrue(ContainerRegistry.findRunning(ContainerType.SQS).isEmpty());
+    assertTrue(RunningContainers.findRunning(ContainerType.SQS).isEmpty());
   }
 
   @Test
   void shouldReplaceTheKeptEmulatorForAnAwsServiceThatNoClassHasUsedYet() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
-    DockerContainersManager.release(Optional.of(true));
+    DockerContainersManager.endUse(Optional.of(true));
 
     DockerContainersManager.init(EnumSet.of(ContainerType.S3), true);
 
@@ -164,7 +165,7 @@ class FreshContainersIntegrationTest {
   @AfterEach
   void stopContainers() {
     System.clearProperty(LibrarySettings.KEEP_CONTAINERS);
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
   }
 
   @EnableWireMockOnlyTest

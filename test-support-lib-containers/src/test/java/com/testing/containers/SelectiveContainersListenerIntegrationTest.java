@@ -15,6 +15,7 @@ import org.springframework.test.context.TestContext;
 
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.enums.ContainerType;
+import com.testing.containers.internal.registry.RunningContainers;
 import com.testing.containers.listeners.SelectiveContainersListener;
 import com.testing.containers.registry.ContainerRegistry;
 
@@ -48,7 +49,7 @@ class SelectiveContainersListenerIntegrationTest {
 
   @AfterEach
   void stopContainers() {
-    ContainerRegistry.cleanup();
+    RunningContainers.stopAll();
   }
 
   @EnableWireMockOnlyTest
