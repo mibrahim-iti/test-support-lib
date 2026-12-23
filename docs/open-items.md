@@ -11,7 +11,6 @@ cannot be stopped.
 |-----------------------------------------------------------------------------------------------------------------------------|-----------|
 | The registry does not check whether an enabled container still runs, so a crashed container is not replaced                 | Verified  |
 | When a class ends, the containers of every class stop, so test classes must not run in parallel inside one JVM              | Verified  |
-| Spring is detected through `@SpringBootTest` only; slice tests such as `@DataJpaTest` and composed annotations are not seen | Verified  |
 | An interrupt while containers start is only reported after every start has ended                                            | Verified  |
 | A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account  | Verified  |
 

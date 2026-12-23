@@ -1,6 +1,7 @@
 package com.testing.containers.extensions;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Nested;
@@ -8,10 +9,13 @@ import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
-import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.core.annotation.MergedAnnotation;
+import org.springframework.core.annotation.MergedAnnotations;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.services.DockerContainersManager;
@@ -20,6 +24,10 @@ import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
+  private static final String SPRING_NEEDS_CONTAINERS_ON_THE_CLASS = """
+      %s is a Spring test class and has containers on a test method. Spring builds the application context before a test method runs, so the context \
+      would not know those containers. Put the annotation on the class.""";
+
   /**
    * Whether containers run for the whole class: its own, or the ones of a class around a {@code @Nested} class.
    */
@@ -36,7 +44,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
    */
   private static boolean isSpringTest(Class<?> testClass) {
     for (Class<?> current = testClass; current != null; current = current.isAnnotationPresent(Nested.class) ? current.getEnclosingClass() : null) {
-      if (current.isAnnotationPresent(SpringBootTest.class)) {
+      if (runsWithTheSpringExtension(current)) {
         return true;
       }
     }
@@ -56,6 +64,17 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
    */
   private static boolean runsClassLevelContainers(Class<?> testClass) {
     return hasClassLevelContainers(testClass) && !isSpringTest(testClass);
+  }
+
+  /**
+   * Spring runs a test class through its JUnit extension, and every annotation that makes a class a Spring test carries it: {@code @SpringBootTest}, the
+   * slices such as {@code @DataJpaTest} and {@code @WebMvcTest}, {@code @SpringJUnitConfig}, and annotations composed of them. Looking for the extension
+   * finds them all, also on a superclass.
+   */
+  private static boolean runsWithTheSpringExtension(Class<?> testClass) {
+    return MergedAnnotations.from(testClass, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY)
+        .stream(ExtendWith.class)
+        .anyMatch(extendWith -> Arrays.asList(extendWith.getClassArray(MergedAnnotation.VALUE)).contains(SpringExtension.class));
   }
 
   @Override
@@ -104,8 +123,7 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
     Class<?> testClass = extensionContext.getRequiredTestClass();
 
     if (isSpringTest(testClass) && hasMethodLevelContainers(testClass)) {
-      throw new IllegalStateException(
-          "It's not possible to use @EnableTestContainers annotation in the method level for a class annotated with @SpringBootTest");
+      throw new IllegalStateException(SPRING_NEEDS_CONTAINERS_ON_THE_CLASS.formatted(testClass.getName()));
     }
 
     Method testMethod = extensionContext.getRequiredTestMethod();
