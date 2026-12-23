@@ -5,14 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
  * A shortcut annotation on a plain JUnit class starts its container for the whole class, without a Spring context.
  */
-@EnableWireMockOnlyTest
+@EnableWireMock
 class ShortcutAnnotationClassLevelIntegrationTest {
   @Test
   void shouldStartOnlyTheContainerOfTheShortcutAnnotation() {

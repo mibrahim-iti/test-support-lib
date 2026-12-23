@@ -4,17 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
- * {@link WireMockConfig} on a test method stubs its path for that method only.
+ * {@link WireMockStub} on a test method stubs its path for that method only.
  */
-class WireMockConfigMethodLevelIntegrationTest {
+class WireMockStubMethodLevelIntegrationTest {
   @Test
-  @EnableWireMockOnlyTest
-  @WireMockConfig(path = "/api/accepted", status = 202)
+  @EnableWireMock
+  @WireMockStub(path = "/api/accepted", status = 202)
   void shouldStubThePathDeclaredOnTheMethod() {
     TestHttpClient client = new TestHttpClient();
 

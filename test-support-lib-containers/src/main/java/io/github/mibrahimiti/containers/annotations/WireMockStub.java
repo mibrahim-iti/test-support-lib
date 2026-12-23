@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers.annotations;
 
+import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
@@ -12,14 +13,15 @@ import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExt
 
 /**
  * Stubs one path on the WireMock container. Place it, as often as needed, next to any annotation that enables WireMock, for example
- * {@link EnableWireMockOnlyTest}, on a test class or on a test method. It can also be listed in {@link EnableTestContainers#wireMockConfig()}.
+ * {@link EnableWireMock}, on a test class or on a test method.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
+@Documented
 // Without an enabling annotation next to it, nothing else would notice the annotation and say that it has no WireMock container
 @ExtendWith(JupiterContainersExtension.class)
-@Repeatable(WireMockConfigs.class)
-public @interface WireMockConfig {
+@Repeatable(WireMockStubs.class)
+public @interface WireMockStub {
   String path() default "/";
 
   int status() default 200;

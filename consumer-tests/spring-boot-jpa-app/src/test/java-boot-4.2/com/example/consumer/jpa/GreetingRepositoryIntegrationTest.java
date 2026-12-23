@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -22,7 +22,7 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  */
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@EnablePostgresOnlyTest
+@EnablePostgres
 class GreetingRepositoryIntegrationTest {
   @Autowired
   private DataSource dataSource;

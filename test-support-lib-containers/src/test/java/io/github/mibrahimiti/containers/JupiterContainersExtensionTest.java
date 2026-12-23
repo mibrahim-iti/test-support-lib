@@ -20,10 +20,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -91,24 +91,24 @@ class JupiterContainersExtensionTest {
     assertThrowsExactly(IllegalStateException.class, () -> new JupiterContainersExtension().beforeEach(extensionContext));
   }
 
-  @WireMockConfig(path = "/api/nowhere")
+  @WireMockStub(path = "/api/nowhere")
   static class StubsWithoutContainers {
   }
 
   @SpringBootTest
-  @WireMockConfig(path = "/api/nowhere")
+  @WireMockStub(path = "/api/nowhere")
   static class SpringStubsWithoutContainers {
   }
 
   static class MethodStubsWithoutContainers {
-    @WireMockConfig(path = "/api/nowhere")
+    @WireMockStub(path = "/api/nowhere")
     void methodWithStub() {
     }
   }
 
   @SpringBootTest
   static class SpringMethodStubsWithoutContainers {
-    @WireMockConfig(path = "/api/nowhere")
+    @WireMockStub(path = "/api/nowhere")
     void methodWithStub() {
     }
   }
@@ -137,7 +137,7 @@ class JupiterContainersExtensionTest {
   static class InheritedMethodLevel extends MethodLevelOnly {
   }
 
-  @EnablePostgresOnlyTest
+  @EnablePostgres
   static class ComposedClassLevel {
     @EnableTestContainers({ContainerType.WIREMOCK})
     void methodWithContainers() {
@@ -160,18 +160,18 @@ class JupiterContainersExtensionTest {
 
   @SpringBootTest
   static class SpringBootComposedMethodLevel {
-    @EnableWireMockOnlyTest
+    @EnableWireMock
     void methodWithContainers() {
     }
   }
 
   @SpringBootTest
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class SpringBootClassLevel {
   }
 
   @JsonTest
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class SliceClassLevel {
     @Nested
     class NestedClass {
@@ -179,17 +179,17 @@ class JupiterContainersExtensionTest {
   }
 
   @SpringJUnitConfig
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class SpringWithoutBootClassLevel {
   }
 
   @ExtendWith(SpringExtension.class)
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class SpringExtensionClassLevel {
   }
 
   @SpringTestOfTheTeam
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class ComposedSpringClassLevel {
   }
 

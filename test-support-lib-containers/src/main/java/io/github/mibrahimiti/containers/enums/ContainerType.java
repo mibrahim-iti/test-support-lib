@@ -1,9 +1,8 @@
 package io.github.mibrahimiti.containers.enums;
 
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.Set;
-
+/**
+ * The containers a test can ask for. One AWS emulator serves all the types that are AWS services.
+ */
 public enum ContainerType {
   POSTGRES("postgres"), REDIS("redis"), VALKEY("valkey"), ARTEMIS("artemis"),
   DYNAMODB("dynamodb", true), SQS("sqs", true), WIREMOCK("wiremock"),
@@ -20,29 +19,6 @@ public enum ContainerType {
   ContainerType(String name, boolean awsService) {
     this.name = name;
     this.awsService = awsService;
-  }
-
-  /**
-   * The types that are AWS services. One AWS emulator container serves all of them.
-   */
-  public static Set<ContainerType> awsServices() {
-    Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
-    for (ContainerType type : values()) {
-      if (type.isAwsService()) {
-        types.add(type);
-      }
-    }
-    return types;
-  }
-
-  /**
-   * Collects the given types into a set. Unlike {@link EnumSet#copyOf(java.util.Collection)}, no types gives an empty set and does not throw, so an annotation
-   * without container types simply starts nothing.
-   */
-  public static Set<ContainerType> setOf(ContainerType... containerTypes) {
-    Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
-    types.addAll(Arrays.asList(containerTypes));
-    return types;
   }
 
   /**

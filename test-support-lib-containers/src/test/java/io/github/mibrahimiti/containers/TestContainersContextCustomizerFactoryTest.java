@@ -10,7 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ContextCustomizer;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.customizers.TestContainersContextCustomizerFactory;
@@ -71,7 +71,7 @@ class TestContainersContextCustomizerFactoryTest {
   static class PostgresOnly {
   }
 
-  @EnablePostgresOnlyTest
+  @EnablePostgres
   static class ComposedPostgresOnly {
   }
 }

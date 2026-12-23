@@ -1,4 +1,4 @@
 org.springframework.test.context.ContextCustomizerFactory=\
 io.github.mibrahimiti.containers.internal.customizers.TestContainersContextCustomizerFactory
 org.springframework.test.context.TestExecutionListener=\
-io.github.mibrahimiti.containers.listeners.SelectiveContainersListener
+io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener

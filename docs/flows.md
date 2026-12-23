@@ -4,19 +4,19 @@ How the library behaves over the life of a test, as diagrams. The class and meth
 
 ## A Spring test class
 
-`@EnableTestContainers`, or a shortcut such as `@EnablePostgresOnlyTest`, on a class that runs with Spring: `@SpringBootTest`, a
+`@EnableTestContainers`, or a shortcut such as `@EnablePostgres`, on a class that runs with Spring: `@SpringBootTest`, a
 slice such as `@DataJpaTest`, `@SpringJUnitConfig`, or an annotation that carries one of them.
 
 ```mermaid
 flowchart TD
-  A["Test class discovered"] --> B["SelectiveContainersListener.beforeTestClass()<br/>start the containers, register the WireMock stubs of the class"]
+  A["Test class discovered"] --> B["ContainersTestExecutionListener.beforeTestClass()<br/>start the containers, register the WireMock stubs of the class"]
   B --> C["TestContainersContextCustomizer.customizeContext()<br/>add the properties of the containers to the context that is being built"]
   C --> D["Spring context is ready"]
-  D --> E["SelectiveContainersListener.beforeTestMethod()<br/>add the WireMock stubs of the method"]
+  D --> E["ContainersTestExecutionListener.beforeTestMethod()<br/>add the WireMock stubs of the method"]
   E --> F["Run the test method"]
-  F --> G["SelectiveContainersListener.afterTestMethod()<br/>remove the WireMock stubs of the method"]
+  F --> G["ContainersTestExecutionListener.afterTestMethod()<br/>remove the WireMock stubs of the method"]
   G -->|next test method| E
-  G --> H["SelectiveContainersListener.afterTestClass()<br/>discard the Spring context, stop the containers, put the system properties back"]
+  G --> H["ContainersTestExecutionListener.afterTestClass()<br/>discard the Spring context, stop the containers, put the system properties back"]
 ```
 
 The context is discarded because it holds the addresses of containers that stop. Every Spring test class that uses containers therefore builds its own
@@ -30,7 +30,7 @@ the contexts of the outer class and of its nested classes are discarded, when th
 ```mermaid
 flowchart TD
   A["JupiterContainersExtension.beforeAll()<br/>reject a mix of class and method annotations"] --> B["DockerContainersManager.init()<br/>start the containers"]
-  B --> C["WireMockStubs.apply(class)<br/>register the stubs of the class"]
+  B --> C["WireMockStubManager.apply(class)<br/>register the stubs of the class"]
   C --> D["beforeEach()<br/>add the WireMock stubs of the method"]
   D --> E["Run the test method"]
   E --> F["afterEach()<br/>remove the WireMock stubs of the method"]
@@ -47,7 +47,7 @@ cleanup to the outermost class with an enabling annotation.
 flowchart TD
   A["beforeEach()"] --> B{"Method carries an<br/>enabling annotation?"}
   B -->|yes| C["DockerContainersManager.init()<br/>start the containers of this method"]
-  C --> D["WireMockStubs.apply(method)"]
+  C --> D["WireMockStubManager.apply(method)"]
   D --> E["Run the test method"]
   E --> F["afterEach()<br/>DockerContainersManager.endUse()"]
   B -->|no| G["Run the test method without containers"]
@@ -92,8 +92,8 @@ If a container cannot be stopped, the cleanup still stops the others, forgets al
 flowchart TD
   A{"WireMock enabled on?"} -->|class| B["Stubs of the class are registered once, before the first test"]
   A -->|method| C["Stubs of the method are registered with the container of that method"]
-  A -->|nowhere| D["@WireMockConfig fails with IllegalStateException"]
-  B --> E{"Method has its own<br/>@WireMockConfig?"}
+  A -->|nowhere| D["@WireMockStub fails with IllegalStateException"]
+  B --> E{"Method has its own<br/>@WireMockStub?"}
   E -->|yes| F["Add the stubs of the method<br/>for the same path the method wins"]
   F --> G["Run the test method"]
   G --> H["Remove exactly the stubs the method added"]

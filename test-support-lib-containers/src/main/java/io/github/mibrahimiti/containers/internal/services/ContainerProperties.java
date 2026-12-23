@@ -84,12 +84,8 @@ public final class ContainerProperties {
   }
 
   private static void addRedis(Map<String, String> properties, GenericContainer<?> container) {
-    String port = String.valueOf(container.getMappedPort(REDIS_PORT));
     properties.put("spring.data.redis.host", container.getHost());
-    properties.put("spring.data.redis.port", port);
-    // Spring Boot 2 reads these two
-    properties.put("spring.redis.host", container.getHost());
-    properties.put("spring.redis.port", port);
+    properties.put("spring.data.redis.port", String.valueOf(container.getMappedPort(REDIS_PORT)));
   }
 
   private static void addWireMock(Map<String, String> properties, WireMockContainer container) {

@@ -13,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -38,7 +38,7 @@ class TeamAnnotationIntegrationTest {
   @Retention(RetentionPolicy.RUNTIME)
   @Target(ElementType.TYPE)
   @SpringBootTest
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   @interface IntegrationTestOfTheTeam {
   }
 }

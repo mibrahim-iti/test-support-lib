@@ -7,13 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnableRedisOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableRedis;
 
 /**
  * The Redis client of the application connects to the Redis container without any configuration in the service.
  */
 @SpringBootTest
-@EnableRedisOnlyTest
+@EnableRedis
 class RedisIntegrationTest {
   @Autowired
   private StringRedisTemplate redisTemplate;

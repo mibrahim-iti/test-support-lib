@@ -1,7 +1,6 @@
 package io.github.mibrahimiti.containers.internal.services;
 
 import java.lang.reflect.AnnotatedElement;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
@@ -15,7 +14,6 @@ import org.springframework.core.annotation.MergedAnnotations;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
@@ -60,7 +58,7 @@ public final class EnabledContainers {
   public static Set<ContainerType> typesOf(AnnotatedElement testClassOrMethod) {
     Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
     for (EnableTestContainers annotation : annotationsOf(testClassOrMethod)) {
-      types.addAll(ContainerType.setOf(annotation.value()));
+      types.addAll(Arrays.asList(annotation.value()));
     }
     return types;
   }
@@ -74,17 +72,6 @@ public final class EnabledContainers {
       types.addAll(typesOf(enclosing));
     }
     return types;
-  }
-
-  /**
-   * The stubs declared through {@link EnableTestContainers#wireMockConfig()} on the class or method.
-   */
-  public static List<WireMockConfig> wireMockConfigsOf(AnnotatedElement testClassOrMethod) {
-    List<WireMockConfig> wireMockConfigs = new ArrayList<>();
-    for (EnableTestContainers annotation : annotationsOf(testClassOrMethod)) {
-      wireMockConfigs.addAll(Arrays.asList(annotation.wireMockConfig()));
-    }
-    return wireMockConfigs;
   }
 
   /**

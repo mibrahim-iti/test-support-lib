@@ -7,13 +7,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 
 /**
  * The data source of the application connects to the PostgreSQL container without any configuration in the service.
  */
 @SpringBootTest
-@EnablePostgresOnlyTest
+@EnablePostgres
 class PostgresIntegrationTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;

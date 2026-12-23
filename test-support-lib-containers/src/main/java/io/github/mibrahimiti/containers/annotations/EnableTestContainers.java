@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers.annotations;
 
+import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -12,14 +13,13 @@ import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExt
 
 /**
  * Starts the given containers for a test class, or without Spring also for a single test method. On a Spring test class the
- * {@code SelectiveContainersListener} does the work, which Spring finds through {@code META-INF/spring.factories}. No annotation of the library may name a
+ * {@code ContainersTestExecutionListener} does the work, which Spring finds through {@code META-INF/spring.factories}. No annotation of the library may name a
  * class of Spring: a project without Spring would get compiler warnings for it.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
+@Documented
 @ExtendWith(JupiterContainersExtension.class)
 public @interface EnableTestContainers {
   ContainerType[] value() default {};
-
-  WireMockConfig[] wireMockConfig() default {};
 }

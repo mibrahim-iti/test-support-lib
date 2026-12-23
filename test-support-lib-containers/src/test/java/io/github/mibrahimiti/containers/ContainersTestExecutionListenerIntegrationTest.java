@@ -15,17 +15,17 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
-import io.github.mibrahimiti.containers.listeners.SelectiveContainersListener;
+import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
  * Containers declared on a class live until that class ends, also when a {@code @Nested} class ends before it.
  */
-class SelectiveContainersListenerIntegrationTest {
+class ContainersTestExecutionListenerIntegrationTest {
   private static TestContext contextFor(Class<?> testClass) {
     TestContext testContext = mock(TestContext.class);
     doReturn(testClass).when(testContext).getTestClass();
@@ -36,7 +36,7 @@ class SelectiveContainersListenerIntegrationTest {
   void shouldKeepClassLevelContainersUntilTheOutermostClassEnds() {
     TestContext outerClass = contextFor(ClassLevel.class);
     TestContext nestedClass = contextFor(ClassLevel.NestedClass.class);
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
 
     listener.beforeTestClass(outerClass);
     listener.beforeTestClass(nestedClass);
@@ -53,7 +53,7 @@ class SelectiveContainersListenerIntegrationTest {
   @Test
   void shouldNotTouchContainersForASpringTestClassWithoutThem() {
     TestContext classWithoutContainers = contextFor(WithoutContainers.class);
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
 
     listener.beforeTestClass(classWithoutContainers);
@@ -70,7 +70,7 @@ class SelectiveContainersListenerIntegrationTest {
     RunningContainers.stopAll();
   }
 
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class ClassLevel {
     @Nested
     class NestedClass {

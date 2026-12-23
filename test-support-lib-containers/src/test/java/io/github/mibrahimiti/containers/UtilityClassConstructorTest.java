@@ -19,16 +19,16 @@ class UtilityClassConstructorTest {
       "io.github.mibrahimiti.containers.internal.extensions.SpringTestClasses",
       "io.github.mibrahimiti.containers.internal.registry.RunningContainers",
       "io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry",
-      "io.github.mibrahimiti.containers.internal.registry.WireMockConfigRegistry",
+      "io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry",
       "io.github.mibrahimiti.containers.internal.services.ContainerProperties",
       "io.github.mibrahimiti.containers.internal.services.DockerContainersManager",
       "io.github.mibrahimiti.containers.internal.services.EnabledContainers",
       "io.github.mibrahimiti.containers.internal.services.KeptApplicationContexts",
       "io.github.mibrahimiti.containers.internal.services.LibrarySettings",
       "io.github.mibrahimiti.containers.internal.services.ParallelRunner",
-      "io.github.mibrahimiti.containers.internal.services.WireMockStubs",
+      "io.github.mibrahimiti.containers.internal.services.WireMockStubManager",
       "io.github.mibrahimiti.containers.internal.services.YamlSettings",
-      "io.github.mibrahimiti.containers.registry.AnnotationConfigRegistry",
+      "io.github.mibrahimiti.containers.registry.WireMockRequests",
       "io.github.mibrahimiti.containers.registry.ContainerRegistry"
   })
   void shouldRefuseToBeInstantiated(String className) throws ReflectiveOperationException {

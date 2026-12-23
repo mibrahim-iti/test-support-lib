@@ -1,6 +1,7 @@
 package io.github.mibrahimiti.containers.internal.registry;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -38,7 +39,7 @@ public final class RunningContainers {
   public static void endUse() {
     keptAfterUse.set(true);
     enabled.clear();
-    WireMockConfigRegistry.clear();
+    WireMockStubRegistry.clear();
     // The next test class gets the properties of the containers it asks for, not of everything that still runs
     SystemPropertyRegistry.restore();
   }
@@ -129,8 +130,8 @@ public final class RunningContainers {
     containers.clear();
     enabled.clear();
     keptAfterUse.set(false);
-    // The stubs live in the WireMock container that has just stopped, so the configs they came from go as well
-    WireMockConfigRegistry.clear();
+    // The stubs live in the WireMock container that has just stopped, so the annotations they came from go as well
+    WireMockStubRegistry.clear();
     // The addresses of the stopped containers must not reach the test classes that run next
     SystemPropertyRegistry.restore();
 
@@ -145,7 +146,7 @@ public final class RunningContainers {
     if (container != null || !containerType.isAwsService()) {
       return container;
     }
-    return ContainerType.awsServices().stream().map(containers::get).filter(Objects::nonNull).findFirst().orElse(null);
+    return Arrays.stream(ContainerType.values()).filter(ContainerType::isAwsService).map(containers::get).filter(Objects::nonNull).findFirst().orElse(null);
   }
 
   private static void report(List<RuntimeException> failures) {

@@ -110,12 +110,12 @@ public final class DockerContainersManager {
       boolean contradictsAnEarlierClass = RunningContainers.holdsKeptContainers() && !keepContainers.orElse(true);
 
       if (!keepsContainers(keepContainers)) {
-        WireMockStubs.forgetMethodStubs();
+        WireMockStubManager.forgetMethodStubs();
         RunningContainers.stopAll();
         return;
       }
       try {
-        WireMockStubs.reset();
+        WireMockStubManager.reset();
       } finally {
         // Also when the WireMock container does not answer: the next test class must not find the containers of this one in use
         RunningContainers.endUse();
@@ -166,8 +166,8 @@ public final class DockerContainersManager {
    * earlier test class.
    */
   private static AwsEmulatorContainer runningOrNewAwsEmulator() {
-    for (ContainerType awsService : ContainerType.awsServices()) {
-      if (RunningContainers.findRunning(awsService).orElse(null) instanceof AwsEmulatorContainer emulator) {
+    for (ContainerType containerType : ContainerType.values()) {
+      if (containerType.isAwsService() && RunningContainers.findRunning(containerType).orElse(null) instanceof AwsEmulatorContainer emulator) {
         return emulator;
       }
     }

@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.exceptions.ContainerNotEnabledException;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -31,7 +31,7 @@ import software.amazon.awssdk.services.sqs.model.Message;
  * Without Spring, the test takes the address of each container from the registry and talks to it with a plain client.
  */
 @EnableTestContainers({ContainerType.POSTGRES, ContainerType.SQS, ContainerType.WIREMOCK})
-@WireMockConfig(path = "/api/greeting")
+@WireMockStub(path = "/api/greeting")
 class ClassLevelContainersTest {
   @Test
   void postgresShouldAnswerAQuery() throws SQLException {
@@ -65,7 +65,7 @@ class ClassLevelContainersTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/greeting", status = 500)
+  @WireMockStub(path = "/api/greeting", status = 500)
   void wireMockShouldAnswerAsTheMethodAsksForThatMethodOnly() throws IOException, InterruptedException {
     HttpRequest request = HttpRequest.newBuilder(URI.create(ContainerRegistry.getWireMock().getBaseUrl() + "/api/greeting")).build();
 

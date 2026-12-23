@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnableRedisOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 
 /**
@@ -15,7 +15,7 @@ import io.github.mibrahimiti.containers.annotations.FreshContainers;
  * annotation a class would find the key of the one that ran before it when containers are kept.
  */
 @SpringBootTest
-@EnableRedisOnlyTest
+@EnableRedis
 @FreshContainers
 abstract class FreshContainersCheck {
   @Autowired

@@ -20,13 +20,13 @@ import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
-import io.github.mibrahimiti.containers.internal.services.WireMockStubs;
+import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
 
 public class JupiterContainersExtension
     implements TestInstancePreConstructCallback, BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
   private static final String LISTENER_IS_MISSING = """
       %s declares @TestExecutionListeners without the listener of this library, so nothing would start its containers. Without a merge mode the \
-      declaration replaces every default listener of Spring. Add mergeMode = MergeMode.MERGE_WITH_DEFAULTS, or SelectiveContainersListener.class to the \
+      declaration replaces every default listener of Spring. Add mergeMode = MergeMode.MERGE_WITH_DEFAULTS, or ContainersTestExecutionListener.class to the \
       listeners.""";
   private static final String SPRING_NEEDS_CONTAINERS_ON_THE_CLASS = """
       %s is a Spring test class and has containers on a test method. Spring builds the application context before a test method runs, so the context \
@@ -71,7 +71,7 @@ public class JupiterContainersExtension
   }
 
   private static void rejectUnusableAnnotations(Class<?> testClass) {
-    // Composed annotations such as @EnablePostgresOnlyTest and inherited methods count as well, because the Spring listener also starts containers for them
+    // Composed annotations such as @EnablePostgres and inherited methods count as well, because the Spring listener also starts containers for them
     if (hasClassLevelContainers(testClass) && hasMethodLevelContainers(testClass)) {
       throw new IllegalStateException(
           "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
@@ -106,7 +106,7 @@ public class JupiterContainersExtension
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
       DockerContainersManager.endUse(LibrarySettings.keepContainers());
     } else if (!leavesTheWorkToTheListener(testClass)) {
-      WireMockStubs.removeMethodStubs();
+      WireMockStubManager.removeMethodStubs();
     }
   }
 
@@ -118,10 +118,10 @@ public class JupiterContainersExtension
     if (runsClassLevelContainers(testClass)) {
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
       DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
-      WireMockStubs.apply(testClass);
+      WireMockStubManager.apply(testClass);
     } else if (!hasClassLevelContainers(testClass)) {
-      // No container runs for the whole class, so a @WireMockConfig on the class has nothing to stub; this reports it
-      WireMockStubs.apply(testClass);
+      // No container runs for the whole class, so a @WireMockStub on the class has nothing to stub; this reports it
+      WireMockStubManager.apply(testClass);
     }
   }
 
@@ -137,11 +137,11 @@ public class JupiterContainersExtension
 
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(testMethod)) {
       DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
-      WireMockStubs.apply(testMethod);
+      WireMockStubManager.apply(testMethod);
     } else if (!leavesTheWorkToTheListener(testClass)) {
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method. Without a WireMock container
-      // this reports a @WireMockConfig that has nothing to stub
-      WireMockStubs.applyMethodStubs(testMethod);
+      // this reports a @WireMockStub that has nothing to stub
+      WireMockStubManager.applyMethodStubs(testMethod);
     }
   }
 
@@ -158,7 +158,7 @@ public class JupiterContainersExtension
     if (oneInstancePerClass && leavesTheWorkToTheListener(testClass)) {
       rejectUnusableAnnotations(testClass);
       DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
-      WireMockStubs.apply(testClass);
+      WireMockStubManager.apply(testClass);
     }
   }
 }

@@ -9,8 +9,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.env.Environment;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -18,8 +18,8 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * class runs second fails if the first one stops them, or if it is handed properties of containers that have stopped.
  */
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
+@EnablePostgres
+@EnableWireMock
 class NestedClassesSpringIntegrationTest {
   @Autowired
   private Environment environment;

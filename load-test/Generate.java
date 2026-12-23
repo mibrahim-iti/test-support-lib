@@ -127,14 +127,14 @@ public final class Generate {
       """;
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
   private static final Map<String, String> SHORTCUTS = Map.of(
-      "ARTEMIS", "EnableArtemisOnlyTest",
-      "POSTGRES", "EnablePostgresOnlyTest",
-      "REDIS", "EnableRedisOnlyTest",
-      "S3", "EnableS3OnlyTest",
-      "SQS", "EnableSqsOnlyTest",
-      "STS", "EnableStsOnlyTest",
-      "VALKEY", "EnableValkeyOnlyTest",
-      "WIREMOCK", "EnableWireMockOnlyTest");
+      "ARTEMIS", "EnableArtemis",
+      "POSTGRES", "EnablePostgres",
+      "REDIS", "EnableRedis",
+      "S3", "EnableS3",
+      "SQS", "EnableSqs",
+      "STS", "EnableSts",
+      "VALKEY", "EnableValkey",
+      "WIREMOCK", "EnableWireMock");
   // Artemis is the slowest to start, so it appears once; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
       "S3", "S3", "STS", "STS", "ARTEMIS");
@@ -146,7 +146,7 @@ public final class Generate {
         }
 
         @Test
-        @WireMockConfig(path = "/api/${name}", status = 503)
+        @WireMockStub(path = "/api/${name}", status = 503)
         void shouldAnswerWithTheStubOfTheMethod() {
           assertEquals(503, Probe.status("/api/${name}"));
         }
@@ -239,7 +239,7 @@ public final class Generate {
         oneInstance ? "@TestInstance(TestInstance.Lifecycle.PER_CLASS)\n" : "",
         enabling(types, shortcuts, ""),
         fresh ? "@FreshContainers\n" : "",
-        wireMock ? "@WireMockConfig(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
+        wireMock ? "@WireMockStub(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
     String nestedClasses = nested
         ? fill(fill(NESTED_CLASSES, Map.of(
             "addedAnnotations", enabling(added, true, "  "),

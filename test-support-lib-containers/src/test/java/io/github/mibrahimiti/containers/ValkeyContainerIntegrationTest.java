@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Map;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
@@ -28,17 +27,13 @@ class ValkeyContainerIntegrationTest {
   private Environment environment;
 
   @Test
-  void shouldAnnounceValkeyUnderTheNamesOfSpringBoot2AsWell() {
-    Map<String, String> properties = ContainerProperties.of(ContainerType.VALKEY);
-
-    assertEquals(Set.of("spring.data.redis.host", "spring.data.redis.port", "spring.redis.host", "spring.redis.port"), properties.keySet());
-    assertEquals(properties.get("spring.data.redis.host"), environment.getProperty("spring.redis.host"));
-    assertEquals(properties.get("spring.data.redis.port"), environment.getProperty("spring.redis.port"));
+  void shouldAnnounceValkeyUnderTheNamesOfSpringBoot() {
+    assertEquals(Set.of("spring.data.redis.host", "spring.data.redis.port"), ContainerProperties.of(ContainerType.VALKEY).keySet());
   }
 
   @Test
   void shouldPointSpringRedisPropertiesAtValkey() {
-    GenericContainer<?> container = ContainerRegistry.get(ContainerType.VALKEY);
+    GenericContainer<?> container = ContainerRegistry.getValkey();
 
     assertEquals(container.getHost(), environment.getProperty("spring.data.redis.host"));
     assertEquals(container.getFirstMappedPort().toString(), environment.getProperty("spring.data.redis.port"));
@@ -46,7 +41,7 @@ class ValkeyContainerIntegrationTest {
 
   @Test
   void shouldRunValkeyImage() {
-    GenericContainer<?> container = ContainerRegistry.get(ContainerType.VALKEY);
+    GenericContainer<?> container = ContainerRegistry.getValkey();
 
     assertTrue(container.isRunning());
     assertTrue(container.getDockerImageName().contains("valkey"));

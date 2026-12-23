@@ -8,18 +8,18 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
-import io.github.mibrahimiti.containers.registry.AnnotationConfigRegistry;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
+import io.github.mibrahimiti.containers.registry.WireMockRequests;
 
 /**
  * A test class of Spring without Spring Boot is a Spring test class as well: the listener of the library starts its containers once, its application
  * context knows them, and the stubs work on the class and on a method.
  */
 @SpringJUnitConfig(SpringWithoutBootIntegrationTest.EmptyConfiguration.class)
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/spring-without-boot", status = 204)
+@EnableWireMock
+@WireMockStub(path = "/api/spring-without-boot", status = 204)
 class SpringWithoutBootIntegrationTest {
   @Autowired
   private Environment environment;
@@ -30,7 +30,7 @@ class SpringWithoutBootIntegrationTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/spring-without-boot", status = 503)
+  @WireMockStub(path = "/api/spring-without-boot", status = 503)
   void shouldLetAMethodOverrideThePathOfTheClass() {
     assertEquals(503, new TestHttpClient().getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/spring-without-boot"));
   }
@@ -38,7 +38,7 @@ class SpringWithoutBootIntegrationTest {
   @Test
   void shouldStubThePathDeclaredOnTheClass() {
     assertEquals(204, new TestHttpClient().getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/spring-without-boot"));
-    AnnotationConfigRegistry.verifyRequests();
+    WireMockRequests.verify();
   }
 
   @Configuration

@@ -15,13 +15,13 @@ import io.github.mibrahimiti.containers.internal.services.DockerContainersManage
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 import io.github.mibrahimiti.containers.internal.services.KeptApplicationContexts;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
-import io.github.mibrahimiti.containers.internal.services.WireMockStubs;
+import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
 
 /**
  * Starts and stops the containers of a Spring test class. Spring runs it for every Spring test class by default; a class with {@code @TestExecutionListeners}
  * of its own that does not merge with the defaults has to name it.
  */
-public class SelectiveContainersListener implements TestExecutionListener {
+public class ContainersTestExecutionListener implements TestExecutionListener {
   // The @Nested classes that have ended while the containers of the class around them still run. Their contexts are discarded when those containers stop.
   private static final List<TestContext> endedNestedClasses = new ArrayList<>();
 
@@ -99,7 +99,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
   public void afterTestMethod(TestContext testContext) {
     // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass
     if (hasContainers(testContext)) {
-      WireMockStubs.removeMethodStubs();
+      WireMockStubManager.removeMethodStubs();
     }
   }
 
@@ -109,7 +109,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
       Class<?> testClass = testContext.getTestClass();
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
       DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
-      WireMockStubs.apply(testClass);
+      WireMockStubManager.apply(testClass);
     }
   }
 
@@ -117,7 +117,7 @@ public class SelectiveContainersListener implements TestExecutionListener {
   public void beforeTestMethod(TestContext testContext) {
     // The containers of the class run already: a method can still declare stubs of its own, which last for that method
     if (hasContainers(testContext)) {
-      WireMockStubs.applyMethodStubs(testContext.getTestMethod());
+      WireMockStubManager.applyMethodStubs(testContext.getTestMethod());
     }
   }
 }

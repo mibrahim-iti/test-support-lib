@@ -67,6 +67,10 @@ public final class ContainerRegistry {
     return (PostgreSQLContainer) get(ContainerType.POSTGRES);
   }
 
+  public static GenericContainer<?> getRedis() {
+    return get(ContainerType.REDIS);
+  }
+
   public static AwsEmulatorContainer getS3() {
     return getAwsEmulator(ContainerType.S3);
   }
@@ -89,6 +93,10 @@ public final class ContainerRegistry {
 
   public static AwsEmulatorContainer getSts() {
     return getAwsEmulator(ContainerType.STS);
+  }
+
+  public static GenericContainer<?> getValkey() {
+    return get(ContainerType.VALKEY);
   }
 
   public static WireMockContainer getWireMock() {

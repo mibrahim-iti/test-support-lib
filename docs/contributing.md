@@ -76,7 +76,7 @@ fault has to follow. A new check in the load test deserves a fault that only thi
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
    `spring.cloud.aws.<name>.endpoint`.
 2. `registry/ContainerRegistry`: a `getXxx()` method.
-3. `annotations/EnableXxxOnlyTest`: the shortcut annotation.
+3. `annotations/EnableXxx`: the shortcut annotation.
 4. `internal/services/ContainerProperties`: only when the service needs a property of its own, as S3 does.
 5. Tests: `ContainerTypeTest`, `ShortcutAnnotationsTest`, and a real call in `AwsEmulatorAnswersIntegrationTest`.
 6. `consumer-tests`: a case in `AwsIntegrationTest`.

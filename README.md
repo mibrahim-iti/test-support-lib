@@ -6,10 +6,10 @@ PostgreSQL, Redis, Valkey, Artemis, WireMock and ten AWS services, on Spring Boo
 ## Features
 
 - **One annotation**: `@EnableTestContainers` lists the containers of a test class, or of a single test method on a plain JUnit class
-- **Shortcut annotations**: one per container type, such as `@EnablePostgresOnlyTest`; several next to each other add up
+- **Shortcut annotations**: one per container type, such as `@EnablePostgres`; several next to each other add up
 - **No test configuration**: the library sets the properties that Spring Boot and Spring Cloud AWS read, and puts them back when the containers stop
 - **Works without Spring**: the same annotations on plain JUnit classes, with `ContainerRegistry` for the addresses
-- **WireMock stubs**: `@WireMockConfig` on a class or on a method
+- **WireMock stubs**: `@WireMockStub` on a class or on a method
 - **Fast start**: the containers of a test start side by side
 - **Optional sharing**: with one setting, containers and Spring contexts are kept between test classes; `@FreshContainers` gets a class new ones
 - **Pinned images**: every image has a fixed version, kept up to date by Renovate
@@ -48,7 +48,7 @@ class OrderServiceIntegrationTest {
 On a plain JUnit class, the test takes the address from the registry:
 
 ```java
-@EnablePostgresOnlyTest
+@EnablePostgres
 class PlainJUnitTest {
   @Test
   void shouldReachTheDatabase() {
@@ -62,21 +62,21 @@ class PlainJUnitTest {
 
 | Container type    | Shortcut annotation             | Image                            |
 |-------------------|---------------------------------|----------------------------------|
-| `POSTGRES`        | `@EnablePostgresOnlyTest`       | `postgres:18.3-alpine`           |
-| `REDIS`           | `@EnableRedisOnlyTest`          | `redis:8.12.0`                   |
-| `VALKEY`          | `@EnableValkeyOnlyTest`         | `valkey/valkey:9.1.2`            |
-| `ARTEMIS`         | `@EnableArtemisOnlyTest`        | `apache/activemq-artemis:2.44.0` |
-| `WIREMOCK`        | `@EnableWireMockOnlyTest`       | `wiremock/wiremock:3.13.2`       |
-| `DYNAMODB`        | `@EnableDynamodbOnlyTest`       | `floci/floci:2.4.0`              |
-| `SQS`             | `@EnableSqsOnlyTest`            | `floci/floci:2.4.0`              |
-| `S3`              | `@EnableS3OnlyTest`             | `floci/floci:2.4.0`              |
-| `SNS`             | `@EnableSnsOnlyTest`            | `floci/floci:2.4.0`              |
-| `SECRETS_MANAGER` | `@EnableSecretsManagerOnlyTest` | `floci/floci:2.4.0`              |
-| `PARAMETER_STORE` | `@EnableParameterStoreOnlyTest` | `floci/floci:2.4.0`              |
-| `STS`             | `@EnableStsOnlyTest`            | `floci/floci:2.4.0`              |
-| `SES`             | `@EnableSesOnlyTest`            | `floci/floci:2.4.0`              |
-| `COGNITO`         | `@EnableCognitoOnlyTest`        | `floci/floci:2.4.0`              |
-| `LAMBDA`          | `@EnableLambdaOnlyTest`         | `floci/floci:2.4.0`              |
+| `POSTGRES`        | `@EnablePostgres`       | `postgres:18.3-alpine`           |
+| `REDIS`           | `@EnableRedis`          | `redis:8.12.0`                   |
+| `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.2`            |
+| `ARTEMIS`         | `@EnableArtemis`        | `apache/activemq-artemis:2.44.0` |
+| `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.2`       |
+| `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.4.0`              |
+| `SQS`             | `@EnableSqs`            | `floci/floci:2.4.0`              |
+| `S3`              | `@EnableS3`             | `floci/floci:2.4.0`              |
+| `SNS`             | `@EnableSns`            | `floci/floci:2.4.0`              |
+| `SECRETS_MANAGER` | `@EnableSecretsManager` | `floci/floci:2.4.0`              |
+| `PARAMETER_STORE` | `@EnableParameterStore` | `floci/floci:2.4.0`              |
+| `STS`             | `@EnableSts`            | `floci/floci:2.4.0`              |
+| `SES`             | `@EnableSes`            | `floci/floci:2.4.0`              |
+| `COGNITO`         | `@EnableCognito`        | `floci/floci:2.4.0`              |
+| `LAMBDA`          | `@EnableLambda`         | `floci/floci:2.4.0`              |
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so

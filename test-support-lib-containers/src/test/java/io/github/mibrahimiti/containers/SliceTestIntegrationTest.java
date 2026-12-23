@@ -7,10 +7,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.json.JsonTest;
 import org.springframework.core.env.Environment;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
-import io.github.mibrahimiti.containers.registry.AnnotationConfigRegistry;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
+import io.github.mibrahimiti.containers.registry.WireMockRequests;
 
 /**
  * A slice test of Spring Boot is a Spring test class like one with {@code @SpringBootTest}: the listener of the library starts its containers once, its
@@ -18,8 +18,8 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * further dependency.
  */
 @JsonTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/slice", status = 204)
+@EnableWireMock
+@WireMockStub(path = "/api/slice", status = 204)
 class SliceTestIntegrationTest {
   @Autowired
   private Environment environment;
@@ -30,7 +30,7 @@ class SliceTestIntegrationTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/slice", status = 503)
+  @WireMockStub(path = "/api/slice", status = 503)
   void shouldLetAMethodOverrideThePathOfTheClass() {
     assertEquals(503, new TestHttpClient().getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/slice"));
   }
@@ -38,6 +38,6 @@ class SliceTestIntegrationTest {
   @Test
   void shouldStubThePathDeclaredOnTheClass() {
     assertEquals(204, new TestHttpClient().getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/slice"));
-    AnnotationConfigRegistry.verifyRequests();
+    WireMockRequests.verify();
   }
 }
