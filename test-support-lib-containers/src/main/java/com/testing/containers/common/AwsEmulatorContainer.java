@@ -33,7 +33,7 @@ public final class AwsEmulatorContainer extends GenericContainer<AwsEmulatorCont
    * The address of the emulator as seen from the test. Every AWS client uses it as its endpoint.
    */
   public URI getEndpoint() {
-    return URI.create("http://" + getHost() + ":" + getMappedPort(PORT));
+    return URI.create("http://%s:%d".formatted(getHost(), getMappedPort(PORT)));
   }
 
   /**

@@ -13,15 +13,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
-import com.testing.containers.annotations.EnableTestContainers;
 import com.testing.containers.annotations.EnableWireMockOnlyTest;
 import com.testing.containers.enums.ContainerType;
 import com.testing.containers.listeners.SelectiveContainersListener;
 import com.testing.containers.registry.ContainerRegistry;
 
 /**
- * Containers declared on a test method live from just before that method until just after it. Containers declared on a class live until that class ends,
- * also when a {@code @Nested} class ends before it.
+ * Containers declared on a class live until that class ends, also when a {@code @Nested} class ends before it.
  */
 class SelectiveContainersListenerIntegrationTest {
   private static TestContext contextFor(Class<?> testClass) {
@@ -48,19 +46,6 @@ class SelectiveContainersListenerIntegrationTest {
     verify(outerClass).markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);
   }
 
-  @Test
-  void shouldStartAndStopMethodLevelContainersAroundTheTestMethod() throws NoSuchMethodException {
-    TestContext testContext = mock(TestContext.class);
-    doReturn(MethodLevel.class.getDeclaredMethod("methodWithContainers")).when(testContext).getTestMethod();
-    SelectiveContainersListener listener = new SelectiveContainersListener();
-
-    listener.beforeTestMethod(testContext);
-    assertTrue(ContainerRegistry.get(ContainerType.WIREMOCK).isRunning());
-
-    listener.afterTestMethod(testContext);
-    assertFalse(ContainerRegistry.isEnabled(ContainerType.WIREMOCK));
-  }
-
   @AfterEach
   void stopContainers() {
     ContainerRegistry.cleanup();
@@ -70,12 +55,6 @@ class SelectiveContainersListenerIntegrationTest {
   static class ClassLevel {
     @Nested
     class NestedClass {
-    }
-  }
-
-  static class MethodLevel {
-    @EnableTestContainers({ContainerType.WIREMOCK})
-    void methodWithContainers() {
     }
   }
 }

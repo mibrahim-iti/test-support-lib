@@ -11,11 +11,12 @@ used, or on a newer Spring Boot.
 
 ## Decision
 
-The directory `consumer-tests` holds two projects that are not modules of the library build. CI installs the library into the local Maven repository and
+The directory `consumer-tests` holds projects that are not modules of the library build. CI installs the library into the local Maven repository and
 then builds them against it.
 
 - `spring-boot-app`: a Spring Boot service with JDBC, Redis, JMS and Spring Cloud AWS, with one Maven profile for Spring Boot 3.5 and one for 4.2.
 - `plain-junit`: a project without Spring Boot.
+- `spring-boot-parent-app`, added later: the sources and tests of `spring-boot-app` built with `spring-boot-starter-parent` 3.5 as the parent.
 
 ## Options considered
 

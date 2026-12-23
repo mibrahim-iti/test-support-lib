@@ -26,5 +26,5 @@ same emulator container. A type knows whether it is an AWS service, and its name
 - A further service needs an enum constant, a registry method, a shortcut annotation and documentation. The start code and the property code need no change.
 - The types are a declaration, not a fence: the emulator answers for every service, also for one that the test did not enable. Only the properties are
   limited to the enabled services.
-- STS, SES, Cognito and Lambda are not covered yet. Spring Cloud AWS may have no per-service endpoint property for some of them; they would then need
-  the general endpoint property. This is not checked.
+- STS, SES, Cognito and Lambda were not covered when this was decided and were added later in the same way. Spring Cloud AWS has no endpoint property
+  for them, so an application builds their clients itself from `<name>.endpoint`; see the guide.

@@ -20,7 +20,7 @@ public final class WireMockContainer extends GenericContainer<WireMockContainer>
    * The address of the WireMock server as seen from the test, without a trailing slash.
    */
   public String getBaseUrl() {
-    return "http://" + getHost() + ":" + getPort();
+    return "http://%s:%d".formatted(getHost(), getPort());
   }
 
   /**
