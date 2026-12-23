@@ -10,7 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -22,7 +22,7 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * the test. A run that keeps containers passes both, for example {@code -Dspring.profiles.active=kept -Dexpect.kept=true}.
  */
 @SpringBootTest
-@EnablePostgresOnlyTest
+@EnablePostgres
 abstract class SharedContainersCheck {
   // What the classes that ran so far have seen. They run in one JVM, in an order that is not fixed.
   private static final List<String> containerIds = new ArrayList<>();

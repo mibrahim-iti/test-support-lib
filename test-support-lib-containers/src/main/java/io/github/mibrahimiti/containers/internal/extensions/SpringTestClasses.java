@@ -10,7 +10,7 @@ import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDes
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
-import io.github.mibrahimiti.containers.listeners.SelectiveContainersListener;
+import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 
 /**
  * What the JUnit extension has to know about Spring test classes. It is a class of its own because it needs spring-test: a project without Spring does not
@@ -34,7 +34,7 @@ final class SpringTestClasses {
 
     while (true) {
       TestExecutionListeners testExecutionListeners = declaration.getAnnotation();
-      if (Arrays.asList(testExecutionListeners.listeners()).contains(SelectiveContainersListener.class)) {
+      if (Arrays.asList(testExecutionListeners.listeners()).contains(ContainersTestExecutionListener.class)) {
         return true;
       }
 

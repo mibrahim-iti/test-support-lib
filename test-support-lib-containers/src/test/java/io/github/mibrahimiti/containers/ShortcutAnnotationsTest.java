@@ -13,22 +13,22 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.annotation.AnnotationUtils;
 
-import io.github.mibrahimiti.containers.annotations.EnableArtemisOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableCognitoOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableDynamodbOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableLambdaOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableParameterStoreOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableRedisOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableS3OnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableSecretsManagerOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableSesOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableSnsOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableSqsOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableStsOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableArtemis;
+import io.github.mibrahimiti.containers.annotations.EnableCognito;
+import io.github.mibrahimiti.containers.annotations.EnableDynamoDb;
+import io.github.mibrahimiti.containers.annotations.EnableLambda;
+import io.github.mibrahimiti.containers.annotations.EnableParameterStore;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.EnableS3;
+import io.github.mibrahimiti.containers.annotations.EnableSecretsManager;
+import io.github.mibrahimiti.containers.annotations.EnableSes;
+import io.github.mibrahimiti.containers.annotations.EnableSns;
+import io.github.mibrahimiti.containers.annotations.EnableSqs;
+import io.github.mibrahimiti.containers.annotations.EnableSts;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
@@ -37,21 +37,21 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 class ShortcutAnnotationsTest {
   private static Stream<Arguments> shortcutAnnotations() {
     return Stream.of(
-        Arguments.of(EnableArtemisOnlyTest.class, ContainerType.ARTEMIS),
-        Arguments.of(EnableCognitoOnlyTest.class, ContainerType.COGNITO),
-        Arguments.of(EnableDynamodbOnlyTest.class, ContainerType.DYNAMODB),
-        Arguments.of(EnableLambdaOnlyTest.class, ContainerType.LAMBDA),
-        Arguments.of(EnableParameterStoreOnlyTest.class, ContainerType.PARAMETER_STORE),
-        Arguments.of(EnablePostgresOnlyTest.class, ContainerType.POSTGRES),
-        Arguments.of(EnableRedisOnlyTest.class, ContainerType.REDIS),
-        Arguments.of(EnableS3OnlyTest.class, ContainerType.S3),
-        Arguments.of(EnableSecretsManagerOnlyTest.class, ContainerType.SECRETS_MANAGER),
-        Arguments.of(EnableSesOnlyTest.class, ContainerType.SES),
-        Arguments.of(EnableSnsOnlyTest.class, ContainerType.SNS),
-        Arguments.of(EnableSqsOnlyTest.class, ContainerType.SQS),
-        Arguments.of(EnableStsOnlyTest.class, ContainerType.STS),
-        Arguments.of(EnableValkeyOnlyTest.class, ContainerType.VALKEY),
-        Arguments.of(EnableWireMockOnlyTest.class, ContainerType.WIREMOCK));
+        Arguments.of(EnableArtemis.class, ContainerType.ARTEMIS),
+        Arguments.of(EnableCognito.class, ContainerType.COGNITO),
+        Arguments.of(EnableDynamoDb.class, ContainerType.DYNAMODB),
+        Arguments.of(EnableLambda.class, ContainerType.LAMBDA),
+        Arguments.of(EnableParameterStore.class, ContainerType.PARAMETER_STORE),
+        Arguments.of(EnablePostgres.class, ContainerType.POSTGRES),
+        Arguments.of(EnableRedis.class, ContainerType.REDIS),
+        Arguments.of(EnableS3.class, ContainerType.S3),
+        Arguments.of(EnableSecretsManager.class, ContainerType.SECRETS_MANAGER),
+        Arguments.of(EnableSes.class, ContainerType.SES),
+        Arguments.of(EnableSns.class, ContainerType.SNS),
+        Arguments.of(EnableSqs.class, ContainerType.SQS),
+        Arguments.of(EnableSts.class, ContainerType.STS),
+        Arguments.of(EnableValkey.class, ContainerType.VALKEY),
+        Arguments.of(EnableWireMock.class, ContainerType.WIREMOCK));
   }
 
   @ParameterizedTest

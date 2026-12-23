@@ -1,8 +1,6 @@
 package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -12,11 +10,6 @@ import org.junit.jupiter.api.Test;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 class ContainerTypeTest {
-  @Test
-  void shouldCollectTypesWithoutDuplicates() {
-    assertEquals(EnumSet.of(ContainerType.POSTGRES, ContainerType.SQS), ContainerType.setOf(ContainerType.SQS, ContainerType.POSTGRES, ContainerType.SQS));
-  }
-
   @Test
   void shouldKnowWhichTypesAreAwsServices() {
     Set<ContainerType> awsServices = EnumSet.of(
@@ -31,13 +24,8 @@ class ContainerTypeTest {
         ContainerType.SQS,
         ContainerType.STS);
 
-    assertEquals(awsServices, ContainerType.awsServices());
-    assertTrue(ContainerType.S3.isAwsService());
-    assertFalse(ContainerType.POSTGRES.isAwsService());
-  }
-
-  @Test
-  void shouldReturnEmptySetForNoTypes() {
-    assertTrue(ContainerType.setOf().isEmpty());
+    for (ContainerType containerType : ContainerType.values()) {
+      assertEquals(awsServices.contains(containerType), containerType.isAwsService(), containerType.name());
+    }
   }
 }

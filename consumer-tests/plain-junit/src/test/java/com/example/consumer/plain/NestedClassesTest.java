@@ -18,20 +18,19 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
-import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
  * Two shortcut annotations start both containers. The tests are grouped in nested classes, which all use the containers of the outer class; one of them adds
  * a container of its own.
  */
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
+@EnablePostgres
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
 class NestedClassesTest {
   private static void assertPostgresAnswers() throws SQLException {
     PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
@@ -63,11 +62,11 @@ class NestedClassesTest {
   }
 
   @Nested
-  @EnableValkeyOnlyTest
+  @EnableValkey
   class WithACacheOfItsOwn {
     @Test
     void shouldRunItsContainerNextToTheOnesOfTheOuterClass() throws SQLException {
-      assertTrue(ContainerRegistry.get(ContainerType.VALKEY).isRunning());
+      assertTrue(ContainerRegistry.getValkey().isRunning());
       assertPostgresAnswers();
     }
   }

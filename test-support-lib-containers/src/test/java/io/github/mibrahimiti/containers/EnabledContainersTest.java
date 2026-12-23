@@ -6,18 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
 import java.util.EnumSet;
-import java.util.List;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableRedisOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableS3OnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.EnableS3;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 
@@ -28,10 +26,6 @@ class EnabledContainersTest {
   @Test
   void shouldAddAShortcutAnnotationToADirectAnnotation() {
     assertEquals(EnumSet.of(ContainerType.POSTGRES, ContainerType.WIREMOCK), EnabledContainers.typesOf(DirectAndShortcut.class));
-
-    List<WireMockConfig> wireMockConfigs = EnabledContainers.wireMockConfigsOf(DirectAndShortcut.class);
-    assertEquals(1, wireMockConfigs.size());
-    assertEquals("/api/direct", wireMockConfigs.get(0).path());
   }
 
   @Test
@@ -62,7 +56,6 @@ class EnabledContainersTest {
     assertFalse(EnabledContainers.isPresent(NoAnnotation.class));
     assertFalse(EnabledContainers.isPresent(NoAnnotation.class.getDeclaredMethod("methodWithoutAnnotation")));
     assertTrue(EnabledContainers.typesOf(NoAnnotation.class).isEmpty());
-    assertTrue(EnabledContainers.wireMockConfigsOf(NoAnnotation.class).isEmpty());
   }
 
   @Test
@@ -95,8 +88,8 @@ class EnabledContainersTest {
   }
 
   static class NoAnnotation {
-    @EnableS3OnlyTest
-    @EnableWireMockOnlyTest
+    @EnableS3
+    @EnableWireMock
     void methodWithTwoShortcuts() {
     }
 
@@ -104,8 +97,8 @@ class EnabledContainersTest {
     }
   }
 
-  @EnablePostgresOnlyTest
-  @EnableWireMockOnlyTest
+  @EnablePostgres
+  @EnableWireMock
   static class TwoShortcuts {
     static class StaticMember {
     }
@@ -115,7 +108,7 @@ class EnabledContainersTest {
     }
 
     @Nested
-    @EnableS3OnlyTest
+    @EnableS3
     class NestedWithS3 {
       @Nested
       class Deeper {
@@ -126,14 +119,14 @@ class EnabledContainersTest {
   static class InheritsTwoShortcuts extends TwoShortcuts {
   }
 
-  @EnableRedisOnlyTest
+  @EnableRedis
   static class ReplacesTwoShortcuts extends TwoShortcuts {
   }
 
-  @EnablePostgresOnlyTest
+  @EnablePostgres
   @FreshContainers
   static class Fresh {
-    @EnableS3OnlyTest
+    @EnableS3
     @FreshContainers
     void methodWithFreshContainers() {
     }
@@ -142,8 +135,8 @@ class EnabledContainersTest {
   static class InheritsFresh extends Fresh {
   }
 
-  @EnableTestContainers(value = {ContainerType.WIREMOCK}, wireMockConfig = @WireMockConfig(path = "/api/direct"))
-  @EnablePostgresOnlyTest
+  @EnableTestContainers({ContainerType.WIREMOCK})
+  @EnablePostgres
   static class DirectAndShortcut {
   }
 }

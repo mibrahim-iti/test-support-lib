@@ -8,9 +8,15 @@ import java.lang.annotation.Target;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
+/**
+ * Starts the AWS emulator for Amazon SNS, the same as {@code @EnableTestContainers(ContainerType.SNS)}.
+ * Next to other enabling annotations it adds its container to theirs.
+ *
+ * @see EnableTestContainers
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Documented
-@EnableTestContainers({ContainerType.POSTGRES})
-public @interface EnablePostgresOnlyTest {
+@EnableTestContainers({ContainerType.SNS})
+public @interface EnableSns {
 }

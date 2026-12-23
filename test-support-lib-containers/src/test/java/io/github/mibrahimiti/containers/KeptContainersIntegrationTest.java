@@ -23,17 +23,17 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
-import io.github.mibrahimiti.containers.internal.registry.WireMockConfigRegistry;
+import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
-import io.github.mibrahimiti.containers.listeners.SelectiveContainersListener;
+import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -64,7 +64,7 @@ class KeptContainersIntegrationTest {
 
     extension.beforeAll(contextFor(ClassWithoutStub.class));
     assertEquals(404, client.getStatus(stubbedUrl));
-    assertTrue(WireMockConfigRegistry.getWireMockConfigs().isEmpty());
+    assertTrue(WireMockStubRegistry.getWireMockStubs().isEmpty());
   }
 
   @Test
@@ -101,7 +101,7 @@ class KeptContainersIntegrationTest {
   void shouldNotDiscardTheSpringContextWhenAClassEnds() {
     TestContext testContext = mock(TestContext.class);
     doReturn(ClassWithoutStub.class).when(testContext).getTestClass();
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
 
     listener.beforeTestClass(testContext);
     WireMockContainer container = ContainerRegistry.getWireMock();
@@ -120,7 +120,7 @@ class KeptContainersIntegrationTest {
     doReturn(ClassWithoutStub.class).when(testContext).getTestClass();
     doReturn(true).when(testContext).hasApplicationContext();
     doReturn(applicationContext).when(testContext).getApplicationContext();
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
 
     listener.beforeTestClass(testContext);
     WireMockContainer container = ContainerRegistry.getWireMock();
@@ -155,7 +155,7 @@ class KeptContainersIntegrationTest {
     doReturn(ClassWithoutStub.class).when(testContext).getTestClass();
     doReturn(true).when(testContext).hasApplicationContext();
     doReturn(applicationContext).when(testContext).getApplicationContext();
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
     listener.beforeTestClass(testContext);
 
     assertThrowsExactly(IllegalStateException.class, () -> listener.afterTestClass(testContext));
@@ -202,12 +202,12 @@ class KeptContainersIntegrationTest {
     RunningContainers.stopAll();
   }
 
-  @EnableWireMockOnlyTest
-  @WireMockConfig(path = "/api/first")
+  @EnableWireMock
+  @WireMockStub(path = "/api/first")
   static class ClassWithStub {
   }
 
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class ClassWithoutStub {
   }
 }

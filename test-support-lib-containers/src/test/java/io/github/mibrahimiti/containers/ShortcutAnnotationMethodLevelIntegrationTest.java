@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
@@ -20,14 +20,14 @@ class ShortcutAnnotationMethodLevelIntegrationTest {
   }
 
   @Test
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   void shouldStartContainerForAnnotatedMethod() {
     assertTrue(ContainerRegistry.getWireMock().isRunning());
   }
 
   @Test
-  @EnableValkeyOnlyTest
-  @EnableWireMockOnlyTest
+  @EnableValkey
+  @EnableWireMock
   void shouldStartTheContainersOfTwoShortcutAnnotations() {
     assertTrue(ContainerRegistry.get(ContainerType.VALKEY).isRunning());
     assertTrue(ContainerRegistry.getWireMock().isRunning());

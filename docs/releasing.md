@@ -34,7 +34,9 @@ What the comparison does not see, so a person has to:
 - another behaviour behind the same API,
 - a new major version of a dependency, such as Testcontainers,
 - an annotation element without a default value. It counts as something added, but breaks every use of the annotation. Give each new element a default.
-- another `@Target` or `@Retention` of an annotation.
+- another `@Target` or `@Retention` of an annotation,
+- the name of a property that the library sets or reads, such as `wiremock.server.base-url` or `test-support-lib.keep-containers`. Renaming one breaks the
+  tests of a user, so it needs a major version.
 
 ## The trial
 

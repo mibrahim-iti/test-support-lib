@@ -25,9 +25,9 @@ import org.springframework.test.context.TestContext;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -35,7 +35,7 @@ import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExt
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
-import io.github.mibrahimiti.containers.listeners.SelectiveContainersListener;
+import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -75,7 +75,7 @@ class FreshContainersIntegrationTest {
   void shouldDiscardOnlyTheSpringContextsBuiltWithAReplacedContainer() {
     TestContext classWithWireMock = testContextFor(WithWireMock.class);
     TestContext classWithoutContainers = testContextFor(WithoutContainers.class);
-    SelectiveContainersListener listener = new SelectiveContainersListener();
+    ContainersTestExecutionListener listener = new ContainersTestExecutionListener();
     listener.beforeTestClass(classWithWireMock);
     listener.afterTestClass(classWithWireMock);
     listener.beforeTestClass(classWithoutContainers);
@@ -119,7 +119,7 @@ class FreshContainersIntegrationTest {
     assertFalse(keptContainer.isRunning());
     assertEquals(204, new TestHttpClient().getStatus("%s/api/startup".formatted(freshContainer.getBaseUrl())));
 
-    new SelectiveContainersListener().beforeTestClass(testContextFor(FreshSpringClass.class));
+    new ContainersTestExecutionListener().beforeTestClass(testContextFor(FreshSpringClass.class));
     assertSame(freshContainer, ContainerRegistry.getWireMock());
   }
 
@@ -168,24 +168,24 @@ class FreshContainersIntegrationTest {
     RunningContainers.stopAll();
   }
 
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class WithWireMock {
     @Nested
-    @EnableWireMockOnlyTest
+    @EnableWireMock
     @FreshContainers
     class NestedFresh {
     }
   }
 
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   @FreshContainers
   static class FreshWithWireMock {
   }
 
   @SpringJUnitConfig
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   @FreshContainers
-  @WireMockConfig(path = "/api/startup", status = 204)
+  @WireMockStub(path = "/api/startup", status = 204)
   static class FreshSpringClass {
   }
 

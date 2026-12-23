@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
@@ -60,17 +60,17 @@ class JupiterContainersExtensionIntegrationTest {
     RunningContainers.stopAll();
   }
 
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class ClassLevel {
     @Nested
-    @EnableValkeyOnlyTest
+    @EnableValkey
     class NestedWithValkey {
     }
   }
 
   static class NoContainers {
     @Nested
-    @EnableValkeyOnlyTest
+    @EnableValkey
     class NestedWithValkey {
     }
   }

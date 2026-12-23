@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
 public final class Break {
   private static final Path SOURCES = Path.of("test-support-lib-containers", "src", "main", "java", "io", "github", "mibrahimiti", "containers");
   private static final Map<String, Fault> FAULTS = Map.ofEntries(
-      Map.entry("contexts-not-discarded", new Fault("listeners/SelectiveContainersListener.java",
+      Map.entry("contexts-not-discarded", new Fault("listeners/ContainersTestExecutionListener.java",
           "endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "endedClass.getTestClass();")),
       Map.entry("fresh-ignored", new Fault("internal/services/DockerContainersManager.java", "if (freshContainers) {", "if (false && freshContainers) {")),
       Map.entry("fresh-keeps-contexts", new Fault("internal/services/KeptApplicationContexts.java",
@@ -24,8 +24,8 @@ public final class Break {
           "if (false && oneInstancePerClass && ")),
       Map.entry("kept-stay-enabled", new Fault("internal/registry/RunningContainers.java", "keptAfterUse.set(true);\n    enabled.clear();",
           "keptAfterUse.set(true);")),
-      Map.entry("method-stubs-stay", new Fault("internal/services/WireMockStubs.java", "WireMock.removeStub(methodStub);", "methodStub.getId();")),
-      Map.entry("nested-contexts-stay", new Fault("listeners/SelectiveContainersListener.java", "endedNestedClasses.add(testContext);",
+      Map.entry("method-stubs-stay", new Fault("internal/services/WireMockStubManager.java", "WireMock.removeStub(methodMapping);", "methodMapping.getId();")),
+      Map.entry("nested-contexts-stay", new Fault("listeners/ContainersTestExecutionListener.java", "endedNestedClasses.add(testContext);",
           "testContext.getTestClass();")),
       Map.entry("no-shutdown-cleanup", new Fault("internal/services/DockerContainersManager.java", "Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);", "")),
       Map.entry("properties-stay", new Fault("internal/registry/SystemPropertyRegistry.java", "System.clearProperty(name);", "System.getProperty(name);")),
@@ -35,7 +35,7 @@ public final class Break {
           "return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);", "return true;")),
       Map.entry("setting-ignored", new Fault("internal/services/DockerContainersManager.java",
           "return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);", "return false;")),
-      Map.entry("stubs-stay", new Fault("internal/services/WireMockStubs.java", "      WireMock.reset();\n", "")));
+      Map.entry("stubs-stay", new Fault("internal/services/WireMockStubManager.java", "      WireMock.reset();\n", "")));
 
   private Break() {
   }

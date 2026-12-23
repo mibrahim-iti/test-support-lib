@@ -59,15 +59,15 @@ change registry/ContainerRegistry.java '  public static boolean isEnabled(' \
   '  public static String added() {\n    return "";\n  }\n\n  public static boolean isEnabled('
 expect 9.1.0 patch "a new public method"
 
-change annotations/WireMockConfig.java '  int status() default 200;' '  String added() default "";\n\n  int status() default 200;'
+change annotations/WireMockStub.java '  int status() default 200;' '  String added() default "";\n\n  int status() default 200;'
 expect 9.1.0 patch "a new element of an annotation"
 
 change registry/ContainerRegistry.java 'getCognito()' 'getUserPool()'
 expect 10.0.0 patch "a renamed public method"
 
-change annotations/WireMockConfig.java 'String path() default "\/"' 'String[] path() default "\/"'
-change internal/services/WireMockStubs.java '\.path()' '.path()[0]'
-change registry/AnnotationConfigRegistry.java '\.path()' '.path()[0]'
+change annotations/WireMockStub.java 'String path() default "\/"' 'String[] path() default "\/"'
+change internal/services/WireMockStubManager.java '\.path()' '.path()[0]'
+change registry/WireMockRequests.java '\.path()' '.path()[0]'
 expect 10.0.0 patch "another type of an annotation element"
 
 expect 9.1.0 minor "no change, raised by hand to a minor version"

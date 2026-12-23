@@ -17,9 +17,9 @@ import org.springframework.test.context.TestExecutionListener;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
-import io.github.mibrahimiti.containers.listeners.SelectiveContainersListener;
+import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 
 /**
  * The listener is a default listener of Spring. A Spring test class that declares listeners of its own without merging them with the defaults loses it, and
@@ -34,7 +34,7 @@ class ListenerRegistrationTest {
   }
 
   private static boolean springRunsTheListenerFor(Class<?> testClass) {
-    return new TestContextManager(testClass).getTestExecutionListeners().stream().anyMatch(SelectiveContainersListener.class::isInstance);
+    return new TestContextManager(testClass).getTestExecutionListeners().stream().anyMatch(ContainersTestExecutionListener.class::isInstance);
   }
 
   @ParameterizedTest
@@ -59,7 +59,7 @@ class ListenerRegistrationTest {
   }
 
   @SpringJUnitConfig(EmptyConfiguration.class)
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   static class NoListenersOfItsOwn {
     @Nested
     @TestExecutionListeners(ListenerOfTheService.class)
@@ -73,19 +73,19 @@ class ListenerRegistrationTest {
   }
 
   @SpringJUnitConfig(EmptyConfiguration.class)
-  @EnableWireMockOnlyTest
-  @TestExecutionListeners({ListenerOfTheService.class, SelectiveContainersListener.class})
+  @EnableWireMock
+  @TestExecutionListeners({ListenerOfTheService.class, ContainersTestExecutionListener.class})
   static class NamesTheListener {
   }
 
   @SpringJUnitConfig(EmptyConfiguration.class)
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   @TestExecutionListeners(listeners = ListenerOfTheService.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
   static class MergesWithTheDefaults {
   }
 
   @SpringJUnitConfig(EmptyConfiguration.class)
-  @EnableWireMockOnlyTest
+  @EnableWireMock
   @TestExecutionListeners(ListenerOfTheService.class)
   static class ReplacesTheDefaults {
   }

@@ -8,7 +8,7 @@ Every example says where the build runs it. An example that the build does not r
 The types of the library come from three packages:
 
 ```java
-import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockConfig, @FreshContainers
+import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockStub, @FreshContainers
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 ```
@@ -39,7 +39,7 @@ The service needs no test configuration: the library sets `spring.datasource.url
 
 ```java
 @SpringBootTest
-@EnablePostgresOnlyTest
+@EnablePostgres
 class PostgresIntegrationTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;
@@ -69,9 +69,9 @@ class OrderServiceTest {
 }
 
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableSqsOnlyTest
-@EnableWireMockOnlyTest
+@EnablePostgres
+@EnableSqs
+@EnableWireMock
 class OrderServiceTest {
 }
 ```
@@ -96,7 +96,7 @@ spring:
 
 ```java
 @SpringBootTest
-@EnableRedisOnlyTest
+@EnableRedis
 class RedisIntegrationTest {
   // No database and no broker run here, and the context starts all the same
 }
@@ -124,7 +124,7 @@ A slice test is a Spring test class like one with `@SpringBootTest`: the annotat
 ```java
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@EnablePostgresOnlyTest
+@EnablePostgres
 class GreetingRepositoryIntegrationTest {
   @Autowired
   private GreetingRepository greetings;
@@ -165,8 +165,8 @@ A team that writes the same annotations on every test class can put them into on
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
+@EnablePostgres
+@EnableWireMock
 public @interface IntegrationTest {
 }
 
@@ -185,8 +185,8 @@ A subclass inherits the enabling annotations of its superclass. A subclass with 
 
 ```java
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
+@EnablePostgres
+@EnableWireMock
 abstract class IntegrationTestBase {
 }
 
@@ -194,7 +194,7 @@ class OrderServiceTest extends IntegrationTestBase {
   // PostgreSQL and WireMock
 }
 
-@EnableRedisOnlyTest
+@EnableRedis
 class CacheTest extends IntegrationTestBase {
   // Redis only: the annotation of the subclass replaces the ones of the base class
 }
@@ -211,9 +211,9 @@ A `@Nested` class uses the containers, and on a Spring test class the applicatio
 
 ```java
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
+@EnablePostgres
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
 class NestedClassesIntegrationTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;
@@ -229,7 +229,7 @@ class NestedClassesIntegrationTest {
   @Nested
   class TheRemoteService {
     @Test
-    @WireMockConfig(path = "/api/greeting", status = 500)
+    @WireMockStub(path = "/api/greeting", status = 500)
     void shouldHandleAServerError() {
       // /api/greeting answers 500, in this test only
     }
@@ -240,14 +240,14 @@ class NestedClassesIntegrationTest {
 A nested class can also add a container of its own. It runs next to the ones of the outer class, and all of them stop when the outer class ends.
 
 ```java
-@EnablePostgresOnlyTest
+@EnablePostgres
 class NestedClassesTest {
   @Nested
-  @EnableValkeyOnlyTest
+  @EnableValkey
   class WithACacheOfItsOwn {
     @Test
     void shouldRunItsContainerNextToTheOnesOfTheOuterClass() {
-      assertTrue(ContainerRegistry.get(ContainerType.VALKEY).isRunning());
+      assertTrue(ContainerRegistry.getValkey().isRunning());
       assertTrue(ContainerRegistry.getPostgres().isRunning());
     }
   }
@@ -262,7 +262,7 @@ Spring, [`NestedClassesTest`](../consumer-tests/plain-junit/src/test/java/com/ex
 
 ```java
 @SpringBootTest
-@EnableRedisOnlyTest
+@EnableRedis
 class RedisIntegrationTest {
   @Autowired
   private StringRedisTemplate redisTemplate;
@@ -276,7 +276,7 @@ class RedisIntegrationTest {
 }
 ```
 
-`@EnableValkeyOnlyTest` gives a Valkey container under the same properties, so the test does not change. A class can use one of the two, not both.
+`@EnableValkey` gives a Valkey container under the same properties, so the test does not change. A class can use one of the two, not both.
 
 In the build: [`RedisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/RedisIntegrationTest.java) and
 [`ValkeyIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/ValkeyIntegrationTest.java).
@@ -285,7 +285,7 @@ In the build: [`RedisIntegrationTest`](../consumer-tests/spring-boot-app/src/tes
 
 ```java
 @SpringBootTest
-@EnableArtemisOnlyTest
+@EnableArtemis
 class ArtemisIntegrationTest {
   @Autowired
   private JmsTemplate jmsTemplate;
@@ -383,8 +383,8 @@ class AwsIntegrationTest {
 }
 ```
 
-Each service also has a shortcut: `@EnableDynamodbOnlyTest`, `@EnableParameterStoreOnlyTest`, `@EnableS3OnlyTest`, `@EnableSecretsManagerOnlyTest`,
-`@EnableSnsOnlyTest` and `@EnableSqsOnlyTest`.
+Each service also has a shortcut: `@EnableDynamoDb`, `@EnableParameterStore`, `@EnableS3`, `@EnableSecretsManager`,
+`@EnableSns` and `@EnableSqs`.
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java).
 
@@ -444,7 +444,7 @@ class AwsIntegrationTest {
 }
 ```
 
-The shortcuts are `@EnableCognitoOnlyTest`, `@EnableLambdaOnlyTest`, `@EnableSesOnlyTest` and `@EnableStsOnlyTest`. Creating and reading a Lambda
+The shortcuts are `@EnableCognito`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and reading a Lambda
 function works; running one is not tested. Without Spring the endpoint comes from the registry, see [Without Spring](#without-spring).
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
@@ -452,19 +452,19 @@ Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/exam
 
 ## A remote HTTP service
 
-`@WireMockConfig` stubs a path with a status. On the class it holds for every test; on a method it holds for that test and wins over the class.
+`@WireMockStub` stubs a path with a status. On the class it holds for every test; on a method it holds for that test and wins over the class.
 
 ```java
 @SpringBootTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
-@WireMockConfig(path = "/api/missing", status = 404)
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
+@WireMockStub(path = "/api/missing", status = 404)
 class WireMockIntegrationTest {
   @Value("${wiremock.server.base-url}")
   private String baseUrl;
 
   @Test
-  @WireMockConfig(path = "/api/greeting", status = 500)
+  @WireMockStub(path = "/api/greeting", status = 500)
   void shouldHandleAServerError() {
     // /api/greeting answers 500, in this test only
   }
@@ -479,19 +479,7 @@ class WireMockIntegrationTest {
 Point the client of the application at the container with a property of its own, for example `greeting-service.url=${wiremock.server.base-url}` in
 the test configuration.
 
-The stubs can also be listed in the enabling annotation. It does the same:
-
-```java
-@SpringBootTest
-@EnableTestContainers(value = {ContainerType.WIREMOCK},
-    wireMockConfig = {
-        @WireMockConfig(path = "/api/greeting"),
-        @WireMockConfig(path = "/api/missing", status = 404)
-    }
-)
-class WireMockContainersIntegrationTest {
-}
-```
+`@WireMockStub` goes with every annotation that enables WireMock, also with `@EnableTestContainers({ContainerType.WIREMOCK})`.
 
 In the build: [`WireMockIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/WireMockIntegrationTest.java) and
 [`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockContainersIntegrationTest.java). The
@@ -499,12 +487,12 @@ property of the application is not run by the build.
 
 ## Richer stubs
 
-`@WireMockConfig` answers a path with a status. For a body, headers or a match on the request, use the client of WireMock in the test. It points at the
+`@WireMockStub` answers a path with a status. For a body, headers or a match on the request, use the client of WireMock in the test. It points at the
 container already.
 
 ```java
 @SpringBootTest
-@EnableWireMockOnlyTest
+@EnableWireMock
 class OrderClientTest {
   @Test
   void shouldReadTheBody() {
@@ -521,18 +509,18 @@ Not run by the build.
 
 ## Verifying the calls
 
-`AnnotationConfigRegistry.verifyRequests()` fails when a path that is declared with `@WireMockConfig` was not requested.
+`WireMockRequests.verify()` fails when a path that is declared with `@WireMockStub` was not requested.
 
 ```java
 @SpringBootTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
 class GreetingClientTest {
   @Test
   void shouldCallTheGreetingService() {
     // call the application
 
-    AnnotationConfigRegistry.verifyRequests();
+    WireMockRequests.verify();
   }
 }
 ```
@@ -541,7 +529,7 @@ It is in `io.github.mibrahimiti.containers.registry`. For a check on the body or
 
 In the build:
 [`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockContainersIntegrationTest.java) and
-[`WireMockConfigSpringIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockConfigSpringIntegrationTest.java).
+[`WireMockStubSpringIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockStubSpringIntegrationTest.java).
 
 ## Without Spring
 
@@ -549,7 +537,7 @@ A plain JUnit test takes the address of a container from `ContainerRegistry`.
 
 ```java
 @EnableTestContainers({ContainerType.POSTGRES, ContainerType.SQS, ContainerType.WIREMOCK})
-@WireMockConfig(path = "/api/greeting")
+@WireMockStub(path = "/api/greeting")
 class ClassLevelContainersTest {
   @Test
   void postgresShouldAnswerAQuery() throws SQLException {
@@ -585,14 +573,14 @@ annotation gets none. A stub can stand on the same method.
 ```java
 class MethodLevelContainersTest {
   @Test
-  @EnableRedisOnlyTest
+  @EnableRedis
   void redisShouldRun() {
-    assertTrue(ContainerRegistry.get(ContainerType.REDIS).isRunning());
+    assertTrue(ContainerRegistry.getRedis().isRunning());
   }
 
   @Test
-  @EnableWireMockOnlyTest
-  @WireMockConfig(path = "/api/greeting")
+  @EnableWireMock
+  @WireMockStub(path = "/api/greeting")
   void shouldReadTheGreeting() {
     // /api/greeting answers 200
   }
@@ -607,7 +595,7 @@ class MethodLevelContainersTest {
 A class has its annotations on the class or on its methods, not on both. A Spring test class has them on the class.
 
 In the build: [`MethodLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/MethodLevelContainersTest.java) and
-[`WireMockConfigMethodLevelIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockConfigMethodLevelIntegrationTest.java).
+[`WireMockStubMethodLevelIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockStubMethodLevelIntegrationTest.java).
 
 ## The registry
 
@@ -619,7 +607,7 @@ class RegistryTest {
   @Test
   void shouldKnowTheContainersOfThisTest() {
     PostgreSQLContainer postgres = ContainerRegistry.getPostgres();            // getJdbcUrl(), getUsername(), getPassword()
-    GenericContainer<?> redis = ContainerRegistry.get(ContainerType.REDIS);     // getHost(), getMappedPort(6379)
+    GenericContainer<?> redis = ContainerRegistry.getRedis();                    // getHost(), getMappedPort(6379)
     AwsEmulatorContainer aws = ContainerRegistry.getS3();                       // getEndpoint(), getRegion(), getAccessKey(), getSecretKey()
     WireMockContainer wireMock = ContainerRegistry.getWireMock();               // getBaseUrl(), getPort()
 
@@ -631,7 +619,7 @@ class RegistryTest {
 ```
 
 - There is one method per AWS service, such as `getSqs()` and `getSts()`. They all return the same emulator container.
-- Redis and Valkey have no method of their own: `ContainerRegistry.get(ContainerType.VALKEY)`.
+- `getRedis()` and `getValkey()` return the `GenericContainer` of Testcontainers. `get(ContainerType)` returns the container of any type.
 - `AwsEmulatorContainer` and `WireMockContainer` are in `io.github.mibrahimiti.containers.common`.
 
 In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ClassLevelContainersTest.java) and
@@ -708,7 +696,7 @@ A class that must start from empty containers says so. It matters only together 
 
 ```java
 @SpringBootTest
-@EnableRedisOnlyTest
+@EnableRedis
 @FreshContainers
 class ImportJobIntegrationTest {
   @Autowired
@@ -728,7 +716,7 @@ Without Spring it also works on a test method that enables its own containers:
 ```java
 class ImportTest {
   @Test
-  @EnableRedisOnlyTest
+  @EnableRedis
   @FreshContainers
   void shouldStartFromAnEmptyRedis() {
   }
@@ -747,7 +735,7 @@ load test runs it on test methods.
 | Enabling annotations on a class and on one of its methods         | Fails the class with an `IllegalStateException`    | Keep them on one of the two        |
 | Enabling annotation on a method of a Spring test class            | Fails the test with a message that names the class | Move it to the class               |
 | `@TestExecutionListeners` of its own on a Spring test class       | Fails the class with an `IllegalStateException`    | Merge them with the defaults       |
-| `@WireMockConfig` without a WireMock container                    | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
+| `@WireMockStub` without a WireMock container                    | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
 | `ContainerRegistry.getPostgres()` in a test without Postgres      | Throws `ContainerNotEnabledException`              | Enable the container for that test |
 | `test-support-lib.keep-containers` is neither `true` nor `false`  | Fails the class and names the setting              | Correct the value                  |
 | The setting is `false` after an earlier class kept its containers | Fails the class with an `IllegalStateException`    | Put it where every class sees it   |

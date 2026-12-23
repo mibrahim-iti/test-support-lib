@@ -7,8 +7,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -18,14 +17,14 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * What the run expects comes from the system property {@code expect.kept} and not from the setting of the library, so a setting that does not arrive fails
  * the test. A run that keeps containers passes both: {@code -Dtest-support-lib.keep-containers=true -Dexpect.kept=true}.
  */
-@EnableValkeyOnlyTest
+@EnableValkey
 abstract class SharedContainerCheck {
   // What the classes that ran so far have seen. They run in one JVM, in an order that is not fixed.
   private static final List<String> containerIds = new ArrayList<>();
 
   @Test
   void shouldShareTheContainerWithTheOtherClassOnlyWhenContainersAreKept() {
-    containerIds.add(ContainerRegistry.get(ContainerType.VALKEY).getContainerId());
+    containerIds.add(ContainerRegistry.getValkey().getContainerId());
     if (containerIds.size() < 2) {
       // The class that runs first has nothing to compare with
       return;

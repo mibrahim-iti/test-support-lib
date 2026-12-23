@@ -12,16 +12,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 
 /**
  * The application reads the address of the WireMock container from a property, the way it would read the address of a remote service.
  */
 @SpringBootTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
-@WireMockConfig(path = "/api/missing", status = 404)
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
+@WireMockStub(path = "/api/missing", status = 404)
 class WireMockIntegrationTest {
   @Value("${wiremock.server.base-url}")
   private String baseUrl;
@@ -32,7 +32,7 @@ class WireMockIntegrationTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/greeting", status = 500)
+  @WireMockStub(path = "/api/greeting", status = 500)
   void shouldAnswerWithTheStatusOfTheMethodForThatMethodOnly() throws IOException, InterruptedException {
     assertEquals(500, statusOf("/api/greeting"));
   }

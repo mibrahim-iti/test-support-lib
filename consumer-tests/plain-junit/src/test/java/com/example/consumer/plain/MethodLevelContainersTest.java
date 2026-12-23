@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 
-import io.github.mibrahimiti.containers.annotations.EnableArtemisOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableRedisOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
+import io.github.mibrahimiti.containers.annotations.EnableArtemis;
+import io.github.mibrahimiti.containers.annotations.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
@@ -40,7 +40,7 @@ class MethodLevelContainersTest {
   }
 
   @Test
-  @EnableArtemisOnlyTest
+  @EnableArtemis
   void artemisShouldAcceptAConnection() throws IOException {
     ArtemisContainer artemis = ContainerRegistry.getArtemis();
 
@@ -50,9 +50,9 @@ class MethodLevelContainersTest {
   }
 
   @Test
-  @EnableRedisOnlyTest
+  @EnableRedis
   void redisShouldAnswerAPing() throws IOException {
-    assertEquals("+PONG", ping(ContainerRegistry.get(ContainerType.REDIS)));
+    assertEquals("+PONG", ping(ContainerRegistry.getRedis()));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.VALKEY));
   }
 
@@ -64,9 +64,9 @@ class MethodLevelContainersTest {
   }
 
   @Test
-  @EnableValkeyOnlyTest
+  @EnableValkey
   void valkeyShouldAnswerAPing() throws IOException {
-    assertEquals("+PONG", ping(ContainerRegistry.get(ContainerType.VALKEY)));
+    assertEquals("+PONG", ping(ContainerRegistry.getValkey()));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.REDIS));
   }
 }

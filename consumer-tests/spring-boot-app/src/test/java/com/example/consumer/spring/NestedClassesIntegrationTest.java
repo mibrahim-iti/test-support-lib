@@ -15,18 +15,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgresOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 
 /**
  * Two shortcut annotations start both containers. The tests are grouped in nested classes, which all use the containers and the application context of the
  * outer class.
  */
 @SpringBootTest
-@EnablePostgresOnlyTest
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/greeting")
+@EnablePostgres
+@EnableWireMock
+@WireMockStub(path = "/api/greeting")
 class NestedClassesIntegrationTest {
   @Value("${wiremock.server.base-url}")
   private String baseUrl;
@@ -49,7 +49,7 @@ class NestedClassesIntegrationTest {
     }
 
     @Test
-    @WireMockConfig(path = "/api/greeting", status = 500)
+    @WireMockStub(path = "/api/greeting", status = 500)
     void shouldAnswerWithTheStatusOfTheMethodForThatMethodOnly() throws IOException, InterruptedException {
       assertEquals(500, statusOf("/api/greeting"));
     }

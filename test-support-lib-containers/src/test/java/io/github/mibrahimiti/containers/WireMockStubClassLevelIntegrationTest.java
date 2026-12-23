@@ -6,20 +6,20 @@ import org.junit.jupiter.api.Test;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
-import io.github.mibrahimiti.containers.internal.registry.WireMockConfigRegistry;
-import io.github.mibrahimiti.containers.registry.AnnotationConfigRegistry;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
+import io.github.mibrahimiti.containers.registry.WireMockRequests;
 
 /**
- * {@link WireMockConfig} works next to a shortcut annotation on a plain JUnit class, on the class and on single methods, and the static WireMock client is
+ * {@link WireMockStub} works next to a shortcut annotation on a plain JUnit class, on the class and on single methods, and the static WireMock client is
  * ready for further stubs.
  */
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/found")
-@WireMockConfig(path = "/api/missing", status = 404)
-class WireMockConfigClassLevelIntegrationTest {
+@EnableWireMock
+@WireMockStub(path = "/api/found")
+@WireMockStub(path = "/api/missing", status = 404)
+class WireMockStubClassLevelIntegrationTest {
   private final TestHttpClient client = new TestHttpClient();
 
   @Test
@@ -30,7 +30,7 @@ class WireMockConfigClassLevelIntegrationTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/found", status = 500)
+  @WireMockStub(path = "/api/found", status = 500)
   void shouldLetAMethodOverrideAPathOfTheClass() {
     assertEquals(500, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/found"));
   }
@@ -41,14 +41,14 @@ class WireMockConfigClassLevelIntegrationTest {
 
     assertEquals(200, client.getStatus(baseUrl + "/api/found"));
     assertEquals(404, client.getStatus(baseUrl + "/api/only-in-one-method"));
-    assertEquals(2, WireMockConfigRegistry.getWireMockConfigs().size());
+    assertEquals(2, WireMockStubRegistry.getWireMockStubs().size());
   }
 
   @Test
-  @WireMockConfig(path = "/api/only-in-one-method", status = 202)
+  @WireMockStub(path = "/api/only-in-one-method", status = 202)
   void shouldStubThePathDeclaredOnTheMethod() {
     assertEquals(202, client.getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/only-in-one-method"));
-    assertEquals(3, WireMockConfigRegistry.getWireMockConfigs().size());
+    assertEquals(3, WireMockStubRegistry.getWireMockStubs().size());
   }
 
   @Test
@@ -57,6 +57,6 @@ class WireMockConfigClassLevelIntegrationTest {
 
     assertEquals(200, client.getStatus(baseUrl + "/api/found"));
     assertEquals(404, client.getStatus(baseUrl + "/api/missing"));
-    AnnotationConfigRegistry.verifyRequests();
+    WireMockRequests.verify();
   }
 }

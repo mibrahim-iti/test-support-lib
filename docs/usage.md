@@ -83,21 +83,21 @@ class OrderServiceTest {
 
 | Container type    | Shortcut annotation             | Served by                  |
 |-------------------|---------------------------------|----------------------------|
-| `POSTGRES`        | `@EnablePostgresOnlyTest`       | PostgreSQL                 |
-| `REDIS`           | `@EnableRedisOnlyTest`          | Redis                      |
-| `VALKEY`          | `@EnableValkeyOnlyTest`         | Valkey                     |
-| `ARTEMIS`         | `@EnableArtemisOnlyTest`        | ActiveMQ Artemis           |
-| `WIREMOCK`        | `@EnableWireMockOnlyTest`       | WireMock                   |
-| `DYNAMODB`        | `@EnableDynamodbOnlyTest`       | The AWS emulator           |
-| `SQS`             | `@EnableSqsOnlyTest`            | The AWS emulator           |
-| `S3`              | `@EnableS3OnlyTest`             | The AWS emulator           |
-| `SNS`             | `@EnableSnsOnlyTest`            | The AWS emulator           |
-| `SECRETS_MANAGER` | `@EnableSecretsManagerOnlyTest` | The AWS emulator           |
-| `PARAMETER_STORE` | `@EnableParameterStoreOnlyTest` | The AWS emulator           |
-| `STS`             | `@EnableStsOnlyTest`            | The AWS emulator           |
-| `SES`             | `@EnableSesOnlyTest`            | The AWS emulator           |
-| `COGNITO`         | `@EnableCognitoOnlyTest`        | The AWS emulator           |
-| `LAMBDA`          | `@EnableLambdaOnlyTest`         | The AWS emulator           |
+| `POSTGRES`        | `@EnablePostgres`       | PostgreSQL                 |
+| `REDIS`           | `@EnableRedis`          | Redis                      |
+| `VALKEY`          | `@EnableValkey`         | Valkey                     |
+| `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis           |
+| `WIREMOCK`        | `@EnableWireMock`       | WireMock                   |
+| `DYNAMODB`        | `@EnableDynamoDb`       | The AWS emulator           |
+| `SQS`             | `@EnableSqs`            | The AWS emulator           |
+| `S3`              | `@EnableS3`             | The AWS emulator           |
+| `SNS`             | `@EnableSns`            | The AWS emulator           |
+| `SECRETS_MANAGER` | `@EnableSecretsManager` | The AWS emulator           |
+| `PARAMETER_STORE` | `@EnableParameterStore` | The AWS emulator           |
+| `STS`             | `@EnableSts`            | The AWS emulator           |
+| `SES`             | `@EnableSes`            | The AWS emulator           |
+| `COGNITO`         | `@EnableCognito`        | The AWS emulator           |
+| `LAMBDA`          | `@EnableLambda`         | The AWS emulator           |
 
 Rules:
 
@@ -105,9 +105,9 @@ Rules:
 - On a Spring test class they belong on the class. That is every class that runs with Spring: `@SpringBootTest`, a slice such as `@DataJpaTest` or
   `@WebMvcTest`, `@SpringJUnitConfig`, and an annotation of your own that carries one of them.
 - A Spring test class with `@TestExecutionListeners` of its own has to merge them with the defaults of Spring
-  (`mergeMode = MergeMode.MERGE_WITH_DEFAULTS`) or to name `SelectiveContainersListener.class` as well. Otherwise the class fails with a message that
+  (`mergeMode = MergeMode.MERGE_WITH_DEFAULTS`) or to name `ContainersTestExecutionListener.class` as well. Otherwise the class fails with a message that
   says so.
-- Several enabling annotations next to each other add up: `@EnablePostgresOnlyTest` with `@EnableWireMockOnlyTest` starts both containers, the same as
+- Several enabling annotations next to each other add up: `@EnablePostgres` with `@EnableWireMock` starts both containers, the same as
   listing both types in `@EnableTestContainers`.
 - A subclass that carries an enabling annotation replaces the containers of its superclass; without one it inherits them.
 - A `@Nested` class uses the containers of the class around it. It can add containers and stubs of its own with an annotation on the nested class. All of
@@ -121,7 +121,7 @@ The service needs no test configuration. The library sets the properties that th
 
 ```java
 @SpringBootTest
-@EnablePostgresOnlyTest
+@EnablePostgres
 class PostgresIntegrationTest {
   @Autowired
   private JdbcTemplate jdbcTemplate;
@@ -186,7 +186,7 @@ On a plain JUnit class the annotations can also stand on single methods. The con
 services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()` and
 `getLambda()`. The AWS methods all return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials.
 
-- Redis and Valkey have no method of their own: `ContainerRegistry.get(ContainerType.REDIS)` returns the Testcontainers `GenericContainer`.
+- `getRedis()` and `getValkey()` return the `GenericContainer` of Testcontainers.
 - `ContainerRegistry.isEnabled(type)` says whether the current test asked for a container.
 - Asking for a container that the test did not enable throws `ContainerNotEnabledException`.
 - `WireMockContainer` is the library's own class, `io.github.mibrahimiti.containers.common.WireMockContainer`, with `getBaseUrl()` and `getPort()`.
@@ -194,8 +194,8 @@ services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager(
 ## WireMock
 
 ```java
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/orders")
+@EnableWireMock
+@WireMockStub(path = "/api/orders")
 class OrderClientTest {
   @Test
   void readsOrders() {
@@ -203,7 +203,7 @@ class OrderClientTest {
   }
 
   @Test
-  @WireMockConfig(path = "/api/orders", status = 500)
+  @WireMockStub(path = "/api/orders", status = 500)
   void handlesAServerError() {
     // /api/orders answers 500, in this test only
   }
@@ -212,9 +212,9 @@ class OrderClientTest {
 
 - The address is in the property `wiremock.server.base-url` and in `ContainerRegistry.getWireMock().getBaseUrl()`.
 - The static WireMock client points at the container, so a test can add richer stubs with `WireMock.stubFor(...)`.
-- `AnnotationConfigRegistry.verifyRequests()` checks that every path declared with `@WireMockConfig` was requested.
+- `WireMockRequests.verify()` checks that every path declared with `@WireMockStub` was requested.
 
-A `@WireMockConfig` needs a WireMock container: next to no enabling annotation, or next to one that does not enable WireMock, it fails the test with
+A `@WireMockStub` needs a WireMock container: next to no enabling annotation, or next to one that does not enable WireMock, it fails the test with
 an `IllegalStateException`, with and without Spring.
 
 ## Keeping containers for the whole test run
@@ -271,7 +271,7 @@ A test class that must start from empty containers says so:
 
 ```java
 @SpringBootTest
-@EnablePostgresOnlyTest
+@EnablePostgres
 @FreshContainers
 class ImportJobIntegrationTest {
 }
@@ -298,7 +298,7 @@ back to what they were before.
 | Container         | Properties                                                                                                             |
 |-------------------|------------------------------------------------------------------------------------------------------------------------|
 | PostgreSQL        | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
-| Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`, `spring.redis.host`, `spring.redis.port`                           |
+| Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`                           |
 | Artemis           | `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, host and port    |
 | WireMock          | `wiremock.server.port`, `wiremock.server.base-url`                                                                     |
 | Each AWS service  | `spring.cloud.aws.<service>.endpoint`, `<service>.endpoint`, `<service>.region`                                        |

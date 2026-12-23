@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableValkeyOnlyTest;
-import io.github.mibrahimiti.containers.annotations.EnableWireMockOnlyTest;
-import io.github.mibrahimiti.containers.annotations.WireMockConfig;
+import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
@@ -16,8 +16,8 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * The containers of a plain JUnit class run for its {@code @Nested} classes as well, until the outer class ends. Whichever nested class runs second fails if
  * the first one stops them.
  */
-@EnableWireMockOnlyTest
-@WireMockConfig(path = "/api/outer", status = 204)
+@EnableWireMock
+@WireMockStub(path = "/api/outer", status = 204)
 class NestedClassesJunitIntegrationTest {
   private static int statusOfOuterPath() {
     return new TestHttpClient().getStatus(ContainerRegistry.getWireMock().getBaseUrl() + "/api/outer");
@@ -31,7 +31,7 @@ class NestedClassesJunitIntegrationTest {
   @Nested
   class FirstNested {
     @Test
-    @WireMockConfig(path = "/api/outer", status = 503)
+    @WireMockStub(path = "/api/outer", status = 503)
     void shouldLetAMethodOverrideThePathOfTheOuterClass() {
       assertEquals(503, statusOfOuterPath());
     }
@@ -51,7 +51,7 @@ class NestedClassesJunitIntegrationTest {
   }
 
   @Nested
-  @EnableValkeyOnlyTest
+  @EnableValkey
   class NestedWithItsOwnContainer {
     @Test
     void shouldAddItsContainerToTheOneOfTheOuterClass() {

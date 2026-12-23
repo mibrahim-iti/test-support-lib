@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers.annotations;
 
+import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -7,8 +8,15 @@ import java.lang.annotation.Target;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
+/**
+ * Starts the AWS emulator for Amazon S3, the same as {@code @EnableTestContainers(ContainerType.S3)}.
+ * Next to other enabling annotations it adds its container to theirs.
+ *
+ * @see EnableTestContainers
+ */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
-@EnableTestContainers({ContainerType.WIREMOCK})
-public @interface EnableWireMockOnlyTest {
+@Documented
+@EnableTestContainers({ContainerType.S3})
+public @interface EnableS3 {
 }
