@@ -30,5 +30,5 @@ then builds them against it.
 - The library is known to work on Spring Boot 3.5.8 and on 4.2.1, with the auto-configured clients of the service.
 - On Spring Boot 3.5 a service must import the JUnit and Testcontainers BOMs before Spring Boot's. The `boot-3.5` profile shows how. On Spring Boot 4
   nothing extra is needed.
-- A new feature should get a case in both consumer projects.
+- A new feature should get a case in the consumer projects, with and without Spring.
 - The consumer jobs are not required checks yet.

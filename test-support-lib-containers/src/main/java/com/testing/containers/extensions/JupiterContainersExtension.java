@@ -15,15 +15,22 @@ import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
+import org.springframework.test.context.TestContextAnnotationUtils;
+import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDescriptor;
+import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 import com.testing.containers.annotations.EnableTestContainers;
+import com.testing.containers.listeners.SelectiveContainersListener;
 import com.testing.containers.services.DockerContainersManager;
 import com.testing.containers.services.EnabledContainers;
 import com.testing.containers.services.LibrarySettings;
 import com.testing.containers.services.WireMockStubs;
 
 public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
+  private static final String LISTENER_IS_MISSING = """
+      %s declares @TestExecutionListeners without the listener of this library, so nothing would start its containers. Spring takes the declaration on \
+      the class and does not see the one that the enabling annotation brings. Add SelectiveContainersListener.class to the listeners of the class.""";
   private static final String SPRING_NEEDS_CONTAINERS_ON_THE_CLASS = """
       %s is a Spring test class and has containers on a test method. Spring builds the application context before a test method runs, so the context \
       would not know those containers. Put the annotation on the class.""";
@@ -47,6 +54,22 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       if (runsWithTheSpringExtension(current)) {
         return true;
       }
+    }
+    return false;
+  }
+
+  /**
+   * Whether Spring runs the listener of the library for the test class. Spring takes one declaration of {@code @TestExecutionListeners} per class, the one
+   * on the class itself before one that an annotation brings, and goes on to the superclass or the enclosing class when that declaration inherits.
+   */
+  private static boolean isListenerRegistered(Class<?> testClass) {
+    AnnotationDescriptor<TestExecutionListeners> declaration = TestContextAnnotationUtils.findAnnotationDescriptor(testClass, TestExecutionListeners.class);
+    while (declaration != null) {
+      TestExecutionListeners testExecutionListeners = declaration.getAnnotation();
+      if (Arrays.asList(testExecutionListeners.listeners()).contains(SelectiveContainersListener.class)) {
+        return true;
+      }
+      declaration = testExecutionListeners.inheritListeners() ? declaration.next() : null;
     }
     return false;
   }
@@ -106,6 +129,10 @@ public class JupiterContainersExtension implements BeforeAllCallback, AfterAllCa
       throw new IllegalStateException(
           "@EnableTestContainers must be applied either on the class or methods, but not both in class: " + testClass.getName()
       );
+    }
+
+    if (leavesTheWorkToTheListener(testClass) && !isListenerRegistered(testClass)) {
+      throw new IllegalStateException(LISTENER_IS_MISSING.formatted(testClass.getName()));
     }
 
     if (runsClassLevelContainers(testClass)) {

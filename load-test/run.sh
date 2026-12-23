@@ -15,18 +15,17 @@ started=$(date +%s)
 expect_kept=$([ "$mode" = kept ] && echo true || echo false)
 mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dload.seed="${SEED:-1}" -Dexpect.kept="$expect_kept" "$@" > "$log" 2>&1
 status=$?
+# The JVM has ended, so the containers it started have to be gone. This is counted at once: Ryuk, the reaper of Testcontainers, removes what is left ten
+# seconds after the JVM, so a container that is gone while Ryuk still runs was stopped by the library. Without Ryuk the count would prove nothing,
+# because Testcontainers then removes the containers itself in a shutdown hook.
+running=$(docker ps --filter label=org.testcontainers=true --format '{{.Image}} {{.Names}} {{.Status}}')
+survivors=$(echo "$running" | grep -v ' testcontainers-ryuk-' | sed '/^$/d')
+left=$(echo "$survivors" | sed '/^$/d' | wc -l | tr -d ' ')
+counted_before_ryuk=$(echo "$running" | grep -q ' testcontainers-ryuk-' && echo true || echo false)
 seconds=$(( $(date +%s) - started ))
 # The next run writes its reports to the same place
 rm -rf "load-test/target/surefire-reports-$mode"
 cp -r load-test/target/surefire-reports "load-test/target/surefire-reports-$mode" 2> /dev/null
-
-# The JVM has ended, so the containers it started have to be gone as well. Only containers of Testcontainers count: the machine may run others. With
-# TESTCONTAINERS_RYUK_DISABLED=true nothing but the library removes them, so the count then shows what the library leaves behind; otherwise the
-# Testcontainers reaper removes what is left and needs a moment for it.
-if [ "${TESTCONTAINERS_RYUK_DISABLED:-false}" != true ]; then
-  sleep 20
-fi
-left=$(docker ps --quiet --filter label=org.testcontainers=true | wc -l | tr -d ' ')
 
 tests=$(grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$" "$log" | tail -1 | sed 's/^\[[A-Z]*\] //')
 {
@@ -36,6 +35,7 @@ tests=$(grep -E "^\[(INFO|WARNING|ERROR)\] Tests run: [0-9]+, Failures: [0-9]+, 
   echo "- ${tests:-no test result was printed}"
   echo "- time: ${seconds} s"
   echo "- containers left after the run: $left"
+  echo "- counted before Ryuk removed anything: $counted_before_ryuk"
   if [ -f load-test/target/load-test-summary.txt ]; then
     sed 's/^/- /' load-test/target/load-test-summary.txt
   fi
@@ -49,7 +49,10 @@ if [ "$status" -ne 0 ]; then
 fi
 if [ "$left" -ne 0 ]; then
   echo "Containers that are still there:"
-  docker ps --filter label=org.testcontainers=true --format '{{.Image}} {{.Names}} {{.Status}}'
+  echo "$survivors"
+fi
+if [ "$counted_before_ryuk" = false ]; then
+  echo "Ryuk did not run any more when the containers were counted, so the count does not show who removed them."
 fi
 
-[ "$status" -eq 0 ] && [ "$left" -eq 0 ]
+[ "$status" -eq 0 ] && [ "$left" -eq 0 ] && [ "$counted_before_ryuk" = true ]

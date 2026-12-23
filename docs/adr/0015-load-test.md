@@ -16,7 +16,8 @@ A generator writes test classes, each a scenario with container types that a see
 order the same seed fixes. Every test checks the same invariants through one class: the scenario sees exactly its containers, they answer a real call,
 their properties are set and nobody else's, a Spring context holds the addresses of the containers that run now, a fresh scenario gets containers no
 other has seen, and with kept containers a container is not replaced unless a scenario asked for it. A last class checks that nothing is in use or left
-over, and the run script checks that no container survives the JVM.
+over, and the run script checks that no container survives the JVM. It counts right after the JVM has ended, while the reaper of Testcontainers still
+waits, so that the count shows what the library itself has stopped.
 
 The workflow runs the same scenarios twice, without and with kept containers, on amd64 and arm64, after the dependencies, the compilation and the image
 pulls, so the two times can be compared. It is started by hand, and by itself only for a pull request that changes the code of the library or the load
