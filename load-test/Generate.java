@@ -92,7 +92,7 @@ public final class Generate {
 
         @Nested
         class UsesTheContainersOfTheOuterClass {
-          @Test
+      ${nestedContext}    @Test
           void shouldSeeTheContainersOfTheOuterClass() {
             ${verify}TYPES, ADDED);
             Seen.check(OWNER, TYPES, ${fresh});
@@ -101,13 +101,19 @@ public final class Generate {
 
         @Nested
       ${addedAnnotations}  class AddsAContainer {
-          @Test
+      ${nestedContext}    @Test
           void shouldSeeItsOwnContainerAndTheOnesOfTheOuterClass() {
             ${verify}${withAdded}, EnumSet.noneOf(ContainerType.class));
             Seen.check(OWNER, TYPES, ${fresh});
             Seen.check(OWNER + "/added", ADDED, false);
           }
         }
+      """;
+  // A nested class looks at a context of its own: with one instance per class, the field of the outer class keeps the context of the outer class
+  private static final String NESTED_CONTEXT_FIELD = """
+          @Autowired
+          private ApplicationContext context;
+
       """;
   private static final String NO_CONTAINERS = """
       ${annotations}class ${name} {
@@ -215,7 +221,9 @@ public final class Generate {
    */
   private String classLevel(String name, boolean spring, boolean oneInstance) {
     List<String> types = pick(1 + random.nextInt(3), List.of());
-    boolean fresh = random.nextInt(10) == 0;
+    // One class in ten, and more of the classes with one instance: there Spring builds the context early, so a fresh container is easier to miss
+    int chance = random.nextInt(10);
+    boolean fresh = chance == 0 || (oneInstance && chance < 5);
     boolean nested = random.nextInt(4) == 0;
     List<String> added = nested ? pick(1, types) : List.of();
     boolean shortcuts = types.size() <= 2 && random.nextBoolean();
@@ -233,7 +241,10 @@ public final class Generate {
         fresh ? "@FreshContainers\n" : "",
         wireMock ? "@WireMockConfig(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
     String nestedClasses = nested
-        ? fill(fill(NESTED_CLASSES, Map.of("addedAnnotations", enabling(added, true, "  "), "withAdded", enumSet(withAdded))), common)
+        ? fill(fill(NESTED_CLASSES, Map.of(
+            "addedAnnotations", enabling(added, true, "  "),
+            "nestedContext", spring ? NESTED_CONTEXT_FIELD : "",
+            "withAdded", enumSet(withAdded))), common)
         : "";
 
     return HEADER.concat(fill(fill(CLASS_LEVEL, Map.of(

@@ -1,0 +1,83 @@
+name: Prove the load test
+
+# Breaks the library in one way per job and checks that the load test notices; a job is green when it did. Worth a run after a change to the load test or to
+# the life cycle of the containers. It is started by hand; a pull request runs it only when the faults or this workflow change.
+on:
+  workflow_dispatch:
+    inputs:
+      classes:
+        description: Number of generated test classes
+        default: "120"
+      seed:
+        description: Seed for the scenarios and for the order they run in
+        default: "1"
+  pull_request:
+    paths:
+      - load-test/Break.java
+      - load-test/prove.sh
+      - .github/workflows/prove-load-test.yml
+
+permissions:
+  contents: read
+
+jobs:
+  prove:
+    name: ${{ matrix.fault }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        expected: [ caught ]
+        fault:
+          - contexts-not-discarded
+          - fresh-ignored
+          - fresh-keeps-contexts
+          - fresh-per-class-ignored
+          - kept-stay-enabled
+          - method-stubs-stay
+          - nested-contexts-stay
+          - no-shutdown-cleanup
+          - properties-stay
+          - redis-not-stopped
+          - setting-always-on
+          - setting-ignored
+          - stubs-stay
+        include:
+          # The control: the same steps with the library as it is
+          - fault: nothing
+            expected: clean
+    env:
+      CLASSES: ${{ inputs.classes || '120' }}
+      SEED: ${{ inputs.seed || '1' }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - name: Break the library
+        run: java load-test/Break.java ${{ matrix.fault }} && git diff
+
+      - name: Install the library
+        run: mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+
+      - name: Generate and compile the scenarios
+        run: |
+          java load-test/Generate.java "$CLASSES" "$SEED"
+          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -DskipTests
+
+      - name: Run the load test and judge it
+        run: load-test/prove.sh ${{ matrix.fault }} ${{ matrix.expected }}
+
+      - name: Upload the logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: prove-${{ matrix.fault }}
+          path: load-test/target/*.log
+          if-no-files-found: ignore

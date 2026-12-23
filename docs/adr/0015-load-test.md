@@ -23,6 +23,8 @@ The workflow runs the same scenarios twice, without and with kept containers, on
 pulls, so the two times can be compared. It is started by hand, and by itself only for a pull request that changes the code of the library or the load
 test.
 
+A second workflow proves the load test itself: it breaks the library in known ways and expects the load test to notice each of them.
+
 ## Options considered
 
 - Hand-written scenarios: they cover the combinations someone thought of, which are the ones the other tests already have.
