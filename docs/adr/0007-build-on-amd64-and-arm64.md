@@ -20,5 +20,6 @@ The build job runs on `ubuntu-latest` and on `ubuntu-24.04-arm`. The WireMock im
 ## Consequences
 
 - An image without an arm64 build fails the pull request that introduces it, including a pull request from Renovate.
-- The amd64 job keeps the name `verify`, which the rule that protects `main` asks for. `verify-arm64` is not a required check yet.
+- The amd64 job keeps the name `verify`, which the rule that protects `main` asks for. `verify-arm64` was made a
+  required check later.
 - The build takes two runners instead of one.

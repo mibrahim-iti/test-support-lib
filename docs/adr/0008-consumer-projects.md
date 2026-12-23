@@ -31,4 +31,4 @@ then builds them against it.
 - On Spring Boot 3.5 a service must import the JUnit and Testcontainers BOMs before Spring Boot's. The `boot-3.5` profile shows how. On Spring Boot 4
   nothing extra is needed.
 - A new feature should get a case in the consumer projects, with and without Spring.
-- The consumer jobs are not required checks yet.
+- The consumer jobs were made required checks later. The rule that protects `main` names them, so it changes together with the Spring Boot versions.
