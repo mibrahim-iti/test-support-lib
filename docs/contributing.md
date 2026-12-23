@@ -24,6 +24,7 @@ with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`
 |-------------------------|-------------------------------|-------------------------------------------------------------------|
 | Compiler                | `maven-compiler-plugin`       | A warning fails the build                                         |
 | Tests                   | Surefire                      | Real containers, no mocks of the containers                       |
+| Javadoc                 | `maven-javadoc-plugin`        | An error in a comment fails the build, a missing comment does not |
 | Coverage                | JaCoCo                        | At least 95 percent of the lines                                  |
 | Static analysis         | SpotBugs, effort Max, Low     | One finding fails the build. It runs after the tests              |
 | Architectures           | CI                            | amd64 and arm64                                                   |
@@ -100,9 +101,9 @@ updates as pull requests. The arm64 job shows whether the new image exists for b
 ## Pull requests
 
 - One topic per branch and per pull request.
-- `main` is protected: changes arrive through a pull request, and the checks `verify`, `verify-arm64`, `consumer-boot-3.5` and `consumer-boot-4.2`
-  must pass. The rule names the jobs, so a job that gets another name, for example for a new Spring Boot version, has to be renamed in the rule as well.
-  The load test is not required, because it runs only for some changes and a pull request without it could never be merged.
+- `main` is protected: changes arrive through a pull request, and the checks `verify`, `verify-arm64`, `verify-java-17`, `consumer-boot-3.5` and
+  `consumer-boot-4.2` must pass. The rule names the jobs, so a job that gets another name, for example for a new Spring Boot version, has to be renamed
+  in the rule as well. The load test is not required, because it runs only for some changes and a pull request without it could never be merged.
 - The description has the sections Summary, Changes, Behaviour changes and Tests. A change in behaviour is always named, also a small one.
 - A new feature gets a test in the library, a case in the consumer projects, with and without Spring, and an example in [`docs/examples.md`](examples.md).
 - A decision that shapes the library gets a record in [`docs/adr`](adr/README.md).

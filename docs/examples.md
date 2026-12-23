@@ -8,9 +8,9 @@ Every example says where the build runs it. An example that the build does not r
 The types of the library come from three packages:
 
 ```java
-import com.testing.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockConfig, @FreshContainers
-import com.testing.containers.enums.ContainerType;
-import com.testing.containers.registry.ContainerRegistry;
+import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockConfig, @FreshContainers
+import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 ```
 
 | I want to                                                      | Example                                                                                    |
@@ -56,7 +56,7 @@ class PostgresIntegrationTest {
 
 `@EnableTestContainers({ContainerType.POSTGRES})` does the same as the shortcut.
 
-In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/PostgresIntegrationTest.java).
+In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/PostgresIntegrationTest.java).
 
 ## Several containers
 
@@ -79,8 +79,8 @@ class OrderServiceTest {
 The containers start in parallel. The AWS services share one emulator container, so a second AWS service starts no second container.
 
 In the build:
-[`AllContainersIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/AllContainersIntegrationTest.java) and
-[`NestedClassesIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/NestedClassesIntegrationTest.java).
+[`AllContainersIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AllContainersIntegrationTest.java) and
+[`NestedClassesIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/NestedClassesIntegrationTest.java).
 
 ## Only some of the backends
 
@@ -114,8 +114,8 @@ class AllContainersIntegrationTest {
 An annotation without a type starts nothing: `@EnableTestContainers` alone is allowed and has no effect.
 
 In the build: [`application.yaml`](../consumer-tests/spring-boot-app/src/test/resources/application.yaml) of the consumer project,
-[`AllContainersIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/AllContainersIntegrationTest.java) and
-[`EmptyEnableTestContainersTest`](../test-support-lib-containers/src/test/java/com/testing/containers/EmptyEnableTestContainersTest.java).
+[`AllContainersIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AllContainersIntegrationTest.java) and
+[`EmptyEnableTestContainersTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/EmptyEnableTestContainersTest.java).
 
 ## A slice test
 
@@ -150,11 +150,11 @@ class GreetingRepositoryIntegrationTest {
 
 In the build: `GreetingRepositoryIntegrationTest` of the consumer project
 [`spring-boot-jpa-app`](../consumer-tests/spring-boot-jpa-app), once for
-[Spring Boot 3.5](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-3.5/com/testing/consumer/jpa/GreetingRepositoryIntegrationTest.java) and once
-for [Spring Boot 4.2](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/testing/consumer/jpa/GreetingRepositoryIntegrationTest.java). The
-library's own [`SliceTestIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/SliceTestIntegrationTest.java) runs
+[Spring Boot 3.5](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-3.5/com/example/consumer/jpa/GreetingRepositoryIntegrationTest.java) and once
+for [Spring Boot 4.2](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/example/consumer/jpa/GreetingRepositoryIntegrationTest.java). The
+library's own [`SliceTestIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/SliceTestIntegrationTest.java) runs
 `@JsonTest` with a WireMock container, and
-[`SpringWithoutBootIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/SpringWithoutBootIntegrationTest.java) runs
+[`SpringWithoutBootIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/SpringWithoutBootIntegrationTest.java) runs
 `@SpringJUnitConfig`. `@WebMvcTest` is not run by the build.
 
 ## An annotation of your own
@@ -176,7 +176,7 @@ class OrderServiceTest {
 ```
 
 In the build:
-[`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/TeamAnnotationIntegrationTest.java), with a
+[`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/TeamAnnotationIntegrationTest.java), with a
 WireMock container.
 
 ## A base class
@@ -200,9 +200,9 @@ class CacheTest extends IntegrationTestBase {
 }
 ```
 
-In the build: [`EnabledContainersTest`](../test-support-lib-containers/src/test/java/com/testing/containers/EnabledContainersTest.java) checks which
+In the build: [`EnabledContainersTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/EnabledContainersTest.java) checks which
 containers such classes ask for;
-[`SharedContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/SharedContainersCheck.java) is a base class that
+[`SharedContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/SharedContainersCheck.java) is a base class that
 two test classes extend.
 
 ## Nested classes
@@ -255,8 +255,8 @@ class NestedClassesTest {
 ```
 
 In the build:
-[`NestedClassesIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/NestedClassesIntegrationTest.java) and, without
-Spring, [`NestedClassesTest`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/NestedClassesTest.java).
+[`NestedClassesIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/NestedClassesIntegrationTest.java) and, without
+Spring, [`NestedClassesTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/NestedClassesTest.java).
 
 ## A cache
 
@@ -278,8 +278,8 @@ class RedisIntegrationTest {
 
 `@EnableValkeyOnlyTest` gives a Valkey container under the same properties, so the test does not change. A class can use one of the two, not both.
 
-In the build: [`RedisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/RedisIntegrationTest.java) and
-[`ValkeyIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/ValkeyIntegrationTest.java).
+In the build: [`RedisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/RedisIntegrationTest.java) and
+[`ValkeyIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/ValkeyIntegrationTest.java).
 
 ## A message broker
 
@@ -301,7 +301,7 @@ class ArtemisIntegrationTest {
 }
 ```
 
-In the build: [`ArtemisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/ArtemisIntegrationTest.java).
+In the build: [`ArtemisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/ArtemisIntegrationTest.java).
 
 ## AWS services
 
@@ -386,7 +386,7 @@ class AwsIntegrationTest {
 Each service also has a shortcut: `@EnableDynamodbOnlyTest`, `@EnableParameterStoreOnlyTest`, `@EnableS3OnlyTest`, `@EnableSecretsManagerOnlyTest`,
 `@EnableSnsOnlyTest` and `@EnableSqsOnlyTest`.
 
-In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/AwsIntegrationTest.java).
+In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java).
 
 ## AWS services without Spring Cloud AWS
 
@@ -447,8 +447,8 @@ class AwsIntegrationTest {
 The shortcuts are `@EnableCognitoOnlyTest`, `@EnableLambdaOnlyTest`, `@EnableSesOnlyTest` and `@EnableStsOnlyTest`. Creating and reading a Lambda
 function works; running one is not tested. Without Spring the endpoint comes from the registry, see [Without Spring](#without-spring).
 
-In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/AwsIntegrationTest.java) and, without
-Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/StsShortcutTest.java).
+In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
+Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/StsShortcutTest.java).
 
 ## A remote HTTP service
 
@@ -493,8 +493,8 @@ class WireMockContainersIntegrationTest {
 }
 ```
 
-In the build: [`WireMockIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/WireMockIntegrationTest.java) and
-[`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/WireMockContainersIntegrationTest.java). The
+In the build: [`WireMockIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/WireMockIntegrationTest.java) and
+[`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockContainersIntegrationTest.java). The
 property of the application is not run by the build.
 
 ## Richer stubs
@@ -537,11 +537,11 @@ class GreetingClientTest {
 }
 ```
 
-It is in `com.testing.containers.registry`. For a check on the body or the number of calls, use `WireMock.verify(...)`.
+It is in `io.github.mibrahimiti.containers.registry`. For a check on the body or the number of calls, use `WireMock.verify(...)`.
 
 In the build:
-[`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/WireMockContainersIntegrationTest.java) and
-[`WireMockConfigSpringIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/WireMockConfigSpringIntegrationTest.java).
+[`WireMockContainersIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockContainersIntegrationTest.java) and
+[`WireMockConfigSpringIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockConfigSpringIntegrationTest.java).
 
 ## Without Spring
 
@@ -575,7 +575,7 @@ class ClassLevelContainersTest {
 }
 ```
 
-In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/ClassLevelContainersTest.java).
+In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ClassLevelContainersTest.java).
 
 ## Containers for one method
 
@@ -606,8 +606,8 @@ class MethodLevelContainersTest {
 
 A class has its annotations on the class or on its methods, not on both. A Spring test class has them on the class.
 
-In the build: [`MethodLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/MethodLevelContainersTest.java) and
-[`WireMockConfigMethodLevelIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/WireMockConfigMethodLevelIntegrationTest.java).
+In the build: [`MethodLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/MethodLevelContainersTest.java) and
+[`WireMockConfigMethodLevelIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WireMockConfigMethodLevelIntegrationTest.java).
 
 ## The registry
 
@@ -632,10 +632,10 @@ class RegistryTest {
 
 - There is one method per AWS service, such as `getSqs()` and `getSts()`. They all return the same emulator container.
 - Redis and Valkey have no method of their own: `ContainerRegistry.get(ContainerType.VALKEY)`.
-- `AwsEmulatorContainer` and `WireMockContainer` are in `com.testing.containers.common`.
+- `AwsEmulatorContainer` and `WireMockContainer` are in `io.github.mibrahimiti.containers.common`.
 
-In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/ClassLevelContainersTest.java) and
-[`AwsServicesIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/AwsServicesIntegrationTest.java) use these methods.
+In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ClassLevelContainersTest.java) and
+[`AwsServicesIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/AwsServicesIntegrationTest.java) use these methods.
 The class above is not a test of the build.
 
 ## Keeping containers
@@ -735,9 +735,9 @@ class ImportTest {
 }
 ```
 
-In the build: [`FreshContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring/FreshContainersCheck.java) with
+In the build: [`FreshContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/FreshContainersCheck.java) with
 Spring, extended by four test classes, two of them with `@TestInstance(PER_CLASS)`, and
-[`FreshContainerCheck`](../consumer-tests/plain-junit/src/test/java/com/testing/consumer/plain/FreshContainerCheck.java) without, extended by two. The
+[`FreshContainerCheck`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/FreshContainerCheck.java) without, extended by two. The
 load test runs it on test methods.
 
 ## Messages you may see

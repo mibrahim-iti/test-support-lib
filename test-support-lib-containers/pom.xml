@@ -6,13 +6,16 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.test.support.lib</groupId>
+    <groupId>io.github.mibrahim-iti</groupId>
     <artifactId>test-support-lib-parent</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.0-SNAPSHOT</version>
   </parent>
 
   <artifactId>test-support-lib-containers</artifactId>
   <packaging>jar</packaging>
+
+  <name>Test Support Library: Containers</name>
+  <description>PostgreSQL, Redis, Valkey, Artemis, WireMock and AWS services for Java integration tests, with one annotation</description>
 
   <dependencies>
     <!-- Every dependency has compile scope on purpose: a service adds this library with test scope and gets all of them for its tests -->

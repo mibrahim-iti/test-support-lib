@@ -57,7 +57,7 @@ jobs:
         run: |
           mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -DskipTests
           sed -n 's/^ *[A-Z_]*("\([^"]*\)", "\([^"]*\)").*/\1:\2/p' \
-            test-support-lib-containers/src/main/java/com/testing/containers/internal/common/ContainerImage.java | xargs -n 1 docker pull --quiet
+            test-support-lib-containers/src/main/java/io/github/mibrahimiti/containers/internal/common/ContainerImage.java | xargs -n 1 docker pull --quiet
 
       - name: Run with containers that stop after every class
         id: default

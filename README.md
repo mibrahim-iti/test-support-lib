@@ -20,9 +20,9 @@ The library is not published to a public repository yet. Build it into the local
 
 ```xml
 <dependency>
-  <groupId>com.test.support.lib</groupId>
+  <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.0-SNAPSHOT</version>
   <scope>test</scope>
 </dependency>
 ```

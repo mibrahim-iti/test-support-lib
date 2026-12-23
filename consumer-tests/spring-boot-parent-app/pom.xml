@@ -16,7 +16,7 @@
     <relativePath/>
   </parent>
 
-  <groupId>com.test.support.lib.consumer</groupId>
+  <groupId>com.example.consumer</groupId>
   <artifactId>spring-boot-parent-app</artifactId>
   <version>1.0.0</version>
 
@@ -113,9 +113,9 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>com.test.support.lib</groupId>
+      <groupId>io.github.mibrahim-iti</groupId>
       <artifactId>test-support-lib-containers</artifactId>
-      <version>1.0.0</version>
+      <version>1.0.0-SNAPSHOT</version>
       <scope>test</scope>
     </dependency>
   </dependencies>

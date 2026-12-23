@@ -46,7 +46,7 @@ public final class Generate {
 
       """;
   private static final String HEADER = """
-      package com.testing.loadtest.generated;
+      package io.github.mibrahimiti.loadtest.generated;
 
       import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -60,10 +60,10 @@ public final class Generate {
       import org.springframework.boot.test.context.SpringBootTest;
       import org.springframework.context.ApplicationContext;
 
-      import com.testing.containers.annotations.*;
-      import com.testing.containers.enums.ContainerType;
-      import com.testing.loadtest.Probe;
-      import com.testing.loadtest.Seen;
+      import io.github.mibrahimiti.containers.annotations.*;
+      import io.github.mibrahimiti.containers.enums.ContainerType;
+      import io.github.mibrahimiti.loadtest.Probe;
+      import io.github.mibrahimiti.loadtest.Seen;
 
       """;
   private static final String METHOD_LEVEL = """
@@ -125,7 +125,7 @@ public final class Generate {
         }
       }
       """;
-  private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "com", "testing", "loadtest", "generated");
+  private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
   private static final Map<String, String> SHORTCUTS = Map.of(
       "ARTEMIS", "EnableArtemisOnlyTest",
       "POSTGRES", "EnablePostgresOnlyTest",

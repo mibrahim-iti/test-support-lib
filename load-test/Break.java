@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
  * A fault is one line of the library and what takes its place. When that line changes, the fault stops with a message and has to follow.
  */
 public final class Break {
-  private static final Path SOURCES = Path.of("test-support-lib-containers", "src", "main", "java", "com", "testing", "containers");
+  private static final Path SOURCES = Path.of("test-support-lib-containers", "src", "main", "java", "io", "github", "mibrahimiti", "containers");
   private static final Map<String, Fault> FAULTS = Map.ofEntries(
       Map.entry("contexts-not-discarded", new Fault("listeners/SelectiveContainersListener.java",
           "endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "endedClass.getTestClass();")),

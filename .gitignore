@@ -39,4 +39,4 @@ hs_err_pid*
 replay_pid*
 
 # The scenarios of the load test are written by load-test/Generate.java
-load-test/src/test/java/com/testing/loadtest/generated/
+load-test/src/test/java/io/github/mibrahimiti/loadtest/generated/

@@ -1,14 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xmlns="http://maven.apache.org/POM/4.0.0"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
 
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>com.test.support.lib</groupId>
+  <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-parent</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.0-SNAPSHOT</version>
   <packaging>pom</packaging>
+
+  <!-- Maven Central asks for the details from here to scm. The attributes keep Maven from adding the name of a module to the addresses -->
+  <name>Test Support Library</name>
+  <description>Starts the containers that Java integration tests need, with one annotation, with and without Spring</description>
+  <url>https://github.com/mibrahim-iti/test-support-lib</url>
+
+  <licenses>
+    <license>
+      <name>Apache-2.0</name>
+      <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+    </license>
+  </licenses>
+
+  <developers>
+    <developer>
+      <id>mibrahim-iti</id>
+      <name>Mohamed Ibrahim</name>
+      <url>https://github.com/mibrahim-iti</url>
+    </developer>
+  </developers>
+
+  <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+    <connection>scm:git:https://github.com/mibrahim-iti/test-support-lib.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/mibrahim-iti/test-support-lib.git</developerConnection>
+    <url>https://github.com/mibrahim-iti/test-support-lib</url>
+  </scm>
 
   <modules>
     <module>test-support-lib-containers</module>
@@ -39,6 +66,8 @@
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
+    <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+    <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
     <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 
     <!-- The build fails when less than this share of the lines is covered by tests -->
@@ -209,6 +238,38 @@
           <execution>
             <goals>
               <goal>check</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <!-- Maven Central asks for the sources and the Javadoc next to the library. Every build makes them, so broken Javadoc shows before a release -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-source-plugin</artifactId>
+        <version>${maven-source-plugin.version}</version>
+        <executions>
+          <execution>
+            <id>attach-sources</id>
+            <goals>
+              <goal>jar-no-fork</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>${maven-javadoc-plugin.version}</version>
+        <configuration>
+          <excludePackageNames>io.github.mibrahimiti.containers.internal.*</excludePackageNames>
+          <!-- An error in a comment fails the build; a missing comment does not -->
+          <doclint>all,-missing</doclint>
+        </configuration>
+        <executions>
+          <execution>
+            <id>attach-javadocs</id>
+            <goals>
+              <goal>jar</goal>
             </goals>
           </execution>
         </executions>

@@ -29,8 +29,8 @@
       "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
     },
     {
-      "description": "The library itself comes from the same build and is not published",
-      "matchPackageNames": ["com.test.support.lib**"],
+      "description": "The library and the consumer projects come from the same build",
+      "matchPackageNames": ["io.github.mibrahim-iti**", "com.example.consumer**"],
       "enabled": false
     },
     {
