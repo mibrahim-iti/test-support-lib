@@ -15,15 +15,7 @@
     },
     {
       "customType": "regex",
-      "description": "The JUnit version that the consumer project with the Spring Boot parent sets through a property of Spring Boot",
-      "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/"],
-      "matchStrings": ["<junit-jupiter\\.version>(?<currentValue>[^<]+)</junit-jupiter\\.version>"],
-      "depNameTemplate": "org.junit:junit-bom",
-      "datasourceTemplate": "maven"
-    },
-    {
-      "customType": "regex",
-      "description": "The Testcontainers version of the same project",
+      "description": "The Testcontainers version that the consumer project with the Spring Boot parent sets through a property of Spring Boot",
       "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/"],
       "matchStrings": ["<testcontainers\\.version>(?<currentValue>[^<]+)</testcontainers\\.version>"],
       "depNameTemplate": "org.testcontainers:testcontainers-bom",
@@ -40,6 +32,20 @@
       "description": "The library itself comes from the same build and is not published",
       "matchPackageNames": ["com.test.support.lib**"],
       "enabled": false
+    },
+    {
+      "description": "The consumer project without Spring proves the lowest JUnit version the library supports, so its JUnit 5.12 stays as it is",
+      "matchFileNames": ["consumer-tests/plain-junit/pom.xml"],
+      "matchPackageNames": ["org.junit:junit-bom"],
+      "matchCurrentVersion": "/^5\\.12\\./",
+      "enabled": false
+    },
+    {
+      "description": "The same project also runs on the latest JUnit 5, which must not become JUnit 6",
+      "matchFileNames": ["consumer-tests/plain-junit/pom.xml"],
+      "matchPackageNames": ["org.junit:junit-bom"],
+      "matchCurrentVersion": "/^5\\./",
+      "allowedVersions": "/^5\\./"
     },
     {
       "description": "Patch and minor updates merge by themselves once the build is green; major updates and 0.x versions wait for a person",

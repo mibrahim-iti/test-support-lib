@@ -3,11 +3,13 @@ package com.testing.consumer.spring;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.boot.SpringBootVersion;
 import org.testcontainers.containers.GenericContainer;
 
 /**
- * The library needs JUnit 6 and Testcontainers 2. Spring Boot 3.5 manages older versions, so the build of this project has to select the newer ones; this
- * test fails when that selection is lost, for example after a change to the dependency management.
+ * The library needs Testcontainers 2 and leaves JUnit alone. Spring Boot 3.5 manages Testcontainers 1, so the build of this project has to select the newer
+ * one; this test fails when that selection is lost, for example after a change to the dependency management, or when a run does not have the JUnit it is
+ * meant to prove.
  */
 class ManagedVersionsTest {
   /**
@@ -18,8 +20,9 @@ class ManagedVersionsTest {
   }
 
   @Test
-  void shouldRunOnJUnit6() {
-    assertTrue(jarOf(Test.class).contains("junit-jupiter-api-6."), jarOf(Test.class));
+  void shouldRunOnTheJUnitOfSpringBoot() {
+    String expected = SpringBootVersion.getVersion().startsWith("3.") ? "junit-jupiter-api-5." : "junit-jupiter-api-6.";
+    assertTrue(jarOf(Test.class).contains(expected), jarOf(Test.class));
   }
 
   @Test

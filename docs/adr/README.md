@@ -21,6 +21,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 15  | [A generated load test, started by hand](0015-load-test.md)                                               |
 | 16  | [The public API is small, everything else is internal](0016-public-api-and-internal-classes.md)           |
 | 17  | [Spring is optional in one artifact](0017-spring-is-optional.md)                                          |
+| 18  | [Java 17 and JUnit 5.12 are the lowest supported versions](0018-java-17-and-junit-5.md)                   |
 
 ## Adding a record
 

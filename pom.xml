@@ -15,7 +15,8 @@
   </modules>
 
   <properties>
-    <java.version>25</java.version>
+    <!-- The lowest Java version a project can have to use the library. The build runs on it and on the newest long-term version -->
+    <java.version>17</java.version>
 
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -27,6 +28,7 @@
     <aws-sdk.version>2.44.8</aws-sdk.version>
 
     <spring-boot.version>3.5.8</spring-boot.version>
+    <!-- The library works with JUnit 5.12 and newer as well: CI builds it a second time with -Djunit.version=5.12.2 -->
     <junit.version>6.0.1</junit.version>
     <testcontainers.version>2.0.3</testcontainers.version>
     <wiremock.version>3.13.2</wiremock.version>

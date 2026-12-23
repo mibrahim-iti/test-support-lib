@@ -17,11 +17,6 @@
   <dependencies>
     <!-- Every dependency has compile scope on purpose: a service adds this library with test scope and gets all of them for its tests -->
     <dependency>
-      <groupId>org.springframework</groupId>
-      <artifactId>spring-context</artifactId>
-    </dependency>
-
-    <dependency>
       <groupId>org.jspecify</groupId>
       <artifactId>jspecify</artifactId>
     </dependency>

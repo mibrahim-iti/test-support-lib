@@ -16,19 +16,11 @@
 
   <properties>
     <aws-sdk.version>2.44.8</aws-sdk.version>
-    <junit.version>6.0.1</junit.version>
     <postgresql.version>42.7.15</postgresql.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
-      <dependency>
-        <groupId>org.junit</groupId>
-        <artifactId>junit-bom</artifactId>
-        <version>${junit.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
       <dependency>
         <groupId>software.amazon.awssdk</groupId>
         <artifactId>bom</artifactId>
@@ -68,6 +60,61 @@
       <scope>test</scope>
     </dependency>
   </dependencies>
+
+  <!-- There is no Spring Boot here. The profiles have the names of the other projects, so each run of all projects takes one JUnit version.
+       The profile junit-5-latest is for this project alone -->
+  <profiles>
+    <profile>
+      <id>boot-3.5</id>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <dependencyManagement>
+        <dependencies>
+          <!-- The lowest JUnit version the library supports. Renovate leaves it alone -->
+          <dependency>
+            <groupId>org.junit</groupId>
+            <artifactId>junit-bom</artifactId>
+            <version>5.12.2</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+
+    <profile>
+      <id>boot-4.2</id>
+      <dependencyManagement>
+        <dependencies>
+          <!-- The latest JUnit 6. Renovate keeps it up to date -->
+          <dependency>
+            <groupId>org.junit</groupId>
+            <artifactId>junit-bom</artifactId>
+            <version>6.1.3</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+
+    <profile>
+      <id>junit-5-latest</id>
+      <dependencyManagement>
+        <dependencies>
+          <!-- The latest JUnit 5. Renovate keeps it up to date, but does not move it to JUnit 6 -->
+          <dependency>
+            <groupId>org.junit</groupId>
+            <artifactId>junit-bom</artifactId>
+            <version>5.14.5</version>
+            <type>pom</type>
+            <scope>import</scope>
+          </dependency>
+        </dependencies>
+      </dependencyManagement>
+    </profile>
+  </profiles>
 
   <build>
     <plugins>

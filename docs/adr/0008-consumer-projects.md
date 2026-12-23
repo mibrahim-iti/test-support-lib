@@ -1,6 +1,6 @@
 # 8. Consumer projects test the library from the outside
 
-- **Status:** Accepted
+- **Status:** Accepted; what a Spring Boot 3.5 service has to change is less now: see [record 18](0018-java-17-and-junit-5.md)
 - **Date:** 2026-12-22
 
 ## Context

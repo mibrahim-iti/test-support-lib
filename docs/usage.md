@@ -5,9 +5,10 @@ For a service that wants its tests to run against real containers. The examples 
 
 ## Requirements
 
-- Java 25
+- Java 17 or newer
 - Docker, on amd64 or arm64
-- JUnit 6 and Testcontainers 2
+- JUnit 5.12 or newer, or JUnit 6
+- Testcontainers 2
 - Spring is optional. A Spring project needs `spring-boot-starter-test`, or `spring-test` without Spring Boot, as a dependency of its own: the library
   does not bring it.
 
@@ -30,36 +31,28 @@ mvn install -DskipTests
 
 ### On Spring Boot 4
 
-Nothing else is needed. Spring Boot 4 manages JUnit 6 and Testcontainers 2 itself.
+Nothing else is needed. Spring Boot 4 manages Testcontainers 2 itself.
 
 ### On Spring Boot 3.5
 
-Spring Boot 3.5 manages JUnit 5 and Testcontainers 1, and the library needs JUnit 6 and Testcontainers 2. How to change the two versions depends on
-how the service gets Spring Boot.
+Spring Boot 3.5 manages Testcontainers 1, and the library needs Testcontainers 2. JUnit can stay the version 5 that Spring Boot manages. How to change
+the version of Testcontainers depends on how the service gets Spring Boot.
 
-With `spring-boot-starter-parent` as the Maven parent, set the two version properties of Spring Boot. Importing the BOMs does not work here: Maven
-lets the versions that a parent manages win over an imported BOM.
+With `spring-boot-starter-parent` as the Maven parent, set the version property of Spring Boot. Importing the BOM does not work here: Maven lets the
+versions that a parent manages win over an imported BOM.
 
 ```xml
 <properties>
-  <junit-jupiter.version>6.0.1</junit-jupiter.version>
   <testcontainers.version>2.0.3</testcontainers.version>
 </properties>
 ```
 
-Without the parent, when the service imports `spring-boot-dependencies` itself, import the two BOMs before it, because the first import of a version
-wins:
+Without the parent, when the service imports `spring-boot-dependencies` itself, import the BOM of Testcontainers before it, because the first import of a
+version wins:
 
 ```xml
 <dependencyManagement>
   <dependencies>
-    <dependency>
-      <groupId>org.junit</groupId>
-      <artifactId>junit-bom</artifactId>
-      <version>6.0.1</version>
-      <type>pom</type>
-      <scope>import</scope>
-    </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers-bom</artifactId>
@@ -72,11 +65,12 @@ wins:
 ```
 
 The build tests both: [`spring-boot-parent-app/pom.xml`](../consumer-tests/spring-boot-parent-app/pom.xml) has the parent,
-[`spring-boot-app/pom.xml`](../consumer-tests/spring-boot-app/pom.xml) imports the BOMs. Both run the same tests.
+[`spring-boot-app/pom.xml`](../consumer-tests/spring-boot-app/pom.xml) imports the BOM. Both run the same tests.
 
 ### Without Spring Boot
 
-Nothing else is needed. The library brings its own versions.
+Nothing else is needed. The library brings JUnit 6 when the project has no JUnit version of its own. A project on JUnit 5 imports the `junit-bom` of its
+version, and that version is used.
 
 ## Enabling containers
 

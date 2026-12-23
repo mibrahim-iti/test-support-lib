@@ -10,7 +10,7 @@ PostgreSQL, Redis, Valkey, Artemis, WireMock and ten AWS services, on Spring Boo
 - **No test configuration**: the library sets the properties that Spring Boot and Spring Cloud AWS read, and puts them back when the containers stop
 - **Works without Spring**: the same annotations on plain JUnit classes, with `ContainerRegistry` for the addresses
 - **WireMock stubs**: `@WireMockConfig` on a class or on a method
-- **Fast start**: the containers of a test start side by side on virtual threads
+- **Fast start**: the containers of a test start side by side
 - **Optional sharing**: with one setting, containers and Spring contexts are kept between test classes; `@FreshContainers` gets a class new ones
 - **Pinned images**: every image has a fixed version, kept up to date by Renovate
 
@@ -27,7 +27,7 @@ The library is not published to a public repository yet. Build it into the local
 </dependency>
 ```
 
-A Spring Boot 3.5 service also has to select JUnit 6 and Testcontainers 2, see [Adding the dependency](docs/usage.md#adding-the-dependency).
+A Spring Boot 3.5 service also has to select Testcontainers 2, see [Adding the dependency](docs/usage.md#adding-the-dependency).
 
 On a Spring Boot test class, the application connects to the containers without further configuration:
 
@@ -97,7 +97,8 @@ The projects in [`consumer-tests`](consumer-tests) use the library the way a ser
 
 ## Requirements
 
-- Java 25
+- Java 17 or newer
+- JUnit 5.12 or newer, or JUnit 6
 - Spring Boot 3.5 or 4.2 for Spring test classes; none for plain JUnit classes
 - Maven 3.6 or newer
 - Docker, on amd64 or arm64
@@ -109,7 +110,7 @@ mvn verify
 ```
 
 The build starts the real containers, so it needs Docker. It fails when SpotBugs reports a finding or when less than 95% of the lines are covered by
-tests. Every pull request runs the same build through GitHub Actions, on amd64 and arm64, together with the consumer projects.
+tests. Every pull request runs the same build through GitHub Actions, on amd64 and arm64 and on Java 17 and 25, together with the consumer projects.
 
 ## License
 
