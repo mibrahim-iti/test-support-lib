@@ -1,0 +1,48 @@
+package com.testing.consumer.jpa;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.sql.Connection;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+
+import com.testing.containers.annotations.EnablePostgresOnlyTest;
+import com.testing.containers.registry.ContainerRegistry;
+
+/**
+ * The slice for Spring Data JPA against the PostgreSQL container, with the imports of Spring Boot 4. The slice would replace the data source with an embedded
+ * database, so it is told not to; and the container is empty, so Hibernate creates the table.
+ */
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
+@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
+@EnablePostgresOnlyTest
+class GreetingRepositoryIntegrationTest {
+  @Autowired
+  private DataSource dataSource;
+  @Autowired
+  private GreetingRepository greetings;
+
+  @Test
+  void shouldConnectToTheContainerAndNotToAnEmbeddedDatabase() throws SQLException {
+    try (Connection connection = dataSource.getConnection()) {
+      assertEquals("PostgreSQL", connection.getMetaData().getDatabaseProductName());
+      String portOfTheContainer = ":%d/".formatted(ContainerRegistry.getPostgres().getFirstMappedPort());
+      assertTrue(connection.getMetaData().getURL().contains(portOfTheContainer), connection.getMetaData().getURL());
+    }
+  }
+
+  @Test
+  void shouldSaveAndFindAnEntity() {
+    Greeting saved = greetings.saveAndFlush(new Greeting("hello"));
+
+    assertTrue(greetings.findByContent("hello").isPresent());
+    assertEquals(saved.getId(), greetings.findByContent("hello").get().getId());
+  }
+}

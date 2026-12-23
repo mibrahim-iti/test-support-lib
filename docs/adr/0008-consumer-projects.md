@@ -17,6 +17,7 @@ then builds them against it.
 - `spring-boot-app`: a Spring Boot service with JDBC, Redis, JMS and Spring Cloud AWS, with one Maven profile for Spring Boot 3.5 and one for 4.2.
 - `plain-junit`: a project without Spring Boot.
 - `spring-boot-parent-app`, added later: the sources and tests of `spring-boot-app` built with `spring-boot-starter-parent` 3.5 as the parent.
+- `spring-boot-jpa-app`, added later: a service with Spring Data JPA whose test is the slice `@DataJpaTest`, for Spring Boot 3.5 and 4.2.
 
 ## Options considered
 

@@ -122,32 +122,40 @@ In the build: [`application.yaml`](../consumer-tests/spring-boot-app/src/test/re
 A slice test is a Spring test class like one with `@SpringBootTest`: the annotations go on the class, and the application context knows the containers.
 
 ```java
-@DataJpaTest
+@DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @EnablePostgresOnlyTest
-class OrderRepositoryTest {
+class GreetingRepositoryIntegrationTest {
   @Autowired
-  private OrderRepository orders;
+  private GreetingRepository greetings;
 
   @Test
-  void shouldSaveAnOrder() {
-    Order saved = orders.save(new Order("order 1"));
+  void shouldSaveAndFindAnEntity() {
+    Greeting saved = greetings.saveAndFlush(new Greeting("hello"));
 
-    assertTrue(orders.findById(saved.getId()).isPresent());
+    assertTrue(greetings.findByContent("hello").isPresent());
+    assertEquals(saved.getId(), greetings.findByContent("hello").get().getId());
   }
 }
 ```
 
 - `@DataJpaTest` replaces the data source of the application with an embedded database unless it is told not to. Without the second line the Postgres
   container starts and is not used, or the test fails because no embedded database is on the classpath. `@JdbcTest` and `@DataJdbcTest` do the same.
-- Spring Boot 4 moved the slice annotations to other packages; the annotations of the library stay as they are.
+- The container starts empty. Here Hibernate creates the tables; a service with Flyway or Liquibase lets its migrations do that.
+- Spring Boot 4 moved the slice annotations: `@DataJpaTest` is in `org.springframework.boot.data.jpa.test.autoconfigure` and comes with the starter
+  `spring-boot-starter-data-jpa-test`, `@AutoConfigureTestDatabase` is in `org.springframework.boot.jdbc.test.autoconfigure`. On Spring Boot 3.5 they
+  are in `org.springframework.boot.test.autoconfigure.orm.jpa` and `org.springframework.boot.test.autoconfigure.jdbc` and come with
+  `spring-boot-starter-test`. The annotations of the library are the same on both.
 - The same holds for `@WebMvcTest`, `@JsonTest`, `@SpringJUnitConfig` and for an annotation of your own that carries one of them.
 
-In the build: the library's own
-[`SliceTestIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/SliceTestIntegrationTest.java) runs `@JsonTest` with a
-WireMock container, and
+In the build: `GreetingRepositoryIntegrationTest` of the consumer project
+[`spring-boot-jpa-app`](../consumer-tests/spring-boot-jpa-app), once for
+[Spring Boot 3.5](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-3.5/com/testing/consumer/jpa/GreetingRepositoryIntegrationTest.java) and once
+for [Spring Boot 4.2](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/testing/consumer/jpa/GreetingRepositoryIntegrationTest.java). The
+library's own [`SliceTestIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/SliceTestIntegrationTest.java) runs
+`@JsonTest` with a WireMock container, and
 [`SpringWithoutBootIntegrationTest`](../test-support-lib-containers/src/test/java/com/testing/containers/SpringWithoutBootIntegrationTest.java) runs
-`@SpringJUnitConfig`. The `@DataJpaTest` class above is not run by the build.
+`@SpringJUnitConfig`. `@WebMvcTest` is not run by the build.
 
 ## An annotation of your own
 
