@@ -59,6 +59,15 @@ On GitHub it is the workflow "Load test", started by hand with the number of cla
 changes the code of the library or the load test. Run it with a new seed now and then: a seed fixes one order of the classes, and a failure that
 depends on the order needs the right one to show.
 
+### Proving that it can fail
+
+A check that never fails says nothing. The workflow "Prove the load test" breaks the library in thirteen known ways, one per job, such as a stub that is not
+removed or a kept container that is not stopped. A job is green when the load test has noticed. One more job runs the library as it is and has to pass.
+Start it by hand after a change to the load test or to the life cycle of the containers.
+
+The faults are in `load-test/Break.java`: a line of the library and what takes its place. When such a line changes, the job stops and says so, and the
+fault has to follow. A new check in the load test deserves a fault that only this check can notice.
+
 ## Adding an AWS service
 
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
