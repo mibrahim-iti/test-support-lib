@@ -1,0 +1,104 @@
+package io.github.mibrahimiti.containers.registry;
+
+import org.testcontainers.activemq.ArtemisContainer;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
+import io.github.mibrahimiti.containers.common.WireMockContainer;
+import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.exceptions.ContainerNotEnabledException;
+import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
+
+/**
+ * Gives a test the containers it has enabled, and their addresses. It only answers; starting and stopping is the work of the library.
+ */
+public final class ContainerRegistry {
+  private ContainerRegistry() {
+    throw new IllegalStateException("You must not instantiate that class");
+  }
+
+  /**
+   * The container of the given type.
+   *
+   * @throws ContainerNotEnabledException when the test did not enable it
+   */
+  public static GenericContainer<?> get(ContainerType containerType) {
+    if (!isEnabled(containerType)) {
+      throw new ContainerNotEnabledException(containerType.getName() + " container is not enabled");
+    }
+    return RunningContainers.find(containerType)
+        .orElseThrow(() -> new ContainerNotEnabledException(containerType.getName() + " container is registered as enabled but not found"));
+  }
+
+  public static ArtemisContainer getArtemis() {
+    return (ArtemisContainer) get(ContainerType.ARTEMIS);
+  }
+
+  /**
+   * The emulator that serves the given AWS service. Every AWS service is served by the same emulator.
+   *
+   * @throws IllegalArgumentException when the type is not an AWS service
+   */
+  public static AwsEmulatorContainer getAwsEmulator(ContainerType awsService) {
+    if (!awsService.isAwsService()) {
+      throw new IllegalArgumentException(awsService.getName() + " is not an AWS service");
+    }
+    return (AwsEmulatorContainer) get(awsService);
+  }
+
+  public static AwsEmulatorContainer getCognito() {
+    return getAwsEmulator(ContainerType.COGNITO);
+  }
+
+  public static AwsEmulatorContainer getDynamoDb() {
+    return getAwsEmulator(ContainerType.DYNAMODB);
+  }
+
+  public static AwsEmulatorContainer getLambda() {
+    return getAwsEmulator(ContainerType.LAMBDA);
+  }
+
+  public static AwsEmulatorContainer getParameterStore() {
+    return getAwsEmulator(ContainerType.PARAMETER_STORE);
+  }
+
+  public static PostgreSQLContainer getPostgres() {
+    return (PostgreSQLContainer) get(ContainerType.POSTGRES);
+  }
+
+  public static AwsEmulatorContainer getS3() {
+    return getAwsEmulator(ContainerType.S3);
+  }
+
+  public static AwsEmulatorContainer getSecretsManager() {
+    return getAwsEmulator(ContainerType.SECRETS_MANAGER);
+  }
+
+  public static AwsEmulatorContainer getSes() {
+    return getAwsEmulator(ContainerType.SES);
+  }
+
+  public static AwsEmulatorContainer getSns() {
+    return getAwsEmulator(ContainerType.SNS);
+  }
+
+  public static AwsEmulatorContainer getSqs() {
+    return getAwsEmulator(ContainerType.SQS);
+  }
+
+  public static AwsEmulatorContainer getSts() {
+    return getAwsEmulator(ContainerType.STS);
+  }
+
+  public static WireMockContainer getWireMock() {
+    return (WireMockContainer) get(ContainerType.WIREMOCK);
+  }
+
+  /**
+   * Whether the test class or test method that runs now has enabled the container.
+   */
+  public static boolean isEnabled(ContainerType type) {
+    return RunningContainers.isEnabled(type);
+  }
+}

@@ -22,6 +22,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 16  | [The public API is small, everything else is internal](0016-public-api-and-internal-classes.md)           |
 | 17  | [Spring is optional in one artifact](0017-spring-is-optional.md)                                          |
 | 18  | [Java 17 and JUnit 5.12 are the lowest supported versions](0018-java-17-and-junit-5.md)                   |
+| 19  | [The names are those of the GitHub account](0019-names-for-maven-central.md)                              |
 
 ## Adding a record
 

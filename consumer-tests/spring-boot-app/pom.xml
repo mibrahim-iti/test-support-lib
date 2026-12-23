@@ -6,7 +6,7 @@
   <modelVersion>4.0.0</modelVersion>
 
   <parent>
-    <groupId>com.test.support.lib.consumer</groupId>
+    <groupId>com.example.consumer</groupId>
     <artifactId>consumer-tests</artifactId>
     <version>1.0.0</version>
   </parent>
@@ -85,7 +85,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>com.test.support.lib</groupId>
+      <groupId>io.github.mibrahim-iti</groupId>
       <artifactId>test-support-lib-containers</artifactId>
       <version>${test-support-lib.version}</version>
       <scope>test</scope>

@@ -1,6 +1,6 @@
 # 16. The public API is small and explicit, everything else is internal
 
-- **Status:** Accepted
+- **Status:** Accepted; the package has another name since [record 19](0019-names-for-maven-central.md)
 - **Date:** 2026-12-23
 
 ## Context

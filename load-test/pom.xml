@@ -10,7 +10,7 @@
     containers and properties that are left behind, and what kept containers save. It is not part of the library build and is started by hand.
     Generate the test classes first: java load-test/Generate.java <number of classes> <seed>
   -->
-  <groupId>com.test.support.lib.loadtest</groupId>
+  <groupId>io.github.mibrahim-iti.loadtest</groupId>
   <artifactId>load-test</artifactId>
   <version>1.0.0</version>
 
@@ -22,7 +22,7 @@
 
     <aws-sdk.version>2.44.8</aws-sdk.version>
     <spring-boot.version>4.2.1</spring-boot.version>
-    <test-support-lib.version>1.0.0</test-support-lib.version>
+    <test-support-lib.version>1.0.0-SNAPSHOT</test-support-lib.version>
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>
@@ -65,7 +65,7 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <groupId>com.test.support.lib</groupId>
+      <groupId>io.github.mibrahim-iti</groupId>
       <artifactId>test-support-lib-containers</artifactId>
       <version>${test-support-lib.version}</version>
       <scope>test</scope>

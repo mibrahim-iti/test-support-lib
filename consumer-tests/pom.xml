@@ -9,7 +9,7 @@
     Uses the library the way a service does: as a dependency from the local Maven repository, with dependency management of its own.
     It is deliberately not a module of the library build. Install the library first: mvn install -DskipTests in the repository root.
   -->
-  <groupId>com.test.support.lib.consumer</groupId>
+  <groupId>com.example.consumer</groupId>
   <artifactId>consumer-tests</artifactId>
   <version>1.0.0</version>
   <packaging>pom</packaging>
@@ -26,7 +26,7 @@
     <maven.compiler.parameters>true</maven.compiler.parameters>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-    <test-support-lib.version>1.0.0</test-support-lib.version>
+    <test-support-lib.version>1.0.0-SNAPSHOT</test-support-lib.version>
 
     <maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.5.4</maven-surefire-plugin.version>

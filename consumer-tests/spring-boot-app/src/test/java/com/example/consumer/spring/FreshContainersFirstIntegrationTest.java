@@ -1,0 +1,7 @@
+package com.example.consumer.spring;
+
+/**
+ * One of the two classes that run {@link FreshContainersCheck} with a test instance per method.
+ */
+class FreshContainersFirstIntegrationTest extends FreshContainersCheck {
+}

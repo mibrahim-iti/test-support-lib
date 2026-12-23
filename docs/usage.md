@@ -22,9 +22,9 @@ mvn install -DskipTests
 
 ```xml
 <dependency>
-  <groupId>com.test.support.lib</groupId>
+  <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.0-SNAPSHOT</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -137,7 +137,7 @@ class PostgresIntegrationTest {
 ```
 
 The same works for `StringRedisTemplate`, `JmsTemplate`, and for `SqsTemplate`, `S3Template` and the SNS, DynamoDB, Secrets Manager and Parameter Store
-clients of Spring Cloud AWS. See the tests in [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/testing/consumer/spring).
+clients of Spring Cloud AWS. See the tests in [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring).
 
 For STS, SES, Cognito and Lambda the library sets `sts.endpoint` and `sts.region`, and the same for `ses`, `cognito` and `lambda`. An application that
 builds these clients itself reads the endpoint from a property, for example `@Value("${sts.endpoint}")`, and needs nothing else: the AWS SDK takes the
@@ -189,7 +189,7 @@ services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager(
 - Redis and Valkey have no method of their own: `ContainerRegistry.get(ContainerType.REDIS)` returns the Testcontainers `GenericContainer`.
 - `ContainerRegistry.isEnabled(type)` says whether the current test asked for a container.
 - Asking for a container that the test did not enable throws `ContainerNotEnabledException`.
-- `WireMockContainer` is the library's own class, `com.testing.containers.common.WireMockContainer`, with `getBaseUrl()` and `getPort()`.
+- `WireMockContainer` is the library's own class, `io.github.mibrahimiti.containers.common.WireMockContainer`, with `getBaseUrl()` and `getPort()`.
 
 ## WireMock
 
@@ -311,7 +311,7 @@ back to what they were before.
 ## What you can rely on
 
 The annotations and the classes that this guide and the [examples](examples.md) name are the public API. Everything in
-`com.testing.containers.internal` belongs to the library itself: it can change or disappear in any version, so do not import it. If something you need
+`io.github.mibrahimiti.containers.internal` belongs to the library itself: it can change or disappear in any version, so do not import it. If something you need
 is only there, open an issue. See [decision 16](adr/0016-public-api-and-internal-classes.md).
 
 ## What the AWS emulator does not check
