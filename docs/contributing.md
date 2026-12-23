@@ -91,5 +91,5 @@ pull requests. The arm64 job shows whether the new image exists for both archite
 - One topic per branch and per pull request.
 - `main` is protected: changes arrive through a pull request, and the check `verify` must pass.
 - The description has the sections Summary, Changes, Behaviour changes and Tests. A change in behaviour is always named, also a small one.
-- A new feature gets a test in the library, a case in both consumer projects and an example in [`docs/examples.md`](examples.md).
+- A new feature gets a test in the library, a case in the consumer projects, with and without Spring, and an example in [`docs/examples.md`](examples.md).
 - A decision that shapes the library gets a record in [`docs/adr`](adr/README.md).
