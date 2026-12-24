@@ -45,6 +45,24 @@ jobs:
       - name: Build and test
         run: mvn --batch-mode --no-transfer-progress verify ${{ matrix.maven-args }}
 
+      # A check that has been switched off by accident looks the same as one that finds nothing. This class returns null where it must not
+      - name: Check that a null fails the build
+        if: matrix.name == 'verify'
+        run: |
+          mistake=test-support-lib-containers/src/main/java/io/github/mibrahimiti/containers/internal/services/NullMistake.java
+          cat > "$mistake" <<'JAVA'
+          package io.github.mibrahimiti.containers.internal.services;
+
+          final class NullMistake {
+            static String name() {
+              return System.getProperty("not-there") == null ? null : "there";
+            }
+          }
+          JAVA
+          if mvn --batch-mode --no-transfer-progress compile > null-check.txt 2>&1; then echo "The null was not found"; exit 1; fi
+          rm "$mistake"
+          grep 'NullMistake.java.*NullAway' null-check.txt || { cat null-check.txt; exit 1; }
+
       # Prints the classes that still have uncovered lines and the overall line coverage that the build enforces
       - name: Coverage summary
         if: always()

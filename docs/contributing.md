@@ -21,17 +21,18 @@ with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`
 
 ## What the build enforces
 
-| Gate            | Where                     | Rule                                                              |
-|-----------------|---------------------------|-------------------------------------------------------------------|
-| Compiler        | `maven-compiler-plugin`   | A warning fails the build                                         |
-| Tests           | Surefire                  | Real containers, no mocks of the containers                       |
-| Javadoc         | `maven-javadoc-plugin`    | An error in a comment fails the build, a missing comment does not |
-| Coverage        | JaCoCo                    | At least 95 percent of the lines                                  |
-| Static analysis | SpotBugs, effort Max, Low | One finding fails the build. It runs after the tests              |
-| Architectures   | CI                        | amd64 and arm64                                                   |
-| Versions        | CI                        | Java 17 with JUnit 5.12 and the latest 5, Java 25 with JUnit 6    |
-| Consumers       | CI                        | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
-| Gradle          | CI                        | The same three with Gradle 9, and all but Spring Boot 4 with 7.6  |
+| Gate            | Where                      | Rule                                                              |
+|-----------------|----------------------------|-------------------------------------------------------------------|
+| Compiler        | `maven-compiler-plugin`    | A warning fails the build                                         |
+| Tests           | Surefire                   | Real containers, no mocks of the containers                       |
+| Javadoc         | `maven-javadoc-plugin`     | An error in a comment fails the build, a missing comment does not |
+| Coverage        | JaCoCo                     | At least 95 percent of the lines                                  |
+| Null            | NullAway, Java 22 or newer | A `null` where the code does not expect one fails the build       |
+| Static analysis | SpotBugs, effort Max, Low  | One finding fails the build. It runs after the tests              |
+| Architectures   | CI                         | amd64 and arm64                                                   |
+| Versions        | CI                         | Java 17 with JUnit 5.12 and the latest 5, Java 25 with JUnit 6    |
+| Consumers       | CI                         | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
+| Gradle          | CI                         | The same three with Gradle 9, and all but Spring Boot 4 with 7.6  |
 
 SpotBugs looks at the compiled classes of the library, not at the tests. It is strict: for example it rejects a method that throws a plain
 `RuntimeException`.
@@ -51,6 +52,9 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
 - A method that other classes can call checks its input first, with `Assert` of Spring: `Assert.notNull(image, "image must not be null")`. A private method
   relies on that. `CodeRulesTest` checks these three rules for every class of the library, and that every package has a
   `package-info.java` with `@NullMarked`.
+- With `@NullMarked` everything is meant to be there. What can be missing, such as a field that is filled later, is marked with `@Nullable` of JSpecify.
+  [NullAway](https://github.com/uber/NullAway) checks that when the library is compiled, see [decision 26](adr/0026-nullaway.md). When it reports a value
+  that a map or a library may not have, handle the missing value; do not silence the check.
 - A value with a rule of its own is not passed around as a `String` or an `int`. It gets a record in `internal/model` that checks it when it is created, such
   as `ImageName` or `ProfileName`. Annotations can only hold plain values, so the class that reads an annotation makes the record.
 - Comments and messages are plain English and say why, not what.
