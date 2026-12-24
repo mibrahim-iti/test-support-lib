@@ -14,6 +14,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -30,6 +31,9 @@ import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
+import software.amazon.awssdk.services.sfn.SfnClient;
+import software.amazon.awssdk.services.sfn.model.DescribeExecutionResponse;
+import software.amazon.awssdk.services.sfn.model.ExecutionStatus;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sqs.model.Message;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
@@ -40,8 +44,16 @@ import software.amazon.awssdk.services.sts.StsClient;
  * the endpoint from the container.
  */
 @EnableTestContainers({ContainerType.COGNITO, ContainerType.EVENTBRIDGE, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.S3,
-    ContainerType.SES, ContainerType.SQS, ContainerType.STS})
+    ContainerType.SES, ContainerType.SQS, ContainerType.STEP_FUNCTIONS, ContainerType.STS})
 class AwsEmulatorAnswersIntegrationTest {
+  private static final String GREETING_WORKFLOW = """
+      {
+        "StartAt": "Greet",
+        "States": {
+          "Greet": {"Type": "Pass", "Result": {"greeting": "hello"}, "End": true}
+        }
+      }
+      """;
   private static final String LAMBDA_MAY_ASSUME_THE_ROLE = """
       {
         "Version": "2012-10-17",
@@ -143,6 +155,29 @@ class AwsEmulatorAnswersIntegrationTest {
           .shardIteratorType(ShardIteratorType.TRIM_HORIZON))
           .shardIterator();
       assertEquals("order 1", kinesis.getRecords(request -> request.shardIterator(shardIterator)).records().get(0).data().asUtf8String());
+    }
+  }
+
+  @Test
+  @Timeout(30)
+  void shouldRunAStateMachine() throws InterruptedException {
+    try (SfnClient stepFunctions = SfnClient.builder().endpointOverride(ContainerRegistry.getStepFunctions().getEndpoint()).build()) {
+      String stateMachineArn = stepFunctions.createStateMachine(request -> request
+          .name("greeting")
+          .roleArn("arn:aws:iam::000000000000:role/greeting")
+          .definition(GREETING_WORKFLOW))
+          .stateMachineArn();
+
+      String executionArn = stepFunctions.startExecution(request -> request.stateMachineArn(stateMachineArn)).executionArn();
+
+      // The state machine runs in the background
+      DescribeExecutionResponse execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      while (execution.status() == ExecutionStatus.RUNNING) {
+        Thread.sleep(100);
+        execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      }
+      assertEquals(ExecutionStatus.SUCCEEDED, execution.status());
+      assertTrue(execution.output().contains("hello"), "Unexpected output " + execution.output());
     }
   }
 

@@ -13,6 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -41,6 +42,9 @@ import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.ses.SesClient;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
+import software.amazon.awssdk.services.sfn.SfnClient;
+import software.amazon.awssdk.services.sfn.model.DescribeExecutionResponse;
+import software.amazon.awssdk.services.sfn.model.ExecutionStatus;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.sqs.SqsAsyncClient;
 import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
@@ -50,14 +54,23 @@ import software.amazon.awssdk.services.sts.StsClient;
 
 /**
  * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito,
- * EventBridge, Kinesis, KMS, Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a
- * property and builds the client itself.
+ * EventBridge, Kinesis, KMS, Lambda, Step Functions, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the
+ * endpoint from a property and builds the client itself.
  */
 @SpringBootTest
 @EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.EVENTBRIDGE, ContainerType.KINESIS, ContainerType.KMS,
     ContainerType.LAMBDA, ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS,
-    ContainerType.SQS, ContainerType.STS})
+    ContainerType.SQS, ContainerType.STEP_FUNCTIONS, ContainerType.STS})
 class AwsIntegrationTest {
+  private static final String GREETING_WORKFLOW = """
+      {
+        "StartAt": "Greet",
+        "States": {
+          "Greet": {"Type": "Pass", "Result": {"greeting": "hello"}, "End": true}
+        }
+      }
+      """;
+
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
   @Autowired
@@ -88,6 +101,8 @@ class AwsIntegrationTest {
   private SqsTemplate sqsTemplate;
   @Autowired
   private SsmClient ssm;
+  @Value("${stepfunctions.endpoint}")
+  private URI stepFunctionsEndpoint;
   @Value("${sts.endpoint}")
   private URI stsEndpoint;
 
@@ -236,6 +251,29 @@ class AwsIntegrationTest {
 
     assertTrue(received.isPresent(), "No message arrived");
     assertEquals("order 1", received.get().getPayload());
+  }
+
+  @Test
+  @Timeout(30)
+  void stepFunctionsShouldRunAStateMachine() throws InterruptedException {
+    try (SfnClient stepFunctions = SfnClient.builder().endpointOverride(stepFunctionsEndpoint).build()) {
+      String stateMachineArn = stepFunctions.createStateMachine(request -> request
+          .name("greeting")
+          .roleArn("arn:aws:iam::000000000000:role/greeting")
+          .definition(GREETING_WORKFLOW))
+          .stateMachineArn();
+
+      String executionArn = stepFunctions.startExecution(request -> request.stateMachineArn(stateMachineArn)).executionArn();
+
+      // The state machine runs in the background
+      DescribeExecutionResponse execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      while (execution.status() == ExecutionStatus.RUNNING) {
+        Thread.sleep(100);
+        execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      }
+      assertEquals(ExecutionStatus.SUCCEEDED, execution.status());
+      assertTrue(execution.output().contains("hello"), "Unexpected output " + execution.output());
+    }
   }
 
   @Test
