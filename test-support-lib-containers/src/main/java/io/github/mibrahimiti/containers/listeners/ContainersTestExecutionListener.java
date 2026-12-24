@@ -108,7 +108,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
     if (hasContainers(testContext)) {
       Class<?> testClass = testContext.getTestClass();
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
-      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
+      DockerContainersManager.init(testClass);
       WireMockStubManager.apply(testClass);
     }
   }

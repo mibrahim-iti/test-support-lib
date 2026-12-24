@@ -31,8 +31,9 @@ cannot be stopped.
 
 ## For services that use the library
 
-- A service cannot change an image version, add environment variables or add a container type of its own without changing the library.
-- The constant for a private registry in `CommonTestContainers` could be replaced by the setting Testcontainers already has.
+- A service cannot add environment variables or a container type of its own without changing the library.
+- Only `@EnablePostgres` can name an image for one test. The other containers take theirs from the setting of the project.
+- With kept containers, test classes that alternate between two versions of an image restart the container each time. Keeping one per version would avoid that.
 - Everything the library needs is a compile dependency, so a service gets WireMock and the database modules of Testcontainers whether it uses them or not.
 - Java does not stop a service from importing a class of `io.github.mibrahimiti.containers.internal`; only the name warns.
 

@@ -4,8 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.lang.reflect.Method;
 import java.util.EnumSet;
+import java.util.Map;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -87,6 +90,17 @@ class EnabledContainersTest {
         EnabledContainers.typesOfClassAndEnclosingClasses(TwoShortcuts.NestedWithS3.Deeper.class));
   }
 
+  @Test
+  void shouldFindTheImageOfTheNearestAnnotation() {
+    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(OlderPostgres.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(InheritsOlderPostgres.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(TeamAnnotation.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:17.5-alpine"), EnabledContainers.imagesOf(TeamAnnotationAndOwnImage.class));
+    assertEquals(Map.of(), EnabledContainers.imagesOf(TwoShortcuts.class));
+    assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgres.class));
+    assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgresByTheUsualOne.class));
+  }
+
   static class NoAnnotation {
     @EnableS3
     @EnableWireMock
@@ -133,6 +147,35 @@ class EnabledContainersTest {
   }
 
   static class InheritsFresh extends Fresh {
+  }
+
+  @EnablePostgres(image = "postgres:15.10-alpine")
+  static class OlderPostgres {
+  }
+
+  static class InheritsOlderPostgres extends OlderPostgres {
+  }
+
+  @EnableRedis
+  static class ReplacesOlderPostgres extends OlderPostgres {
+  }
+
+  @EnableTestContainers({ContainerType.POSTGRES})
+  static class ReplacesOlderPostgresByTheUsualOne extends OlderPostgres {
+  }
+
+  @EnablePostgres(image = "postgres:15.10-alpine")
+  @Retention(RetentionPolicy.RUNTIME)
+  @interface EnableContainersOfTheTeam {
+  }
+
+  @EnableContainersOfTheTeam
+  static class TeamAnnotation {
+  }
+
+  @EnableContainersOfTheTeam
+  @EnablePostgres(image = "postgres:17.5-alpine")
+  static class TeamAnnotationAndOwnImage {
   }
 
   @EnableTestContainers({ContainerType.WIREMOCK})

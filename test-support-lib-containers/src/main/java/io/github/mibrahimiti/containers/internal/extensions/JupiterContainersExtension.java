@@ -117,7 +117,7 @@ public class JupiterContainersExtension
 
     if (runsClassLevelContainers(testClass)) {
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
-      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
+      DockerContainersManager.init(testClass);
       WireMockStubManager.apply(testClass);
     } else if (!hasClassLevelContainers(testClass)) {
       // No container runs for the whole class, so a @WireMockStub on the class has nothing to stub; this reports it
@@ -136,7 +136,7 @@ public class JupiterContainersExtension
     Method testMethod = extensionContext.getRequiredTestMethod();
 
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(testMethod)) {
-      DockerContainersManager.init(EnabledContainers.typesOf(testMethod), EnabledContainers.asksForFreshContainers(testMethod));
+      DockerContainersManager.init(testMethod);
       WireMockStubManager.apply(testMethod);
     } else if (!leavesTheWorkToTheListener(testClass)) {
       // The containers of the class run already: a method can still declare stubs of its own, which last for that method. Without a WireMock container
@@ -157,7 +157,7 @@ public class JupiterContainersExtension
 
     if (oneInstancePerClass && leavesTheWorkToTheListener(testClass)) {
       rejectUnusableAnnotations(testClass);
-      DockerContainersManager.init(EnabledContainers.typesOf(testClass), EnabledContainers.asksForFreshContainers(testClass));
+      DockerContainersManager.init(testClass);
       WireMockStubManager.apply(testClass);
     }
   }

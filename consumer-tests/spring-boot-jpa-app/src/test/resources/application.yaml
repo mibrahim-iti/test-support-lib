@@ -1,0 +1,4 @@
+# The PostgreSQL version of every test of this service, unless the annotation of a test names another one
+test-support-lib:
+  images:
+    postgres: postgres:17.5-alpine

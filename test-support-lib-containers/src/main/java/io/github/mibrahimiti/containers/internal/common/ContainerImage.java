@@ -1,13 +1,16 @@
 package io.github.mibrahimiti.containers.internal.common;
 
+import java.util.Locale;
+
+import io.github.mibrahimiti.containers.enums.ContainerType;
+
 /**
- * The Docker images of the containers. Every image is pinned to a fixed version, so a new release of an image cannot break the tests of the services that use
- * this library. This is the only place to change when an image is upgraded.
+ * The Docker images of the containers, unless a project chooses another one. Every image is pinned to a fixed version, so a new release of an image cannot
+ * break the tests of the services that use this library. This is the only place to change when an image is upgraded.
  */
 public enum ContainerImage {
   ARTEMIS("apache/activemq-artemis", "2.44.0"),
-  // The emulator of the AWS services
-  FLOCI("floci/floci", "2.4.0"),
+  AWS_EMULATOR("floci/floci", "2.4.0"),
   POSTGRES("postgres", "18.3-alpine"),
   REDIS("redis", "8.12.0"),
   VALKEY("valkey/valkey", "9.1.2"),
@@ -24,6 +27,20 @@ public enum ContainerImage {
 
   public String getRepository() {
     return repository;
+  }
+
+  /**
+   * The image that a container type runs. All AWS services share the one of the emulator.
+   */
+  public static ContainerImage of(ContainerType containerType) {
+    return containerType.isAwsService() ? AWS_EMULATOR : valueOf(containerType.name());
+  }
+
+  /**
+   * The name of the image in the settings of a project, such as {@code aws-emulator}.
+   */
+  public String getSettingName() {
+    return name().toLowerCase(Locale.ROOT).replace('_', '-');
   }
 
   public String getTag() {

@@ -9,6 +9,7 @@ Every example says where the build runs it. An example that the build does not r
 |----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | Set the library up and see it work                             | [Before you start](#before-you-start)                                                      |
 | Test a Spring Boot service against a real database             | [A database](#a-database)                                                                  |
+| Run another version of PostgreSQL                              | [Your own PostgreSQL version](#your-own-postgresql-version)                                |
 | Start more than one container                                  | [Several containers](#several-containers)                                                  |
 | Start only what one test needs in a service with many backends | [Only some of the backends](#only-some-of-the-backends)                                    |
 | Use a slice test such as `@DataJpaTest`                        | [A slice test](#a-slice-test)                                                              |
@@ -101,6 +102,63 @@ class PostgresIntegrationTest {
 `@EnableTestContainers({ContainerType.POSTGRES})` does the same as the shortcut.
 
 In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/PostgresIntegrationTest.java).
+
+## Your own PostgreSQL version
+
+This comes with version 1.1.0, which is not released yet. One setting gives every test of the project its version:
+
+```yaml
+# src/test/resources/application.yaml, or test-support-lib.yml in a project without Spring
+test-support-lib:
+  images:
+    postgres: postgres:17.5-alpine
+```
+
+The file of a profile can set another version for the tests that run with that profile:
+
+```yaml
+# src/test/resources/application-previous.yaml
+test-support-lib:
+  images:
+    postgres: postgres:16.9-alpine
+```
+
+```java
+@DataJpaTest
+@ActiveProfiles("previous")
+@EnablePostgres
+class ProfilePostgresIntegrationTest {
+  // Runs with PostgreSQL 16.9
+}
+```
+
+A single test can name another one, for example to try an upgrade or to prove that the old version still works. The annotation wins over the files:
+
+```java
+@EnablePostgres(image = "postgres:15.10-alpine")
+class OwnPostgresVersionTest {
+  @Test
+  void shouldRunTheVersionOfTheAnnotation() throws SQLException {
+    PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
+
+    try (Connection connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())) {
+      assertTrue(connection.getMetaData().getDatabaseProductVersion().startsWith("15.10"));
+    }
+  }
+}
+```
+
+It works the same with Spring, and in [an annotation of your own](#an-annotation-of-your-own). The file does it for the other containers as well, such as
+`redis: redis:7.4.1`; the names are in [Using the library](usage.md#other-image-versions).
+
+In the build: [`OwnPostgresVersionTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/OwnPostgresVersionTest.java) and
+[`ProjectPostgresVersionTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ProjectPostgresVersionTest.java) without
+Spring. With Spring, `spring-boot-jpa-app` sets it in
+[`application.yaml`](../consumer-tests/spring-boot-jpa-app/src/test/resources/application.yaml), and
+[`OlderPostgresIntegrationTest`](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/example/consumer/jpa/OlderPostgresIntegrationTest.java)
+names another version and
+[`ProfilePostgresIntegrationTest`](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/example/consumer/jpa/ProfilePostgresIntegrationTest.java)
+takes one from a profile. The settings for the other containers are not run by the build.
 
 ## Several containers
 
@@ -978,12 +1036,15 @@ load test runs it on test methods.
 
 ## Messages you may see
 
-| What happened                                                     | What the library does                              | What to do                         |
-|-------------------------------------------------------------------|----------------------------------------------------|------------------------------------|
-| Enabling annotations on a class and on one of its methods         | Fails the class with an `IllegalStateException`    | Keep them on one of the two        |
-| Enabling annotation on a method of a Spring test class            | Fails the test with a message that names the class | Move it to the class               |
-| `@TestExecutionListeners` of its own on a Spring test class       | Fails the class with an `IllegalStateException`    | Merge them with the defaults       |
-| `@WireMockStub` without a WireMock container                      | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
-| `ContainerRegistry.getPostgres()` in a test without Postgres      | Throws `ContainerNotEnabledException`              | Enable the container for that test |
-| `test-support-lib.keep-containers` is neither `true` nor `false`  | Fails the class and names the setting              | Correct the value                  |
-| The setting is `false` after an earlier class kept its containers | Fails the class with an `IllegalStateException`    | Put it where every class sees it   |
+| What happened                                                            | What the library does                              | What to do                         |
+|--------------------------------------------------------------------------|----------------------------------------------------|------------------------------------|
+| Enabling annotations on a class and on one of its methods                | Fails the class with an `IllegalStateException`    | Keep them on one of the two        |
+| Enabling annotation on a method of a Spring test class                   | Fails the test with a message that names the class | Move it to the class               |
+| `@TestExecutionListeners` of its own on a Spring test class              | Fails the class with an `IllegalStateException`    | Merge them with the defaults       |
+| `@WireMockStub` without a WireMock container                             | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
+| `ContainerRegistry.getPostgres()` in a test without Postgres             | Throws `ContainerNotEnabledException`              | Enable the container for that test |
+| `test-support-lib.keep-containers` is neither `true` nor `false`         | Fails the class and names the setting              | Correct the value                  |
+| The setting is `false` after an earlier class kept its containers        | Fails the class with an `IllegalStateException`    | Put it where every class sees it   |
+| An image in `test-support-lib.images` or on an annotation has no version | Fails the test and names the setting               | Add the version                    |
+| Spring finds another image than the container runs                       | Fails the test and names both images               | Move it to `application.yaml`      |
+| A `@Nested` class names another image than the class around it           | Fails the class with an `IllegalStateException`    | Name it on the outermost class     |

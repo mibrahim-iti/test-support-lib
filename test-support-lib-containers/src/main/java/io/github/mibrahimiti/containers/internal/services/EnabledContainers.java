@@ -1,10 +1,14 @@
 package io.github.mibrahimiti.containers.internal.services;
 
+import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Nested;
@@ -12,6 +16,7 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
 
+import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -30,6 +35,33 @@ public final class EnabledContainers {
    */
   public static boolean asksForFreshContainers(AnnotatedElement testClassOrMethod) {
     return AnnotatedElementUtils.hasAnnotation(testClassOrMethod, FreshContainers.class);
+  }
+
+  /**
+   * The images that the enabling annotations of the class or method name themselves, as in {@code @EnablePostgres(image = "postgres:15.10-alpine")}. A type
+   * without an image is left out.
+   */
+  public static Map<ContainerType, String> imagesOf(AnnotatedElement testClassOrMethod) {
+    Map<ContainerType, String> images = new EnumMap<>(ContainerType.class);
+    // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
+    nearestOf(EnablePostgres.class, testClassOrMethod)
+        .map(EnablePostgres::image)
+        .filter(image -> !image.isEmpty())
+        .findFirst()
+        .ifPresent(image -> images.put(ContainerType.POSTGRES, image));
+    return images;
+  }
+
+  /**
+   * The images named for the containers that run while the given class runs. For a {@code @Nested} class its own come first, then the ones of the classes
+   * around it.
+   */
+  public static Map<ContainerType, String> imagesOfClassAndEnclosingClasses(Class<?> testClass) {
+    Map<ContainerType, String> images = imagesOf(testClass);
+    for (Class<?> enclosing = enclosingClassOfNested(testClass); enclosing != null; enclosing = enclosingClassOfNested(enclosing)) {
+      imagesOf(enclosing).forEach(images::putIfAbsent);
+    }
+    return images;
   }
 
   /**
@@ -79,12 +111,17 @@ public final class EnabledContainers {
    * An annotation further away is not added, so a subclass that declares its own containers replaces the ones of its superclass.
    */
   private static List<EnableTestContainers> annotationsOf(AnnotatedElement testClassOrMethod) {
-    List<MergedAnnotation<EnableTestContainers>> annotations = MergedAnnotations.from(testClassOrMethod, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY)
-        .stream(EnableTestContainers.class)
-        .toList();
-    int nearest = annotations.stream().mapToInt(MergedAnnotation::getAggregateIndex).min().orElse(0);
+    return nearestOf(EnableTestContainers.class, testClassOrMethod).toList();
+  }
 
-    return annotations.stream().filter(annotation -> annotation.getAggregateIndex() == nearest).map(MergedAnnotation::synthesize).toList();
+  /**
+   * The annotations of the given type at the place that {@link #annotationsOf(AnnotatedElement)} describes.
+   */
+  private static <A extends Annotation> Stream<A> nearestOf(Class<A> annotationType, AnnotatedElement testClassOrMethod) {
+    MergedAnnotations annotations = MergedAnnotations.from(testClassOrMethod, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY);
+    int nearest = annotations.stream(EnableTestContainers.class).mapToInt(MergedAnnotation::getAggregateIndex).min().orElse(0);
+
+    return annotations.stream(annotationType).filter(annotation -> annotation.getAggregateIndex() == nearest).map(MergedAnnotation::synthesize);
   }
 
   private static @Nullable Class<?> enclosingClassOfNested(Class<?> testClass) {

@@ -19,4 +19,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.POSTGRES})
 public @interface EnablePostgres {
+  /**
+   * The image with its version, such as {@code postgres:15.10-alpine}. It wins over the setting {@code test-support-lib.images.postgres}, which counts for the
+   * whole project. Without either, the version of the library runs.
+   */
+  String image() default "";
 }

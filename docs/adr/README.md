@@ -25,6 +25,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 19  | [The names are those of the GitHub account](0019-names-for-maven-central.md)                              |
 | 20  | [A release is started by hand and finds its own version](0020-release-workflow-and-automatic-version.md)  |
 | 21  | [The public names before the first release](0021-public-names-before-the-first-release.md)                |
+| 22  | [A project can choose its image versions](0022-a-project-chooses-its-images.md)                           |
 
 ## Adding a record
 

@@ -1,0 +1,4 @@
+# Active in one test class: the file of a profile wins over application.yaml
+test-support-lib:
+  images:
+    postgres: postgres:16.9-alpine

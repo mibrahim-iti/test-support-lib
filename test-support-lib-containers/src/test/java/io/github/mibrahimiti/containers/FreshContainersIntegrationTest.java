@@ -11,6 +11,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
@@ -143,7 +145,7 @@ class FreshContainersIntegrationTest {
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
     DockerContainersManager.endUse(Optional.of(true));
 
-    DockerContainersManager.init(EnumSet.of(ContainerType.S3), true);
+    DockerContainersManager.init(EnumSet.of(ContainerType.S3), Map.of(), List.of(), true);
 
     assertNotSame(keptEmulator, ContainerRegistry.getS3());
     assertFalse(keptEmulator.isRunning());
@@ -156,7 +158,7 @@ class FreshContainersIntegrationTest {
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
     DockerContainersManager.endUse(Optional.of(true));
 
-    DockerContainersManager.init(EnumSet.of(ContainerType.S3), true);
+    DockerContainersManager.init(EnumSet.of(ContainerType.S3), Map.of(), List.of(), true);
 
     assertNotSame(keptEmulator, ContainerRegistry.getS3());
     assertFalse(keptEmulator.isRunning());

@@ -10,48 +10,44 @@ import org.testcontainers.utility.DockerImageName;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 
+/**
+ * How each container is created. Which image it runs is decided by the caller.
+ */
 public final class CommonTestContainers {
-  private static final String SHARED_SERVICES_DOCKER_PUBLIC = ""; //CHANGE ME if you must use a private registery for your company, example: docker.io/
-
   private CommonTestContainers() {
   }
 
   @SuppressWarnings("resource")
-  public static ArtemisContainer artemis() {
-    return new ArtemisContainer(getDockerImageName(ContainerImage.ARTEMIS))
+  public static ArtemisContainer artemis(DockerImageName image) {
+    return new ArtemisContainer(image)
         .withEnv("ANONYMOUS_LOGIN", "true")
         .withStartupTimeout(Duration.ofMinutes(1));
   }
 
   @SuppressWarnings("resource")
-  public static AwsEmulatorContainer awsEmulator() {
-    return new AwsEmulatorContainer(getDockerImageName(ContainerImage.FLOCI));
+  public static AwsEmulatorContainer awsEmulator(DockerImageName image) {
+    return new AwsEmulatorContainer(image);
   }
 
   @SuppressWarnings("resource")
-  public static PostgreSQLContainer postgres() {
-    return new PostgreSQLContainer(getDockerImageName(ContainerImage.POSTGRES));
+  public static PostgreSQLContainer postgres(DockerImageName image) {
+    return new PostgreSQLContainer(image);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
-  public static GenericContainer redis() {
-    return new GenericContainer<>(getDockerImageName(ContainerImage.REDIS))
+  public static GenericContainer redis(DockerImageName image) {
+    return new GenericContainer<>(image)
         .withExposedPorts(6379);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
-  public static GenericContainer valkey() {
-    return new GenericContainer<>(getDockerImageName(ContainerImage.VALKEY))
+  public static GenericContainer valkey(DockerImageName image) {
+    return new GenericContainer<>(image)
         .withExposedPorts(6379);
   }
 
   @SuppressWarnings("resource")
-  public static WireMockContainer wiremock() {
-    return new WireMockContainer(getDockerImageName(ContainerImage.WIREMOCK));
-  }
-
-  private static DockerImageName getDockerImageName(ContainerImage image) {
-    String repository = image.getRepository();
-    return DockerImageName.parse(SHARED_SERVICES_DOCKER_PUBLIC + repository).withTag(image.getTag()).asCompatibleSubstituteFor(repository);
+  public static WireMockContainer wiremock(DockerImageName image) {
+    return new WireMockContainer(image);
   }
 }

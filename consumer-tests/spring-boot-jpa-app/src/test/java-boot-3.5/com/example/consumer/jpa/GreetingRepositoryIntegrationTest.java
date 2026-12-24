@@ -39,6 +39,13 @@ class GreetingRepositoryIntegrationTest {
   }
 
   @Test
+  void shouldRunTheVersionOfTheProject() throws SQLException {
+    try (Connection connection = dataSource.getConnection()) {
+      assertTrue(connection.getMetaData().getDatabaseProductVersion().startsWith("17.5"), connection.getMetaData().getDatabaseProductVersion());
+    }
+  }
+
+  @Test
   void shouldSaveAndFindAnEntity() {
     Greeting saved = greetings.saveAndFlush(new Greeting("hello"));
 
