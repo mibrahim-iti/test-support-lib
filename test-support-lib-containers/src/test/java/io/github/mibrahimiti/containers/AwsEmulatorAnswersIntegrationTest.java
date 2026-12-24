@@ -23,6 +23,8 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
 import software.amazon.awssdk.services.iam.IamClient;
+import software.amazon.awssdk.services.kinesis.KinesisClient;
+import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -35,8 +37,8 @@ import software.amazon.awssdk.services.sts.StsClient;
  * AWS clients reach the emulator the way an application does: they take the credentials and the region from the system properties the library sets, and only
  * the endpoint from the container.
  */
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES, ContainerType.SQS,
-    ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES,
+    ContainerType.SQS, ContainerType.STS})
 class AwsEmulatorAnswersIntegrationTest {
   private static final String LAMBDA_MAY_ASSUME_THE_ROLE = """
       {
@@ -103,6 +105,23 @@ class AwsEmulatorAnswersIntegrationTest {
       String account = sts.getCallerIdentity().account();
 
       assertTrue(account.matches("\\d{12}"), "Unexpected account " + account);
+    }
+  }
+
+  @Test
+  void shouldReadARecordFromAStream() {
+    try (KinesisClient kinesis = KinesisClient.builder().endpointOverride(ContainerRegistry.getKinesis().getEndpoint()).build()) {
+      kinesis.createStream(request -> request.streamName("orders").shardCount(1));
+      kinesis.waiter().waitUntilStreamExists(request -> request.streamName("orders"));
+
+      String shardId = kinesis.putRecord(request -> request.streamName("orders").partitionKey("1").data(SdkBytes.fromUtf8String("order 1"))).shardId();
+
+      String shardIterator = kinesis.getShardIterator(request -> request
+          .streamName("orders")
+          .shardId(shardId)
+          .shardIteratorType(ShardIteratorType.TRIM_HORIZON))
+          .shardIterator();
+      assertEquals("order 1", kinesis.getRecords(request -> request.shardIterator(shardIterator)).records().get(0).data().asUtf8String());
     }
   }
 

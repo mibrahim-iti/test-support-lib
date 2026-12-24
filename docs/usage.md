@@ -95,8 +95,9 @@ class OrderServiceTest {
 | `COGNITO`         | `@EnableCognito`        | The AWS emulator |
 | `LAMBDA`          | `@EnableLambda`         | The AWS emulator |
 | `KMS`             | `@EnableKms`            | The AWS emulator |
+| `KINESIS`         | `@EnableKinesis`        | The AWS emulator |
 
-`KMS` comes with version 1.1.0, which is not released yet.
+`KMS` and `KINESIS` come with version 1.1.0, which is not released yet.
 
 Rules:
 
@@ -139,10 +140,10 @@ The same works for `StringRedisTemplate`, `JmsTemplate`, and for `SqsTemplate`, 
 Manager and Parameter Store clients of Spring Cloud AWS. See the tests in
 [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring).
 
-Spring Cloud AWS does not configure STS, Cognito, KMS and Lambda, and for SES only the older `SesClient`. For these the library sets `sts.endpoint`
-and `sts.region`, and the same for `ses`, `cognito`, `kms` and `lambda`. An application that builds these clients itself reads the endpoint from a
-property, for example `@Value("${sts.endpoint}")`, and needs nothing else: the AWS SDK takes the credentials and the region from the system properties
-the library sets. Creating and reading a Lambda function works; running one is not tested.
+Spring Cloud AWS does not configure STS, Cognito, Kinesis, KMS and Lambda, and for SES only the older `SesClient`. For these the library sets
+`sts.endpoint` and `sts.region`, and the same for `ses`, `cognito`, `kinesis`, `kms` and `lambda`. An application that builds these clients itself
+reads the endpoint from a property, for example `@Value("${sts.endpoint}")`, and needs nothing else: the AWS SDK takes the credentials and the region
+from the system properties the library sets. Creating and reading a Lambda function works; running one is not tested.
 
 A service usually has more auto-configured clients than one test needs. A test that starts only PostgreSQL still builds a context that knows Redis and
 JMS. Two ways to deal with that:
@@ -185,7 +186,8 @@ On a plain JUnit class the annotations can also stand on single methods. The con
 
 `ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getArtemis()`, `getWireMock()`, and for the AWS
 services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()`,
-`getKms()` and `getLambda()`. The AWS methods all return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials.
+`getKinesis()`, `getKms()` and `getLambda()`. The AWS methods all return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the
+credentials.
 
 - `getRedis()` and `getValkey()` return the `GenericContainer` of Testcontainers.
 - `ContainerRegistry.isEnabled(type)` says whether the current test asked for a container.

@@ -38,8 +38,8 @@ cannot be stopped.
 
 ## AWS services
 
-- STS, SES, Cognito, KMS and Lambda are covered with one or a few operations each. Running a Lambda function is not tested; it needs a container runtime
-  inside the emulator.
+- STS, SES, Cognito, Kinesis, KMS and Lambda are covered with one or a few operations each. Running a Lambda function is not tested; it needs a
+  container runtime inside the emulator.
 - IAM has no container type of its own. The emulator answers IAM calls on the same endpoint, which the Lambda test uses to create a role.
 - The AWS SDK can take a per-service endpoint from a system property, so a client would need no endpoint in code. The library does not set it; the
   property names in the two AWS guides differ and were not tried.
