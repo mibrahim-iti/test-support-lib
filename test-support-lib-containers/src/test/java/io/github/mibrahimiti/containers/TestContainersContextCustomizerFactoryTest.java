@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.ContextCustomizer;
 
@@ -34,6 +35,14 @@ class TestContainersContextCustomizerFactoryTest {
   @Test
   void shouldCreateDifferentCustomizersForDifferentContainerTypes() {
     assertNotEquals(customizerFor(PostgresAndSqs.class), customizerFor(PostgresOnly.class));
+  }
+
+  @Test
+  void shouldCreateDifferentCustomizersForDifferentImages() {
+    ContextCustomizer customizer = customizerFor(OlderPostgres.class);
+
+    assertNotEquals(customizer, customizerFor(PostgresOnly.class));
+    assertEquals(customizer, customizerFor(OlderPostgres.NestedWithout.class));
   }
 
   @Test
@@ -73,5 +82,12 @@ class TestContainersContextCustomizerFactoryTest {
 
   @EnablePostgres
   static class ComposedPostgresOnly {
+  }
+
+  @EnablePostgres(image = "postgres:15.10-alpine")
+  static class OlderPostgres {
+    @Nested
+    class NestedWithout {
+    }
   }
 }

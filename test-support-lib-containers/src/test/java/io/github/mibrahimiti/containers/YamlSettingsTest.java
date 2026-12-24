@@ -38,6 +38,13 @@ class YamlSettingsTest {
     assertTrue(YamlSettings.read(file("# nothing but a comment")).isEmpty());
   }
 
+  @Test
+  void shouldJoinAListOfPlainValuesAndLeaveOutOtherLists() throws IOException {
+    Properties settings = YamlSettings.read(file("profiles: [test, database]\nservers:\n  - name: one"));
+
+    assertEquals(Map.of("profiles", "test,database"), asStrings(settings));
+  }
+
   @ParameterizedTest
   @ValueSource(strings = {
       "test-support-lib:\n  keep-containers: true",

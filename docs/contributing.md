@@ -92,9 +92,10 @@ The start code needs no change: one emulator serves every AWS service.
 
 Everything above, and in addition:
 
-1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64.
+1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64, under the name of its container type. The setting
+   `test-support-lib.images.<name>` follows from it; add it to the table in `docs/usage.md`.
 2. `internal/common/CommonTestContainers`: how the container is created.
-3. `internal/services/DockerContainersManager`: its entry in `INIT_ACTIONS`.
+3. `internal/services/DockerContainersManager`: its entry in `NEW_CONTAINERS`.
 4. `internal/services/ContainerProperties`: the properties of the container.
 
 ## Changing an image version

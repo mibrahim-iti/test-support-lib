@@ -1,41 +1,58 @@
 package io.github.mibrahimiti.containers.internal.services;
 
+import java.lang.reflect.AnnotatedElement;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Objects;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
+import org.springframework.core.env.Environment;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.CommonTestContainers;
+import io.github.mibrahimiti.containers.internal.common.ContainerImage;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 public final class DockerContainersManager {
-  private static final EnumMap<ContainerType, Runnable> INIT_ACTIONS = new EnumMap<>(ContainerType.class);
+  private static final String IMAGE_FOUND_TOO_LATE = """
+      %s is %s for the application, and the container runs %s. The containers start before Spring does, so the library finds an image only in \
+      application.yaml, in the file of a profile that @ActiveProfiles or spring.profiles names, in test-support-lib.yml or in a system property. \
+      A @Nested class uses the container of the class around it\
+      """;
+  private static final String IMAGE_OF_A_CONTAINER_IN_USE = """
+      %s runs already with %s for this test class, so it cannot run with %s as well. Name the image on the outermost class\
+      """;
   private static final String MIXED_SETTINGS = """
       %s is false for the test class that ends now, and an earlier test class kept its containers, so they were kept here as well. \
       The setting must be the same for the whole test run: put it where every test class sees it, for example in test-support-lib.yml\
       """.formatted(LibrarySettings.KEEP_CONTAINERS);
+  // How a container of each type is created. The AWS services have no entry: one emulator serves all of them
+  private static final Map<ContainerType, Function<DockerImageName, GenericContainer<?>>> NEW_CONTAINERS = new EnumMap<>(ContainerType.class);
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
   private static final Thread SHUTDOWN_HOOK = new Thread(RunningContainers::stopAll, "test-containers-shutdown");
+  // What was started last for each image of the library, which can be another version. The containers start on threads of their own
+  private static final Map<ContainerImage, DockerImageName> startedImages = new ConcurrentHashMap<>();
   private static final ReentrantLock lock = new ReentrantLock(true);
 
   static {
     Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);
 
-    INIT_ACTIONS.put(ContainerType.ARTEMIS, () -> init(ContainerType.ARTEMIS, CommonTestContainers::artemis));
-    INIT_ACTIONS.put(ContainerType.POSTGRES, () -> init(ContainerType.POSTGRES, CommonTestContainers::postgres));
-    INIT_ACTIONS.put(ContainerType.REDIS, () -> init(ContainerType.REDIS, CommonTestContainers::redis));
-    INIT_ACTIONS.put(ContainerType.VALKEY, () -> init(ContainerType.VALKEY, CommonTestContainers::valkey));
-    INIT_ACTIONS.put(ContainerType.WIREMOCK, () -> init(ContainerType.WIREMOCK, CommonTestContainers::wiremock));
+    NEW_CONTAINERS.put(ContainerType.ARTEMIS, CommonTestContainers::artemis);
+    NEW_CONTAINERS.put(ContainerType.POSTGRES, CommonTestContainers::postgres);
+    NEW_CONTAINERS.put(ContainerType.REDIS, CommonTestContainers::redis);
+    NEW_CONTAINERS.put(ContainerType.VALKEY, CommonTestContainers::valkey);
+    NEW_CONTAINERS.put(ContainerType.WIREMOCK, CommonTestContainers::wiremock);
   }
 
   private DockerContainersManager() {
@@ -43,41 +60,53 @@ public final class DockerContainersManager {
   }
 
   /**
-   * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
-   * container that was kept after {@link #endUse(Optional)} is used again and not started a second time.
-   *
-   * @throws IllegalStateException when REDIS and VALKEY would run at the same time
+   * Starts the containers that the enabling annotations of a test class or test method ask for, see {@link #init(Set, Map, List, boolean)}.
    */
-  public static void init(Set<ContainerType> containerTypes) {
-    init(containerTypes, false);
+  public static void init(AnnotatedElement testClassOrMethod) {
+    init(EnabledContainers.typesOf(testClassOrMethod), EnabledContainers.imagesOf(testClassOrMethod),
+        ApplicationFiles.profilesOf(testClassOrMethod), EnabledContainers.asksForFreshContainers(testClassOrMethod));
   }
 
   /**
-   * Starts the given containers, see {@link #init(Set)}.
+   * Starts the given containers with the images of the project or the library, see {@link #init(Set, Map, List, boolean)}.
+   */
+  public static void init(Set<ContainerType> containerTypes) {
+    init(containerTypes, Map.of(), List.of(), false);
+  }
+
+  /**
+   * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
+   * container that was kept after {@link #endUse(Optional)} is used again and not started a second time, unless it runs another image than the one asked
+   * for. Then a new container replaces it.
    *
+   * @param images          the images that annotations name for some of the types, see {@link ImageSettings}
+   * @param profilesOfTest  the profiles that the test names itself, because their files can set images as well
    * @param freshContainers {@code true} to replace a kept container by a new one, so the test class gets containers that no earlier class has used. The
    *                        Spring contexts that were built with a replaced container are discarded. A container that is in use at the moment stays.
-   * @throws IllegalStateException when REDIS and VALKEY would run at the same time, or when a replaced container could not be stopped
+   * @throws IllegalStateException when REDIS and VALKEY would run at the same time, when an annotation names another image for a container that is in use, or
+   *                               when a replaced container could not be stopped
    */
-  public static void init(Set<ContainerType> containerTypes, boolean freshContainers) {
+  public static void init(Set<ContainerType> containerTypes, Map<ContainerType, String> images, List<String> profilesOfTest, boolean freshContainers) {
     lock.lock();
     try {
       // A setting that cannot be read is reported here, before anything runs, and not when the test class ends
       LibrarySettings.requireReadable();
+      ImageSettings.requireReadable(profilesOfTest);
       rejectRedisTogetherWithValkey(containerTypes);
-      if (freshContainers) {
-        replaceKeptContainers(containerTypes);
+      Map<ContainerType, DockerImageName> chosenImages = new EnumMap<>(ContainerType.class);
+      for (ContainerType containerType : containerTypes) {
+        chosenImages.put(containerType, ImageSettings.imageOf(ContainerImage.of(containerType), images.get(containerType), profilesOfTest));
       }
+      rejectAnotherImageForAContainerInUse(images.keySet(), chosenImages);
+      replaceKeptContainers(freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages));
 
       List<Runnable> starts = new ArrayList<>();
       for (ContainerType containerType : containerTypes) {
-        Runnable action = INIT_ACTIONS.get(containerType);
-        if (Objects.nonNull(action)) {
-          starts.add(action);
+        if (NEW_CONTAINERS.containsKey(containerType)) {
+          starts.add(() -> init(containerType, chosenImages.get(containerType)));
         }
       }
-      // The AWS services have no action of their own: one emulator serves all of them
-      starts.add(() -> initAwsEmulator(containerTypes));
+      starts.add(() -> initAwsEmulator(chosenImages));
 
       // The containers start side by side, so the wait is as long as the slowest start and not as long as all starts together
       ParallelRunner.run(starts);
@@ -128,18 +157,40 @@ public final class DockerContainersManager {
     }
   }
 
-  private static void init(ContainerType containerType, Supplier<? extends GenericContainer<?>> newContainer) {
+  /**
+   * Fails when Spring sees another image than the one a container runs. The library reads only {@code application.yaml} and the files of the profiles it can
+   * know; without this check a test could run another version than its configuration says.
+   *
+   * @param typesWithAnImage the types whose image an annotation names, which wins over the configuration
+   * @throws IllegalStateException with the places where the setting can be
+   */
+  public static void rejectOtherImagesOf(Environment environment, Set<ContainerType> containerTypes, Set<ContainerType> typesWithAnImage) {
+    for (ContainerType containerType : containerTypes) {
+      ContainerImage image = ContainerImage.of(containerType);
+      DockerImageName startedImage = startedImages.get(image);
+      ImageSettings.imageOf(image, environment)
+          .filter(imageOfApplication -> !typesWithAnImage.contains(containerType) && !imageOfApplication.equals(startedImage))
+          .ifPresent(imageOfApplication -> {
+            throw new IllegalStateException(IMAGE_FOUND_TOO_LATE.formatted(ImageSettings.nameOf(image), imageOfApplication, startedImage));
+          });
+    }
+  }
+
+  private static void init(ContainerType containerType, DockerImageName image) {
     if (ContainerRegistry.isEnabled(containerType)) {
       return;
     }
 
     // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
-    GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> start(newContainer.get()));
+    GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> {
+      startedImages.put(ContainerImage.of(containerType), image);
+      return start(NEW_CONTAINERS.get(containerType).apply(image));
+    });
     register(containerType, container);
   }
 
-  private static void initAwsEmulator(Set<ContainerType> containerTypes) {
-    List<ContainerType> awsServices = containerTypes.stream()
+  private static void initAwsEmulator(Map<ContainerType, DockerImageName> chosenImages) {
+    List<ContainerType> awsServices = chosenImages.keySet().stream()
         .filter(ContainerType::isAwsService)
         .filter(awsService -> !ContainerRegistry.isEnabled(awsService))
         .toList();
@@ -147,7 +198,7 @@ public final class DockerContainersManager {
       return;
     }
 
-    AwsEmulatorContainer container = runningOrNewAwsEmulator();
+    AwsEmulatorContainer container = runningOrNewAwsEmulator(chosenImages.get(awsServices.get(0)));
     for (ContainerType awsService : awsServices) {
       register(awsService, container);
     }
@@ -165,14 +216,15 @@ public final class DockerContainersManager {
    * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well, also when it was kept from an
    * earlier test class.
    */
-  private static AwsEmulatorContainer runningOrNewAwsEmulator() {
+  private static AwsEmulatorContainer runningOrNewAwsEmulator(DockerImageName image) {
     for (ContainerType containerType : ContainerType.values()) {
       if (containerType.isAwsService() && RunningContainers.findRunning(containerType).orElse(null) instanceof AwsEmulatorContainer emulator) {
         return emulator;
       }
     }
 
-    AwsEmulatorContainer container = CommonTestContainers.awsEmulator();
+    AwsEmulatorContainer container = CommonTestContainers.awsEmulator(image);
+    startedImages.put(ContainerImage.AWS_EMULATOR, image);
     container.start();
     return container;
   }
@@ -182,6 +234,18 @@ public final class DockerContainersManager {
     SystemPropertyRegistry.set(ContainerProperties.of(containerType));
   }
 
+  /**
+   * A {@code @Nested} class uses the container of the class around it, which cannot change its image while it runs.
+   */
+  private static void rejectAnotherImageForAContainerInUse(Set<ContainerType> typesWithAnImage, Map<ContainerType, DockerImageName> chosenImages) {
+    for (ContainerType containerType : typesThatRunAnotherImage(chosenImages)) {
+      if (typesWithAnImage.contains(containerType) && ContainerRegistry.isEnabled(containerType)) {
+        throw new IllegalStateException(
+            IMAGE_OF_A_CONTAINER_IN_USE.formatted(containerType, startedImages.get(ContainerImage.of(containerType)), chosenImages.get(containerType)));
+      }
+    }
+  }
+
   private static void rejectRedisTogetherWithValkey(Set<ContainerType> containerTypes) {
     boolean redis = containerTypes.contains(ContainerType.REDIS) || ContainerRegistry.isEnabled(ContainerType.REDIS);
     boolean valkey = containerTypes.contains(ContainerType.VALKEY) || ContainerRegistry.isEnabled(ContainerType.VALKEY);
@@ -189,6 +253,20 @@ public final class DockerContainersManager {
     if (redis && valkey) {
       throw new IllegalStateException("REDIS and VALKEY are configured through the same Spring properties, so only one of them can run at a time");
     }
+  }
+
+  /**
+   * The types whose container was started with another image than the chosen one. It can be in use, kept or stopped by now.
+   */
+  private static Set<ContainerType> typesThatRunAnotherImage(Map<ContainerType, DockerImageName> chosenImages) {
+    Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
+    chosenImages.forEach((containerType, image) -> {
+      DockerImageName startedImage = startedImages.get(ContainerImage.of(containerType));
+      if (startedImage != null && !startedImage.equals(image)) {
+        types.add(containerType);
+      }
+    });
+    return types;
   }
 
   private static GenericContainer<?> start(GenericContainer<?> container) {

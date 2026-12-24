@@ -14,7 +14,7 @@ PostgreSQL, Redis, Valkey, Artemis, WireMock and fourteen AWS services, on Sprin
 - **WireMock stubs**: `@WireMockStub` on a class or on a method
 - **Fast start**: the containers of a test start side by side
 - **Optional sharing**: with one setting, containers and Spring contexts are kept between test classes; `@FreshContainers` gets a class new ones
-- **Pinned images**: every image has a fixed version, kept up to date by Renovate
+- **Pinned images**: every image has a fixed version, kept up to date by Renovate, and a project can choose its own
 
 ## Quick start
 
@@ -107,6 +107,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
 this table can be behind the enum.
+
+A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This comes with version 1.1.0 as well.
 
 ## Documentation
 

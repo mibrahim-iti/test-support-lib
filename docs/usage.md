@@ -295,6 +295,51 @@ are kept after the class like any others.
 - It also works with `@TestInstance(PER_CLASS)`, where Spring builds the application context earlier.
 - Without `test-support-lib.keep-containers` it changes nothing: every class gets new containers anyway.
 
+## Other image versions
+
+This comes with version 1.1.0, which is not released yet.
+
+A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in two places:
+
+- **For the whole project**, in `src/test/resources/application.yaml`, or in a file `test-support-lib.yml` next to it for a project without Spring:
+
+  ```yaml
+  test-support-lib:
+    images:
+      postgres: postgres:15.10-alpine
+  ```
+
+- **For one test class or test method**, on the annotation. PostgreSQL has this so far: `@EnablePostgres(image = "postgres:17.5-alpine")`.
+
+The file of a profile works as well. `application-test.yaml` counts when a test runs with the profile `test`, wherever that comes from:
+
+- `@ActiveProfiles("test")` on the test class, a base class, an outer class or an annotation of your own,
+- `spring.profiles.active` or `spring.profiles.include`, as a system property, as an environment variable or in `application.yaml`,
+- `spring.profiles.group` or `spring.profiles.default` in `application.yaml`.
+
+The first of these that exists decides: the annotation, a system property such as `-Dtest-support-lib.images.postgres=postgres:17.5-alpine`, the file of
+the active profile, `application.yaml`, `test-support-lib.yml`, the version of the library. Both files can also end in `.yml`, `.yaml` or `.properties`.
+
+| Setting                                | Containers        |
+|----------------------------------------|-------------------|
+| `test-support-lib.images.postgres`     | `POSTGRES`        |
+| `test-support-lib.images.redis`        | `REDIS`           |
+| `test-support-lib.images.valkey`       | `VALKEY`          |
+| `test-support-lib.images.artemis`      | `ARTEMIS`         |
+| `test-support-lib.images.wiremock`     | `WIREMOCK`        |
+| `test-support-lib.images.aws-emulator` | Every AWS service |
+
+- **Not in `@TestPropertySource`, an imported file or an environment variable.** The containers start before Spring does, because the application needs their
+  addresses, so the library reads the files itself. It also does not see a profile that code activates while the application starts. When Spring finds
+  another image than the container runs, the test fails with a message. The system property and `test-support-lib.yml` work in every case.
+- The value is the whole image with its version, so it can also come from the registry of a company: `registry.example.com/team/postgres:15.10`.
+  An image without a version is refused, because Docker would take the newest one.
+- The library is tested with the versions in the README. Another version usually works, and whether it does is up to the project that chooses it. For
+  `aws-emulator` that means another version of Floci; other emulators are not supported.
+- A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
+- With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
+  which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
+
 ## Properties
 
 Each property is set as a system property and in the application context of a Spring test class. When the containers stop, the system properties go

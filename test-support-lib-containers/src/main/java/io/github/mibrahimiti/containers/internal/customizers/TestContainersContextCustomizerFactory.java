@@ -21,6 +21,7 @@ public final class TestContainersContextCustomizerFactory implements ContextCust
       return null;
     }
 
-    return new TestContainersContextCustomizer(EnabledContainers.typesOfClassAndEnclosingClasses(testClass));
+    return new TestContainersContextCustomizer(
+        EnabledContainers.typesOfClassAndEnclosingClasses(testClass), EnabledContainers.imagesOfClassAndEnclosingClasses(testClass));
   }
 }

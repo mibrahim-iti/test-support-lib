@@ -6,6 +6,8 @@ import java.io.UncheckedIOException;
 import java.net.URL;
 import java.util.Optional;
 import java.util.Properties;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Environment;
@@ -18,6 +20,7 @@ import org.springframework.core.env.Environment;
  * reads;</li>
  * <li>a file {@code test-support-lib.properties}, {@code test-support-lib.yml} or {@code test-support-lib.yaml} at the root of the test classpath.</li>
  * </ol>
+ * The images are needed before the application context exists, so they are looked up in another way, see {@link ImageSettings}.
  */
 public final class LibrarySettings {
   // When more than one file exists, a later one wins for a setting that both have
@@ -40,7 +43,7 @@ public final class LibrarySettings {
    * @throws IllegalStateException when the value is neither {@code true} nor {@code false}, or when a file of the library cannot be read
    */
   public static Optional<Boolean> keepContainers() {
-    return firstSet(System.getProperty(KEEP_CONTAINERS), fromFiles().getProperty(KEEP_CONTAINERS));
+    return firstSet(valueWithoutSpring(KEEP_CONTAINERS));
   }
 
   /**
@@ -63,6 +66,33 @@ public final class LibrarySettings {
         requireTrueOrFalse(value);
       }
     }
+  }
+
+  /**
+   * The names of everything that is set as a system property or in a file of the library.
+   */
+  static Set<String> namesWithoutSpring() {
+    Set<String> names = new TreeSet<>(fromFiles().stringPropertyNames());
+    names.addAll(System.getProperties().stringPropertyNames());
+    return names;
+  }
+
+  static Properties readProperties(URL location) {
+    Properties properties = new Properties();
+    try (InputStream content = location.openStream()) {
+      properties.load(content);
+    } catch (IOException e) {
+      throw new UncheckedIOException("Cannot read " + location, e);
+    }
+    return properties;
+  }
+
+  /**
+   * The value of a setting without an application context. {@code null} when neither a system property nor a file has it.
+   */
+  static @Nullable String valueWithoutSpring(String name) {
+    String systemProperty = System.getProperty(name);
+    return systemProperty != null ? systemProperty : fromFiles().getProperty(name);
   }
 
   private static Optional<Boolean> firstSet(@Nullable String... values) {
@@ -91,16 +121,6 @@ public final class LibrarySettings {
       }
     }
     return settings;
-  }
-
-  private static Properties readProperties(URL location) {
-    Properties properties = new Properties();
-    try (InputStream content = location.openStream()) {
-      properties.load(content);
-    } catch (IOException e) {
-      throw new UncheckedIOException("Cannot read " + location, e);
-    }
-    return properties;
   }
 
   /**
