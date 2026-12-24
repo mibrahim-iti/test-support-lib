@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
@@ -22,6 +23,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
 import software.amazon.awssdk.services.iam.IamClient;
+import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
@@ -33,7 +35,8 @@ import software.amazon.awssdk.services.sts.StsClient;
  * AWS clients reach the emulator the way an application does: they take the credentials and the region from the system properties the library sets, and only
  * the endpoint from the container.
  */
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES, ContainerType.SQS, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.S3, ContainerType.SES, ContainerType.SQS,
+    ContainerType.STS})
 class AwsEmulatorAnswersIntegrationTest {
   private static final String LAMBDA_MAY_ASSUME_THE_ROLE = """
       {
@@ -66,6 +69,18 @@ class AwsEmulatorAnswersIntegrationTest {
       cognito.adminCreateUser(request -> request.userPoolId(userPoolId).username("jane").messageAction(MessageActionType.SUPPRESS));
 
       assertEquals("jane", cognito.adminGetUser(request -> request.userPoolId(userPoolId).username("jane")).username());
+    }
+  }
+
+  @Test
+  void shouldDecryptWhatItEncrypted() {
+    try (KmsClient kms = KmsClient.builder().endpointOverride(ContainerRegistry.getKms().getEndpoint()).build()) {
+      String keyId = kms.createKey().keyMetadata().keyId();
+
+      SdkBytes encrypted = kms.encrypt(request -> request.keyId(keyId).plaintext(SdkBytes.fromUtf8String("hello"))).ciphertextBlob();
+
+      assertNotEquals(SdkBytes.fromUtf8String("hello"), encrypted);
+      assertEquals("hello", kms.decrypt(request -> request.ciphertextBlob(encrypted)).plaintext().asUtf8String());
     }
   }
 

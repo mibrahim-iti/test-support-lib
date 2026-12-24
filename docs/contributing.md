@@ -83,7 +83,8 @@ fault has to follow. A new check in the load test deserves a fault that only thi
 4. `internal/services/ContainerProperties`: only when the service needs a property of its own, as S3 does.
 5. Tests: `ContainerTypeTest`, `ShortcutAnnotationsTest`, and a real call in `AwsEmulatorAnswersIntegrationTest`.
 6. `consumer-tests`: a case in `AwsIntegrationTest`.
-7. Documentation: `README.md`, `docs/usage.md` and an example in `docs/examples.md`.
+7. Documentation: `README.md`, `docs/usage.md` and an example in `docs/examples.md`. Say there which version it comes with; that is the next minor
+   version, because `main` is ahead of the last release.
 
 The start code needs no change: one emulator serves every AWS service.
 

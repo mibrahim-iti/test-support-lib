@@ -7,7 +7,8 @@ public enum ContainerType {
   POSTGRES("postgres"), REDIS("redis"), VALKEY("valkey"), ARTEMIS("artemis"),
   DYNAMODB("dynamodb", true), SQS("sqs", true), WIREMOCK("wiremock"),
   PARAMETER_STORE("parameterstore", true), S3("s3", true), SECRETS_MANAGER("secretsmanager", true), SNS("sns", true),
-  COGNITO("cognito", true), LAMBDA("lambda", true), SES("ses", true), STS("sts", true);
+  COGNITO("cognito", true), LAMBDA("lambda", true), SES("ses", true), STS("sts", true),
+  KMS("kms", true);
 
   private final boolean awsService;
   private final String name;
