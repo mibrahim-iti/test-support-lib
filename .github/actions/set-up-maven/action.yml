@@ -29,7 +29,7 @@ runs:
     - name: Set up JDK
       uses: actions/setup-java@v5
       with:
-        distribution: temurin
+        distribution: corretto
         java-version: ${{ inputs.java-version }}
 
     - name: Restore the downloads of Maven
