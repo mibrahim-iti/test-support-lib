@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableSts;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSts;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 import software.amazon.awssdk.services.sts.StsClient;
 

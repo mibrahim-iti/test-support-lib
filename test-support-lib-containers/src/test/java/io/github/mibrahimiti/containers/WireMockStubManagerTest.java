@@ -8,7 +8,7 @@ import java.lang.reflect.Method;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
 import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
 

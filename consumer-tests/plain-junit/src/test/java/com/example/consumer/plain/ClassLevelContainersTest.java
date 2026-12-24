@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.exceptions.ContainerNotEnabledException;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;

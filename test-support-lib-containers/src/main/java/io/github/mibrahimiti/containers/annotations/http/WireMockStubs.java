@@ -1,4 +1,4 @@
-package io.github.mibrahimiti.containers.annotations;
+package io.github.mibrahimiti.containers.annotations.http;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

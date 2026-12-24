@@ -26,6 +26,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 20  | [A release is started by hand and finds its own version](0020-release-workflow-and-automatic-version.md)  |
 | 21  | [The public names before the first release](0021-public-names-before-the-first-release.md)                |
 | 22  | [A project can choose its image versions](0022-a-project-chooses-its-images.md)                           |
+| 23  | [The shortcut annotations are grouped by kind](0023-annotation-packages.md)                               |
 
 ## Adding a record
 

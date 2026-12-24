@@ -73,10 +73,18 @@ The library brings Testcontainers, the client of WireMock and JUnit. It does not
 The types of the library come from these packages:
 
 ```java
-import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockStub, @FreshContainers
+import io.github.mibrahimiti.containers.annotations.*;            // @EnableTestContainers, @FreshContainers
+import io.github.mibrahimiti.containers.annotations.aws.*;        // @EnableSqs, @EnableS3 and the other AWS services
+import io.github.mibrahimiti.containers.annotations.cache.*;      // @EnableRedis, @EnableValkey
+import io.github.mibrahimiti.containers.annotations.database.*;   // @EnablePostgres
+import io.github.mibrahimiti.containers.annotations.http.*;       // @EnableWireMock, @WireMockStub
+import io.github.mibrahimiti.containers.annotations.messaging.*;  // @EnableArtemis
 import io.github.mibrahimiti.containers.enums.ContainerType;
-import io.github.mibrahimiti.containers.registry.*;             // ContainerRegistry, WireMockRequests
+import io.github.mibrahimiti.containers.registry.*;               // ContainerRegistry, WireMockRequests
 ```
+
+In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. The packages below it come with version 2.0.0, which is not released
+yet; see [Upgrading from 1.0.0](usage.md#upgrading-from-100).
 
 ## A database
 
@@ -105,7 +113,7 @@ In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/
 
 ## Your own PostgreSQL version
 
-This comes with version 1.1.0, which is not released yet. One setting gives every test of the project its version:
+This comes with version 2.0.0, which is not released yet. One setting gives every test of the project its version:
 
 ```yaml
 # src/test/resources/application.yaml, or test-support-lib.yml in a project without Spring
@@ -560,7 +568,7 @@ In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/
 Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda, Step Functions and STS, and for SES it configures only the older
 `SesClient`, not `SesV2Client`. The application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client
 reads the credentials and the region from the system properties that the library sets. EventBridge, Kinesis, KMS and Step Functions come with version
-1.1.0, which is not released yet.
+2.0.0, which is not released yet.
 
 ```java
 @SpringBootTest
@@ -753,7 +761,7 @@ An application that finds the key by its alias needs no property. The same works
 A plain JUnit test has no application that starts, so it creates what it needs in `@BeforeAll` or in the test itself.
 
 In the build: [`KeyBeforeStartIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KeyBeforeStartIntegrationTest.java),
-with a KMS key. `@EnableKms` comes with version 1.1.0, which is not released yet.
+with a KMS key. `@EnableKms` comes with version 2.0.0, which is not released yet.
 
 ## A remote HTTP service
 

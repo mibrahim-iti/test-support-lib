@@ -61,6 +61,11 @@ public final class Generate {
       import org.springframework.context.ApplicationContext;
 
       import io.github.mibrahimiti.containers.annotations.*;
+      import io.github.mibrahimiti.containers.annotations.aws.*;
+      import io.github.mibrahimiti.containers.annotations.cache.*;
+      import io.github.mibrahimiti.containers.annotations.database.*;
+      import io.github.mibrahimiti.containers.annotations.http.*;
+      import io.github.mibrahimiti.containers.annotations.messaging.*;
       import io.github.mibrahimiti.containers.enums.ContainerType;
       import io.github.mibrahimiti.loadtest.Probe;
       import io.github.mibrahimiti.loadtest.Seen;

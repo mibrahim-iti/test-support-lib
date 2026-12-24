@@ -22,8 +22,8 @@ import org.springframework.mock.env.MockEnvironment;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;

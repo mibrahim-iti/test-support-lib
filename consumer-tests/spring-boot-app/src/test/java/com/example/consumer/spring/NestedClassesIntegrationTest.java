@@ -15,9 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 
 /**
  * Two shortcut annotations start both containers. The tests are grouped in nested classes, which all use the containers and the application context of the

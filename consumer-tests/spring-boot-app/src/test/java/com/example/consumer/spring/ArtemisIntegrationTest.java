@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jms.core.JmsTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnableArtemis;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
 
 /**
  * The JMS client of the application connects to the Artemis container without any configuration in the service.

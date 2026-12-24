@@ -10,7 +10,7 @@ import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
 import org.springframework.test.context.TestExecutionListeners;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

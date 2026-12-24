@@ -18,10 +18,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
-import io.github.mibrahimiti.containers.annotations.EnableValkey;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

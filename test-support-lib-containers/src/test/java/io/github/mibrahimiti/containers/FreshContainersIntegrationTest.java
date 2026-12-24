@@ -27,9 +27,9 @@ import org.springframework.test.context.TestContext;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;

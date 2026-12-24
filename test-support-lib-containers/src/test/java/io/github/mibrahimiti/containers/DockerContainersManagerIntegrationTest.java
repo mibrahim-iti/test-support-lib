@@ -15,7 +15,7 @@ import org.testcontainers.containers.GenericContainer;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;

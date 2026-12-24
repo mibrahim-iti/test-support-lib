@@ -14,9 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 
-import io.github.mibrahimiti.containers.annotations.EnableArtemis;
-import io.github.mibrahimiti.containers.annotations.EnableRedis;
-import io.github.mibrahimiti.containers.annotations.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 

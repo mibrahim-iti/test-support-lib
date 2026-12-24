@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import com.github.tomakehurst.wiremock.client.WireMock;
 
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 
 /**
  * The client of WireMock points at the container without any configuration, so a test can stub a body and check how often it was asked for.

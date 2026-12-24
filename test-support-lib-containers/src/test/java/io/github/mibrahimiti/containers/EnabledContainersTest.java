@@ -14,12 +14,12 @@ import java.util.Map;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
-import io.github.mibrahimiti.containers.annotations.EnableRedis;
-import io.github.mibrahimiti.containers.annotations.EnableS3;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
+import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;

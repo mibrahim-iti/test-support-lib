@@ -10,7 +10,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-import io.github.mibrahimiti.containers.annotations.EnableKms;
+import io.github.mibrahimiti.containers.annotations.aws.EnableKms;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 import software.amazon.awssdk.services.kms.KmsClient;
 
