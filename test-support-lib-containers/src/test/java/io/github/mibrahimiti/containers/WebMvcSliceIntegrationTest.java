@@ -6,8 +6,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.core.env.Environment;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,7 @@ import io.github.mibrahimiti.containers.annotations.WireMockStub;
 @WebMvcTest(WebMvcSliceIntegrationTest.GreetingController.class)
 @EnableWireMock
 @WireMockStub(path = "/api/greeting", status = 202)
+@Import(WebMvcSliceIntegrationTest.GreetingController.class)
 class WebMvcSliceIntegrationTest {
   @Autowired
   private MockMvc mockMvc;
@@ -38,19 +40,19 @@ class WebMvcSliceIntegrationTest {
   }
 
   /**
-   * The other Spring tests of this package find this controller too, so it asks for the address of the container only when it is called.
+   * Spring does not look for components inside a test class, so the test imports this controller. The one of an application is found without that.
    */
   @RestController
   static class GreetingController {
-    private final Environment environment;
+    private final String remoteService;
 
-    GreetingController(Environment environment) {
-      this.environment = environment;
+    GreetingController(@Value("${wiremock.server.base-url}") String remoteService) {
+      this.remoteService = remoteService;
     }
 
     @GetMapping("/greeting")
     String greeting() {
-      return "The remote service answered " + new TestHttpClient().getStatus(environment.getRequiredProperty("wiremock.server.base-url") + "/api/greeting");
+      return "The remote service answered " + new TestHttpClient().getStatus(remoteService + "/api/greeting");
     }
   }
 }
