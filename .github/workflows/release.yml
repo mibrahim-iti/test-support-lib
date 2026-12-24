@@ -46,6 +46,9 @@ jobs:
       - name: Test the rules for the next version
         run: release/test-next-version.sh
 
+      - name: Test how the release on GitHub is made
+        run: release/test-github-release.sh
+
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -123,24 +126,25 @@ jobs:
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
         run: |
           release/upload.sh "${{ steps.version.outputs.version }}" target/central-publishing/central-bundle.zip
-          echo "Next: publish it on https://central.sonatype.com/publishing/deployments, then publish the draft on the releases page" >> "$GITHUB_STEP_SUMMARY"
+          echo "Next: publish it on https://central.sonatype.com/publishing/deployments. The release on GitHub follows by itself" >> "$GITHUB_STEP_SUMMARY"
 
       # The build installs the version it makes. In the Maven cache it would look like a version that was released
       - name: Remove the library from the local Maven repository
         if: always()
         run: rm -rf ~/.m2/repository/io/github/mibrahim-iti
 
-  # The draft makes the tag when it is published, so there is no tag for a release that is dropped on Central
-  draft:
+  # Waits for the button on Central, so there is no release and no tag for a version that is dropped there
+  github-release:
     if: inputs.mode == 'release'
     needs: bundle
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     permissions:
       contents: write
     steps:
-      - name: Draft the release on GitHub
+      - uses: actions/checkout@v5
+
+      - name: Make the release on GitHub once the version is on Maven Central
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.bundle.outputs.version }}
-        run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "$VERSION" --generate-notes
+        run: release/github-release.sh "${{ needs.bundle.outputs.version }}"
