@@ -7,6 +7,10 @@ import java.util.List;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestContextAnnotationUtils;
 import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDescriptor;
+import org.springframework.util.Assert;
+import org.springframework.util.StringUtils;
+
+import io.github.mibrahimiti.containers.internal.model.ProfileName;
 
 /**
  * Reads {@link ActiveProfiles}. It is a class of its own because it needs spring-test: a project without Spring does not have that, so nothing may load this
@@ -20,12 +24,15 @@ final class ActiveProfilesAnnotations {
   /**
    * The profiles of the class. The ones of its superclasses and enclosing classes come first, unless it does not inherit them, as in Spring.
    */
-  static List<String> of(Class<?> testClass) {
-    List<String> profiles = new ArrayList<>();
+  static List<ProfileName> of(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
+    List<ProfileName> profiles = new ArrayList<>();
     AnnotationDescriptor<ActiveProfiles> declaration = TestContextAnnotationUtils.findAnnotationDescriptor(testClass, ActiveProfiles.class);
     while (declaration != null) {
       ActiveProfiles activeProfiles = declaration.getAnnotation();
-      profiles.addAll(0, Arrays.asList(activeProfiles.profiles()));
+      // Spring passes over a blank name as well
+      profiles.addAll(0, Arrays.stream(activeProfiles.profiles()).filter(StringUtils::hasText).map(name -> new ProfileName(name.trim())).toList());
       declaration = activeProfiles.inheritProfiles() ? declaration.next() : null;
     }
     return profiles;

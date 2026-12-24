@@ -7,14 +7,13 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.jspecify.annotations.Nullable;
+import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -57,6 +56,8 @@ public final class RunningContainers {
    * The container of the given type, whether it runs and whether a test class uses it or not.
    */
   public static Optional<GenericContainer<?>> find(ContainerType containerType) {
+    Assert.notNull(containerType, "containerType must not be null");
+
     return Optional.ofNullable(containers.get(containerType));
   }
 
@@ -64,6 +65,8 @@ public final class RunningContainers {
    * A container of the given type that was started earlier and still runs, whether a test class uses it at the moment or not.
    */
   public static Optional<GenericContainer<?>> findRunning(ContainerType containerType) {
+    Assert.notNull(containerType, "containerType must not be null");
+
     return find(containerType).filter(GenericContainer::isRunning);
   }
 
@@ -75,6 +78,8 @@ public final class RunningContainers {
   }
 
   public static boolean isEnabled(ContainerType type) {
+    Assert.notNull(type, "type must not be null");
+
     return Boolean.TRUE.equals(enabled.get(type));
   }
 
@@ -84,18 +89,22 @@ public final class RunningContainers {
    * types, is left out.
    */
   public static Set<ContainerType> keptTypesServedWith(Set<ContainerType> containerTypes) {
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+
     Set<ContainerType> keptTypes = EnumSet.noneOf(ContainerType.class);
     for (ContainerType containerType : containerTypes) {
-      GenericContainer<?> container = containerThatWouldServe(containerType);
-      List<ContainerType> servedTypes = containers.keySet().stream().filter(type -> containers.get(type) == container).toList();
-      if (container != null && servedTypes.stream().noneMatch(RunningContainers::isEnabled)) {
-        keptTypes.addAll(servedTypes);
-      }
+      containerThatWouldServe(containerType)
+          .map(container -> containers.keySet().stream().filter(type -> containers.get(type) == container).toList())
+          .filter(servedTypes -> servedTypes.stream().noneMatch(RunningContainers::isEnabled))
+          .ifPresent(keptTypes::addAll);
     }
     return keptTypes;
   }
 
   public static synchronized void register(ContainerType type, GenericContainer<?> container) {
+    Assert.notNull(type, "type must not be null");
+    Assert.notNull(container, "container must not be null");
+
     containers.put(type, container);
     enabled.put(type, Boolean.TRUE);
   }
@@ -106,6 +115,8 @@ public final class RunningContainers {
    * @throws IllegalStateException when a container could not be stopped
    */
   public static void stop(Set<ContainerType> containerTypes) {
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+
     List<GenericContainer<?>> toStop = new ArrayList<>();
     for (ContainerType containerType : containerTypes) {
       GenericContainer<?> container = containers.remove(containerType);
@@ -141,12 +152,12 @@ public final class RunningContainers {
   /**
    * The container that a start of the given type would use: its own, or for an AWS service the emulator that runs for another AWS service.
    */
-  private static @Nullable GenericContainer<?> containerThatWouldServe(ContainerType containerType) {
-    GenericContainer<?> container = containers.get(containerType);
-    if (container != null || !containerType.isAwsService()) {
+  private static Optional<GenericContainer<?>> containerThatWouldServe(ContainerType containerType) {
+    Optional<GenericContainer<?>> container = find(containerType);
+    if (container.isPresent() || !containerType.isAwsService()) {
       return container;
     }
-    return Arrays.stream(ContainerType.values()).filter(ContainerType::isAwsService).map(containers::get).filter(Objects::nonNull).findFirst().orElse(null);
+    return Arrays.stream(ContainerType.values()).filter(ContainerType::isAwsService).flatMap(awsService -> find(awsService).stream()).findFirst();
   }
 
   private static void report(List<RuntimeException> failures) {

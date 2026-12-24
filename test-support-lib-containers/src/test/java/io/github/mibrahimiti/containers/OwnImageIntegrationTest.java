@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
-import java.util.Optional;
 import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
@@ -21,6 +20,7 @@ import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -72,11 +72,11 @@ class OwnImageIntegrationTest {
   void shouldReplaceAKeptContainerThatRunsAnotherImage() {
     DockerContainersManager.init(Older.class);
     PostgreSQLContainer older = ContainerRegistry.getPostgres();
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     DockerContainersManager.init(Older.class);
     assertSame(older, ContainerRegistry.getPostgres());
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     DockerContainersManager.init(Newer.class);
     assertNotSame(older, ContainerRegistry.getPostgres());

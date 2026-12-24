@@ -9,6 +9,7 @@ import org.springframework.test.context.TestContextAnnotationUtils;
 import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDescriptor;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 
@@ -27,6 +28,8 @@ final class SpringTestClasses {
    * the superclasses and enclosing classes. This follows what Spring does in {@code AbstractTestContextBootstrapper}.
    */
   static boolean haveTheListener(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
     AnnotationDescriptor<TestExecutionListeners> declaration = TestContextAnnotationUtils.findAnnotationDescriptor(testClass, TestExecutionListeners.class);
     if (declaration == null) {
       return true;
@@ -52,6 +55,8 @@ final class SpringTestClasses {
    * finds them all, also on a superclass.
    */
   static boolean runWithTheSpringExtension(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
     return MergedAnnotations.from(testClass, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY)
         .stream(ExtendWith.class)
         .anyMatch(extendWith -> Arrays.asList(extendWith.getClassArray(MergedAnnotation.VALUE)).contains(SpringExtension.class));

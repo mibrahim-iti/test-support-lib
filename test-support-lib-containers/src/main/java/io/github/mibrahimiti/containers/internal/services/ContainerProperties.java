@@ -3,6 +3,7 @@ package io.github.mibrahimiti.containers.internal.services;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -29,6 +30,8 @@ public final class ContainerProperties {
    * @return the property names and their values, in a stable order
    */
   public static Map<String, String> of(ContainerType containerType) {
+    Assert.notNull(containerType, "containerType must not be null");
+
     Map<String, String> properties = new LinkedHashMap<>();
     if (containerType.isAwsService()) {
       addAwsService(properties, containerType, ContainerRegistry.getAwsEmulator(containerType));

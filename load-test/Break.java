@@ -17,7 +17,8 @@ public final class Break {
   private static final Map<String, Fault> FAULTS = Map.ofEntries(
       Map.entry("contexts-not-discarded", new Fault("listeners/ContainersTestExecutionListener.java",
           "endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "endedClass.getTestClass();")),
-      Map.entry("fresh-ignored", new Fault("internal/services/DockerContainersManager.java", "if (freshContainers) {", "if (false && freshContainers) {")),
+      Map.entry("fresh-ignored", new Fault("internal/services/DockerContainersManager.java",
+          "freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages)", "typesThatRunAnotherImage(chosenImages)")),
       Map.entry("fresh-keeps-contexts", new Fault("internal/services/KeptApplicationContexts.java",
           "testClass.getKey().markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "testClass.getKey().getTestClass();")),
       Map.entry("fresh-per-class-ignored", new Fault("internal/extensions/JupiterContainersExtension.java", "if (oneInstancePerClass && ",
@@ -32,9 +33,9 @@ public final class Break {
       Map.entry("redis-not-stopped", new Fault("internal/registry/RunningContainers.java", "if (container.isRunning()) {",
           "if (container.isRunning() && !container.getDockerImageName().contains(\"redis\")) {")),
       Map.entry("setting-always-on", new Fault("internal/services/DockerContainersManager.java",
-          "return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);", "return true;")),
+          "return RunningContainers.holdsKeptContainers() || keepContainers == KeepContainers.YES;", "return true;")),
       Map.entry("setting-ignored", new Fault("internal/services/DockerContainersManager.java",
-          "return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);", "return false;")),
+          "return RunningContainers.holdsKeptContainers() || keepContainers == KeepContainers.YES;", "return false;")),
       Map.entry("stubs-stay", new Fault("internal/services/WireMockStubManager.java", "      WireMock.reset();\n", "")));
 
   private Break() {

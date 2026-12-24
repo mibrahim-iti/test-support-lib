@@ -16,6 +16,7 @@ import org.springframework.mock.env.MockEnvironment;
 import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.services.ImageSettings;
 
 class ImageSettingsTest {
@@ -32,20 +33,16 @@ class ImageSettingsTest {
   void shouldFindTheImageOfTheApplicationContext() {
     MockEnvironment environment = new MockEnvironment().withProperty(POSTGRES, "postgres:15.10-alpine");
 
-    assertEquals("postgres:15.10-alpine", ImageSettings.imageOf(ContainerImage.POSTGRES, environment).orElseThrow().asCanonicalNameString());
-    assertTrue(ImageSettings.imageOf(ContainerImage.REDIS, environment).isEmpty());
+    assertEquals("postgres:15.10-alpine", ImageSettings.imageOfApplication(ContainerImage.POSTGRES, environment).orElseThrow().asCanonicalNameString());
+    assertTrue(ImageSettings.imageOfApplication(ContainerImage.REDIS, environment).isEmpty());
   }
 
   @Test
-  void shouldLetTheAnnotationWinOverTheProject() {
-    System.setProperty(POSTGRES, "postgres:15.10-alpine");
+  void shouldTakeTheImageOfTheAnnotation() {
+    DockerImageName chosenImage = ImageSettings.imageOfAnnotation(ContainerImage.POSTGRES, new ImageName("registry.example.com/postgres:17.5"));
 
-    assertEquals("postgres:17.5-alpine", ImageSettings.imageOf(ContainerImage.POSTGRES, "postgres:17.5-alpine", List.of()).asCanonicalNameString());
-  }
-
-  @Test
-  void shouldRejectAnImageOfTheAnnotationWithoutAVersion() {
-    assertThrowsExactly(IllegalStateException.class, () -> ImageSettings.imageOf(ContainerImage.POSTGRES, "postgres", List.of()));
+    assertEquals("registry.example.com/postgres:17.5", chosenImage.asCanonicalNameString());
+    assertTrue(chosenImage.isCompatibleWith(DockerImageName.parse("postgres")), chosenImage + " is not accepted as PostgreSQL");
   }
 
   @ParameterizedTest
@@ -58,7 +55,7 @@ class ImageSettingsTest {
   void shouldTakeTheImageOfTheProject(String image) {
     System.setProperty(POSTGRES, image);
 
-    DockerImageName chosenImage = ImageSettings.imageOf(ContainerImage.POSTGRES, null, List.of());
+    DockerImageName chosenImage = ImageSettings.imageOf(ContainerImage.POSTGRES, List.of());
 
     assertDoesNotThrow(() -> ImageSettings.requireReadable(List.of()));
     assertEquals(image.trim(), chosenImage.asCanonicalNameString());
@@ -68,7 +65,7 @@ class ImageSettingsTest {
   @ParameterizedTest
   @EnumSource(ContainerImage.class)
   void shouldTakeTheImageOfTheLibraryWhenTheProjectHasNone(ContainerImage image) {
-    assertEquals(image.getRepository() + ":" + image.getTag(), ImageSettings.imageOf(image, null, List.of()).asCanonicalNameString());
+    assertEquals(image.getRepository() + ":" + image.getTag(), ImageSettings.imageOf(image, List.of()).asCanonicalNameString());
   }
 
   @ParameterizedTest

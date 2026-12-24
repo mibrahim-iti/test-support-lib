@@ -5,6 +5,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
+import org.springframework.util.Assert;
+
 /**
  * Sets system properties for the running containers and remembers what was there before, so the properties can be put back when the containers stop. Without
  * that, a later test class would still see the addresses of containers that no longer run.
@@ -31,6 +33,8 @@ public final class SystemPropertyRegistry {
   }
 
   public static void set(Map<String, String> properties) {
+    Assert.notNull(properties, "properties must not be null");
+
     properties.forEach((name, value) -> {
       // Only the value from before the first change is the one to go back to
       previousValues.computeIfAbsent(name, key -> Optional.ofNullable(System.getProperty(key)));

@@ -12,7 +12,6 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import java.util.EnumSet;
-import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +31,7 @@ import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExt
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -71,10 +71,10 @@ class KeptContainersIntegrationTest {
   void shouldGoWithTheTestRunWhenAClassHasNoSetting() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
     WireMockContainer container = ContainerRegistry.getWireMock();
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
-    DockerContainersManager.endUse(Optional.empty());
+    DockerContainersManager.endUse(KeepContainers.NOT_SET);
 
     assertTrue(container.isRunning());
   }
@@ -133,12 +133,12 @@ class KeptContainersIntegrationTest {
   @Test
   void shouldRejectAClassThatStopsContainersAfterAnEarlierClassKeptThem() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
 
     WireMockContainer container = ContainerRegistry.getWireMock();
 
-    assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.endUse(Optional.of(false)));
+    assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.endUse(KeepContainers.NO));
 
     // The class is told about its setting, and it leaves nothing in use for the next class
     assertTrue(container.isRunning());
@@ -191,7 +191,7 @@ class KeptContainersIntegrationTest {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
     WireMockContainer container = ContainerRegistry.getWireMock();
 
-    DockerContainersManager.endUse(Optional.empty());
+    DockerContainersManager.endUse(KeepContainers.NOT_SET);
 
     assertFalse(container.isRunning());
   }

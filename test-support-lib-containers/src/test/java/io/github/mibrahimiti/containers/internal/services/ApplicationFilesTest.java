@@ -12,11 +12,14 @@ import java.net.URLClassLoader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.context.ActiveProfiles;
+
+import io.github.mibrahimiti.containers.internal.model.ProfileName;
 
 /**
  * The library reads the files of the application before Spring does, in the order of Spring Boot.
@@ -27,9 +30,13 @@ class ApplicationFilesTest {
   @TempDir
   private Path resources;
 
+  private static List<ProfileName> names(String... profiles) {
+    return Stream.of(profiles).map(ProfileName::new).toList();
+  }
+
   private @Nullable String postgresOf(String... profiles) throws IOException {
     try (URLClassLoader classpath = new URLClassLoader(new URL[] {resources.toUri().toURL()}, null)) {
-      return ApplicationFiles.read(classpath, List.of(profiles), List.of()).getProperty(POSTGRES);
+      return ApplicationFiles.read(classpath, names(profiles), List.of()).getProperty(POSTGRES);
     }
   }
 
@@ -39,12 +46,12 @@ class ApplicationFilesTest {
 
   @Test
   void shouldFindTheProfilesOfATest() throws NoSuchMethodException {
-    assertEquals(List.of("test"), ApplicationFiles.profilesOf(Base.class));
-    assertEquals(List.of("test", "old"), ApplicationFiles.profilesOf(AddsAProfile.class));
-    assertEquals(List.of("test"), ApplicationFiles.profilesOf(HasTheAnnotationOfTheTeam.class));
-    assertEquals(List.of("new"), ApplicationFiles.profilesOf(ReplacesTheProfiles.class));
-    assertEquals(List.of("test"), ApplicationFiles.profilesOf(Base.class.getDeclaredMethod("test")));
-    assertEquals(List.of(), ApplicationFiles.profilesOf(ApplicationFilesTest.class));
+    assertEquals(names("test"), ApplicationFiles.profilesOf(Base.class));
+    assertEquals(names("test", "old"), ApplicationFiles.profilesOf(AddsAProfile.class));
+    assertEquals(names("test"), ApplicationFiles.profilesOf(HasTheAnnotationOfTheTeam.class));
+    assertEquals(names("new"), ApplicationFiles.profilesOf(ReplacesTheProfiles.class));
+    assertEquals(names("test"), ApplicationFiles.profilesOf(Base.class.getDeclaredMethod("test")));
+    assertEquals(names(), ApplicationFiles.profilesOf(ApplicationFilesTest.class));
   }
 
   @Test
@@ -77,7 +84,7 @@ class ApplicationFilesTest {
   @Test
   void shouldReadNothingWithoutAFile() throws IOException {
     assertNull(postgresOf("test"));
-    assertTrue(ApplicationFiles.ofTheTestClasspath(List.of("test")).isEmpty());
+    assertTrue(ApplicationFiles.ofTheTestClasspath(names("test")).isEmpty());
   }
 
   @Test

@@ -3,7 +3,6 @@ package io.github.mibrahimiti.containers.internal.extensions;
 import java.lang.reflect.Method;
 
 import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -14,6 +13,7 @@ import org.junit.jupiter.api.extension.TestInstanceFactoryContext;
 import org.junit.jupiter.api.extension.TestInstancePreConstructCallback;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
+import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
@@ -54,12 +54,8 @@ public class JupiterContainersExtension
     if (!SPRING_IS_PRESENT) {
       return false;
     }
-    for (Class<?> current = testClass; current != null; current = current.isAnnotationPresent(Nested.class) ? current.getEnclosingClass() : null) {
-      if (SpringTestClasses.runWithTheSpringExtension(current)) {
-        return true;
-      }
-    }
-    return false;
+    return SpringTestClasses.runWithTheSpringExtension(testClass)
+        || EnabledContainers.enclosingClassesOfNested(testClass).stream().anyMatch(SpringTestClasses::runWithTheSpringExtension);
   }
 
   /**
@@ -92,6 +88,8 @@ public class JupiterContainersExtension
 
   @Override
   public void afterAll(@NonNull ExtensionContext extensionContext) {
+    Assert.notNull(extensionContext, "extensionContext must not be null");
+
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // A @Nested class leaves the containers to the class around it: they must still run for the nested classes that follow
     if (runsClassLevelContainers(testClass) && !EnabledContainers.isPresentOnEnclosingClass(testClass)) {
@@ -101,6 +99,8 @@ public class JupiterContainersExtension
 
   @Override
   public void afterEach(@NonNull ExtensionContext extensionContext) {
+    Assert.notNull(extensionContext, "extensionContext must not be null");
+
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
     if (!runsClassLevelContainers(testClass) && EnabledContainers.isPresent(extensionContext.getRequiredTestMethod())) {
@@ -112,6 +112,8 @@ public class JupiterContainersExtension
 
   @Override
   public void beforeAll(ExtensionContext extensionContext) {
+    Assert.notNull(extensionContext, "extensionContext must not be null");
+
     Class<?> testClass = extensionContext.getRequiredTestClass();
     rejectUnusableAnnotations(testClass);
 
@@ -127,6 +129,8 @@ public class JupiterContainersExtension
 
   @Override
   public void beforeEach(@NonNull ExtensionContext extensionContext) {
+    Assert.notNull(extensionContext, "extensionContext must not be null");
+
     Class<?> testClass = extensionContext.getRequiredTestClass();
 
     if (isSpringTest(testClass) && hasMethodLevelContainers(testClass)) {
@@ -152,6 +156,9 @@ public class JupiterContainersExtension
    */
   @Override
   public void preConstructTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext extensionContext) {
+    Assert.notNull(factoryContext, "factoryContext must not be null");
+    Assert.notNull(extensionContext, "extensionContext must not be null");
+
     Class<?> testClass = factoryContext.getTestClass();
     boolean oneInstancePerClass = extensionContext.getTestInstanceLifecycle().filter(TestInstance.Lifecycle.PER_CLASS::equals).isPresent();
 

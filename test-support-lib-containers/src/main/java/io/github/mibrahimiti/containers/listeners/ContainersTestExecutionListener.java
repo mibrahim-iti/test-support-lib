@@ -2,17 +2,18 @@ package io.github.mibrahimiti.containers.listeners;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
+import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.KeptApplicationContexts;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
@@ -41,7 +42,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
    * @param unreadable receives the failure when the setting has a value that is neither true nor false. The class then counts as one without a setting, so
    *                   that the use of its containers can end before the failure is reported
    */
-  private static Optional<Boolean> keepContainersSetting(TestContext testContext, List<IllegalStateException> unreadable) {
+  private static KeepContainers keepContainersSetting(TestContext testContext, List<IllegalStateException> unreadable) {
     try {
       if (testContext.hasApplicationContext()) {
         return LibrarySettings.keepContainers(testContext.getApplicationContext().getEnvironment());
@@ -49,7 +50,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
       return LibrarySettings.keepContainers();
     } catch (IllegalStateException failure) {
       unreadable.add(failure);
-      return Optional.empty();
+      return KeepContainers.NOT_SET;
     }
   }
 
@@ -61,6 +62,8 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void afterTestClass(TestContext testContext) {
+    Assert.notNull(testContext, "testContext must not be null");
+
     if (!hasContainers(testContext)) {
       return;
     }
@@ -79,7 +82,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
     // A context holds the addresses of containers that stop here, so it must not be reused from the context cache. Kept containers keep their addresses,
     // and Spring can hand the context to the next test class with the same configuration, until one of those containers is replaced.
     List<IllegalStateException> unreadable = new ArrayList<>();
-    Optional<Boolean> keepContainers = keepContainersSetting(testContext, unreadable);
+    KeepContainers keepContainers = keepContainersSetting(testContext, unreadable);
     boolean containersAreKept = DockerContainersManager.keepsContainers(keepContainers);
     // Every container that ran for the class or one of its nested classes: a context of any of them may have read its address
     Set<ContainerType> containerTypes = RunningContainers.enabledTypes();
@@ -97,6 +100,8 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void afterTestMethod(TestContext testContext) {
+    Assert.notNull(testContext, "testContext must not be null");
+
     // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass
     if (hasContainers(testContext)) {
       WireMockStubManager.removeMethodStubs();
@@ -105,6 +110,8 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void beforeTestClass(TestContext testContext) {
+    Assert.notNull(testContext, "testContext must not be null");
+
     if (hasContainers(testContext)) {
       Class<?> testClass = testContext.getTestClass();
       // A @Nested class can add containers to the ones of the class around it; the ones that run already are left as they are
@@ -115,6 +122,8 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void beforeTestMethod(TestContext testContext) {
+    Assert.notNull(testContext, "testContext must not be null");
+
     // The containers of the class run already: a method can still declare stubs of its own, which last for that method
     if (hasContainers(testContext)) {
       WireMockStubManager.applyMethodStubs(testContext.getTestMethod());

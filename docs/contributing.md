@@ -43,6 +43,13 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
 - New code uses the full line width. Line breaks in existing code stay as they are; a change does not reformat the lines around it.
 - A chain of calls that does not fit on one line gets one call per line.
 - Members are ordered: constants and fields first, then static methods, then instance methods, each group in alphabetical order.
+- A method never returns `null`. When there may be nothing to return, it returns an `Optional` or an empty collection. The one exception is a method of a
+  framework that asks for `null`.
+- A method or constructor does not take an `Optional`. An overload or an enum says the same without a wrapper.
+- A method that other classes can call checks its input first, with `Assert` of Spring: `Assert.notNull(image, "image must not be null")`. A private method
+  relies on that. `CodeRulesTest` checks these three rules for every class of the library.
+- A value with a rule of its own is not passed around as a `String` or an `int`. It gets a record in `internal/model` that checks it when it is created, such
+  as `ImageName` or `ProfileName`. Annotations can only hold plain values, so the class that reads an annotation makes the record.
 - Comments and messages are plain English and say why, not what.
 - Design follows SOLID. A class has one reason to change; adding a container or a service should not mean editing code that is unrelated to it.
 - Only dependencies and images under a free licence.

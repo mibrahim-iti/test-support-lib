@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -10,16 +11,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Nested;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.MergedAnnotation;
 import org.springframework.core.annotation.MergedAnnotations;
+import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
 
 /**
  * Reads the enabling annotations of a test class or test method. Several of them can stand next to each other, for example two shortcut annotations: together
@@ -34,21 +36,40 @@ public final class EnabledContainers {
    * Whether the class or method carries {@link FreshContainers}, directly, through a composed annotation or through a superclass.
    */
   public static boolean asksForFreshContainers(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
     return AnnotatedElementUtils.hasAnnotation(testClassOrMethod, FreshContainers.class);
+  }
+
+  /**
+   * The classes around a {@code @Nested} class, the nearest one first. For any other class the list is empty, also when it is a member of another class.
+   */
+  public static List<Class<?>> enclosingClassesOfNested(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
+    List<Class<?>> enclosingClasses = new ArrayList<>();
+    for (Class<?> current = testClass; current.isAnnotationPresent(Nested.class); current = current.getEnclosingClass()) {
+      enclosingClasses.add(current.getEnclosingClass());
+    }
+    return enclosingClasses;
   }
 
   /**
    * The images that the enabling annotations of the class or method name themselves, as in {@code @EnablePostgres(image = "postgres:15.10-alpine")}. A type
    * without an image is left out.
+   *
+   * @throws IllegalStateException when an image has no version
    */
-  public static Map<ContainerType, String> imagesOf(AnnotatedElement testClassOrMethod) {
-    Map<ContainerType, String> images = new EnumMap<>(ContainerType.class);
+  public static Map<ContainerType, ImageName> imagesOf(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
+    Map<ContainerType, ImageName> images = new EnumMap<>(ContainerType.class);
     // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
     nearestOf(EnablePostgres.class, testClassOrMethod)
         .map(EnablePostgres::image)
         .filter(image -> !image.isEmpty())
         .findFirst()
-        .ifPresent(image -> images.put(ContainerType.POSTGRES, image));
+        .ifPresent(image -> images.put(ContainerType.POSTGRES, imageName(image, testClassOrMethod)));
     return images;
   }
 
@@ -56,11 +77,11 @@ public final class EnabledContainers {
    * The images named for the containers that run while the given class runs. For a {@code @Nested} class its own come first, then the ones of the classes
    * around it.
    */
-  public static Map<ContainerType, String> imagesOfClassAndEnclosingClasses(Class<?> testClass) {
-    Map<ContainerType, String> images = imagesOf(testClass);
-    for (Class<?> enclosing = enclosingClassOfNested(testClass); enclosing != null; enclosing = enclosingClassOfNested(enclosing)) {
-      imagesOf(enclosing).forEach(images::putIfAbsent);
-    }
+  public static Map<ContainerType, ImageName> imagesOfClassAndEnclosingClasses(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
+    Map<ContainerType, ImageName> images = imagesOf(testClass);
+    enclosingClassesOfNested(testClass).forEach(enclosing -> imagesOf(enclosing).forEach(images::putIfAbsent));
     return images;
   }
 
@@ -68,6 +89,8 @@ public final class EnabledContainers {
    * Whether the class or method carries an enabling annotation, directly, through a shortcut annotation or through a superclass.
    */
   public static boolean isPresent(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
     return !annotationsOf(testClassOrMethod).isEmpty();
   }
 
@@ -76,18 +99,17 @@ public final class EnabledContainers {
    * stops them after it.
    */
   public static boolean isPresentOnEnclosingClass(Class<?> testClass) {
-    for (Class<?> enclosing = enclosingClassOfNested(testClass); enclosing != null; enclosing = enclosingClassOfNested(enclosing)) {
-      if (isPresent(enclosing)) {
-        return true;
-      }
-    }
-    return false;
+    Assert.notNull(testClass, "testClass must not be null");
+
+    return enclosingClassesOfNested(testClass).stream().anyMatch(EnabledContainers::isPresent);
   }
 
   /**
    * The container types that the class or method asks for. Without an enabling annotation the set is empty.
    */
   public static Set<ContainerType> typesOf(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
     Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
     for (EnableTestContainers annotation : annotationsOf(testClassOrMethod)) {
       types.addAll(Arrays.asList(annotation.value()));
@@ -99,10 +121,10 @@ public final class EnabledContainers {
    * The container types that run while the given class runs: its own and, for a {@code @Nested} class, the ones of the classes around it.
    */
   public static Set<ContainerType> typesOfClassAndEnclosingClasses(Class<?> testClass) {
+    Assert.notNull(testClass, "testClass must not be null");
+
     Set<ContainerType> types = typesOf(testClass);
-    for (Class<?> enclosing = enclosingClassOfNested(testClass); enclosing != null; enclosing = enclosingClassOfNested(enclosing)) {
-      types.addAll(typesOf(enclosing));
-    }
+    enclosingClassesOfNested(testClass).forEach(enclosing -> types.addAll(typesOf(enclosing)));
     return types;
   }
 
@@ -114,6 +136,14 @@ public final class EnabledContainers {
     return nearestOf(EnableTestContainers.class, testClassOrMethod).toList();
   }
 
+  private static ImageName imageName(String image, AnnotatedElement testClassOrMethod) {
+    try {
+      return new ImageName(image.trim());
+    } catch (IllegalArgumentException e) {
+      throw new IllegalStateException("The annotation on %s cannot be used. %s".formatted(testClassOrMethod, e.getMessage()), e);
+    }
+  }
+
   /**
    * The annotations of the given type at the place that {@link #annotationsOf(AnnotatedElement)} describes.
    */
@@ -122,9 +152,5 @@ public final class EnabledContainers {
     int nearest = annotations.stream(EnableTestContainers.class).mapToInt(MergedAnnotation::getAggregateIndex).min().orElse(0);
 
     return annotations.stream(annotationType).filter(annotation -> annotation.getAggregateIndex() == nearest).map(MergedAnnotation::synthesize);
-  }
-
-  private static @Nullable Class<?> enclosingClassOfNested(Class<?> testClass) {
-    return testClass.isAnnotationPresent(Nested.class) ? testClass.getEnclosingClass() : null;
   }
 }

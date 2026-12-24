@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.annotation.Retention;
@@ -20,6 +21,7 @@ import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 
 /**
@@ -92,13 +94,20 @@ class EnabledContainersTest {
 
   @Test
   void shouldFindTheImageOfTheNearestAnnotation() {
-    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(OlderPostgres.class));
-    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(InheritsOlderPostgres.class));
-    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:15.10-alpine"), EnabledContainers.imagesOf(TeamAnnotation.class));
-    assertEquals(Map.of(ContainerType.POSTGRES, "postgres:17.5-alpine"), EnabledContainers.imagesOf(TeamAnnotationAndOwnImage.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:15.10-alpine")), EnabledContainers.imagesOf(OlderPostgres.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:15.10-alpine")), EnabledContainers.imagesOf(InheritsOlderPostgres.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:15.10-alpine")), EnabledContainers.imagesOf(TeamAnnotation.class));
+    assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:17.5-alpine")), EnabledContainers.imagesOf(TeamAnnotationAndOwnImage.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(TwoShortcuts.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgres.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgresByTheUsualOne.class));
+  }
+
+  @Test
+  void shouldRejectAnImageWithoutAVersion() {
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> EnabledContainers.imagesOf(PostgresWithoutVersion.class));
+
+    assertTrue(failure.getMessage().contains(PostgresWithoutVersion.class.getName()), failure.getMessage());
   }
 
   static class NoAnnotation {
@@ -151,6 +160,10 @@ class EnabledContainersTest {
 
   @EnablePostgres(image = "postgres:15.10-alpine")
   static class OlderPostgres {
+  }
+
+  @EnablePostgres(image = "postgres")
+  static class PostgresWithoutVersion {
   }
 
   static class InheritsOlderPostgres extends OlderPostgres {

@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.util.Assert;
+
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.services.ContainerProperties;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -23,6 +25,8 @@ public final class TestContainersPropertyBuilder {
    *                       {@code @Nested} class has added; a context must not learn their addresses, because nothing ties it to them
    */
   public static Map<String, Object> buildProperties(Set<ContainerType> containerTypes) {
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+
     Map<String, Object> properties = new HashMap<>();
     for (ContainerType containerType : containerTypes) {
       if (ContainerRegistry.isEnabled(containerType)) {
