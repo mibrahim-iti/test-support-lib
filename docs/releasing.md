@@ -45,8 +45,11 @@ What the comparison does not see, so a person has to:
 
 A trial does everything except sending the release: it finds the version, runs the whole build, signs with a throwaway key, packs the bundle and checks it. It
 needs no account and no secrets. It also runs on a pull request that changes the release workflow, its scripts or the poms of the library, together with
-`release/test-next-version.sh`, which changes the library in known ways and looks at the version that comes out, and `release/test-github-release.sh`, which
-tests the last step with stand-ins for Central and GitHub.
+the tests of the scripts:
+
+- `release/test-next-version.sh` changes the library in known ways and looks at the version that comes out.
+- `release/test-github-release.sh` tests the last step with stand-ins for Central and GitHub.
+- `release/test-expiry.sh` tests the reminder below with a stand-in for GitHub.
 
 ## Setting it up, once
 
@@ -77,4 +80,23 @@ Only the owner of the account can do this. Never put one of these values in an i
    | `GPG_PRIVATE_KEY`  | What `gpg --armor --export-secret-keys <ID>` prints, from the first to the last line |
    | `GPG_PASSPHRASE`   | The passphrase of the key                                                            |
 
-The key ends after two years. Extend it with `gpg --edit-key <ID>`, `expire` and `save`, send it to the key server again and replace the secret.
+5. **Dates.** In the settings of the repository, under Secrets and variables, Actions, Variables, add two repository variables with a date such as
+   `2027-12-31`. They are no secrets.
+
+   | Variable                | Value                                                     |
+   |-------------------------|-----------------------------------------------------------|
+   | `CENTRAL_TOKEN_EXPIRES` | The last day of the token                                 |
+   | `GPG_KEY_EXPIRES`       | The last day of the key, as `gpg --list-secret-keys` says |
+
+## Renewing the token and the key
+
+The workflow "Expiry reminder" looks at the two dates every Monday and opens an issue two weeks before one of them. A release warns about the same, and stops
+when a date has passed.
+
+- **Token.** Generate a new one on [central.sonatype.com/usertoken](https://central.sonatype.com/usertoken), replace the secrets `CENTRAL_USERNAME` and
+  `CENTRAL_PASSWORD`, and set `CENTRAL_TOKEN_EXPIRES`.
+- **Key.** Extend it with `gpg --edit-key <ID>`, `expire` and `save`, send it to the key server again, replace the secret `GPG_PRIVATE_KEY`, and set
+  `GPG_KEY_EXPIRES`.
+
+GitHub switches off scheduled workflows in a public repository after 60 days without activity. It sends an e-mail first; one click on the Actions page keeps
+the reminder on.

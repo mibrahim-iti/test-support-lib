@@ -1,0 +1,26 @@
+name: Expiry reminder
+
+# Opens an issue two weeks before the Maven Central token or the signing key ends, because a release fails without them. The dates are variables of the
+# repository, so a new date needs no commit.
+on:
+  schedule:
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  expiry-reminder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Look at the dates
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CENTRAL_TOKEN_EXPIRES: ${{ vars.CENTRAL_TOKEN_EXPIRES }}
+          GPG_KEY_EXPIRES: ${{ vars.GPG_KEY_EXPIRES }}
+        run: release/expiry.sh remind
