@@ -16,6 +16,7 @@ import org.springframework.core.annotation.AnnotationUtils;
 import io.github.mibrahimiti.containers.annotations.EnableArtemis;
 import io.github.mibrahimiti.containers.annotations.EnableCognito;
 import io.github.mibrahimiti.containers.annotations.EnableDynamoDb;
+import io.github.mibrahimiti.containers.annotations.EnableEventBridge;
 import io.github.mibrahimiti.containers.annotations.EnableKinesis;
 import io.github.mibrahimiti.containers.annotations.EnableKms;
 import io.github.mibrahimiti.containers.annotations.EnableLambda;
@@ -42,6 +43,7 @@ class ShortcutAnnotationsTest {
         Arguments.of(EnableArtemis.class, ContainerType.ARTEMIS),
         Arguments.of(EnableCognito.class, ContainerType.COGNITO),
         Arguments.of(EnableDynamoDb.class, ContainerType.DYNAMODB),
+        Arguments.of(EnableEventBridge.class, ContainerType.EVENTBRIDGE),
         Arguments.of(EnableKinesis.class, ContainerType.KINESIS),
         Arguments.of(EnableKms.class, ContainerType.KMS),
         Arguments.of(EnableLambda.class, ContainerType.LAMBDA),

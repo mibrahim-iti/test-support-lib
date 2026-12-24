@@ -18,7 +18,7 @@ Every example says where the build runs it. An example that the build does not r
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
 | Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
-| Call Cognito, Kinesis, KMS, Lambda, STS or the new SES client  | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
+| Call an AWS service that Spring Cloud AWS does not configure   | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
 | Have a key, a queue or a bucket before the application starts  | [Before the application starts](#before-the-application-starts)                            |
 | Stand in for a remote HTTP service                             | [A remote HTTP service](#a-remote-http-service), [Richer stubs](#richer-stubs)             |
 | Check that the application called the remote service           | [Verifying the calls](#verifying-the-calls)                                                |
@@ -499,16 +499,20 @@ In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/
 
 ## AWS services without Spring Cloud AWS
 
-Spring Cloud AWS does not configure STS, Cognito, Kinesis, KMS and Lambda, and for SES it configures only the older `SesClient`, not `SesV2Client`. The
-application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client reads the credentials and the region from
-the system properties that the library sets. Kinesis and KMS come with version 1.1.0, which is not released yet.
+Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda and STS, and for SES it configures only the older `SesClient`, not
+`SesV2Client`. The application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client reads the
+credentials and the region from the system properties that the library sets. EventBridge, Kinesis and KMS come with version 1.1.0, which is not
+released yet.
 
 ```java
 @SpringBootTest
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.SES, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.EVENTBRIDGE, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.SES,
+    ContainerType.SQS, ContainerType.STS})
 class AwsIntegrationTest {
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
+  @Value("${eventbridge.endpoint}")
+  private URI eventBridgeEndpoint;
   @Value("${kinesis.endpoint}")
   private URI kinesisEndpoint;
   @Value("${kms.endpoint}")
@@ -517,6 +521,10 @@ class AwsIntegrationTest {
   private URI lambdaEndpoint;
   @Value("${ses.endpoint}")
   private URI sesEndpoint;
+  @Autowired
+  private SqsAsyncClient sqs;
+  @Autowired
+  private SqsTemplate sqsTemplate;
   @Value("${sts.endpoint}")
   private URI stsEndpoint;
 
@@ -525,6 +533,25 @@ class AwsIntegrationTest {
     try (CognitoIdentityProviderClient cognito = CognitoIdentityProviderClient.builder().endpointOverride(cognitoEndpoint).build()) {
       assertNotNull(cognito.createUserPool(request -> request.poolName("customers")).userPool().id());
     }
+  }
+
+  @Test
+  void eventBridgeShouldDeliverAnEventToAQueue() {
+    String queueUrl = sqs.createQueue(request -> request.queueName("placed-orders")).join().queueUrl();
+    String queueArn = sqs.getQueueAttributes(request -> request.queueUrl(queueUrl).attributeNames(QueueAttributeName.QUEUE_ARN))
+        .join()
+        .attributes()
+        .get(QueueAttributeName.QUEUE_ARN);
+    try (EventBridgeClient eventBridge = EventBridgeClient.builder().endpointOverride(eventBridgeEndpoint).build()) {
+      eventBridge.putRule(request -> request.name("placed-orders").eventPattern("{\"source\": [\"shop\"]}"));
+      eventBridge.putTargets(request -> request.rule("placed-orders").targets(target -> target.id("queue").arn(queueArn)));
+
+      eventBridge.putEvents(request -> request.entries(entry -> entry.source("shop").detailType("order placed").detail("{\"order\": \"order 1\"}")));
+    }
+
+    Optional<Message<String>> received = sqsTemplate.receive("placed-orders", String.class);
+    assertTrue(received.isPresent(), "No event arrived");
+    assertTrue(received.get().getPayload().contains("order 1"), "Unexpected event " + received.get().getPayload());
   }
 
   @Test
@@ -586,8 +613,12 @@ class AwsIntegrationTest {
 }
 ```
 
-The shortcuts are `@EnableCognito`, `@EnableKinesis`, `@EnableKms`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and reading a Lambda
-function works; running one is not tested. Without Spring the endpoint comes from the registry, see [Without Spring](#without-spring).
+The shortcuts are `@EnableCognito`, `@EnableEventBridge`, `@EnableKinesis`, `@EnableKms`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and
+reading a Lambda function works; running one is not tested. Without Spring the endpoint comes from the registry, see
+[Without Spring](#without-spring).
+
+On AWS a queue takes events only when its policy allows EventBridge to send them. The emulator does not check that, so this test passes without the
+policy.
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
 Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/StsShortcutTest.java).
