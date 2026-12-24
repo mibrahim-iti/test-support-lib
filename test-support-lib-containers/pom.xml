@@ -70,6 +70,13 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- For the test with @WebMvcTest -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <!-- JUnit Jupiter -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>

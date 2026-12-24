@@ -24,7 +24,7 @@
     {
       "customType": "regex",
       "description": "The released version of the library that the documents tell people to use",
-      "managerFilePatterns": ["/^README\\.md$/", "/^docs/usage\\.md$/"],
+      "managerFilePatterns": ["/^README\\.md$/", "/^docs/(examples|usage)\\.md$/"],
       "matchStrings": ["<artifactId>test-support-lib-containers</artifactId>\\s*<version>(?<currentValue>[^<]+)</version>"],
       "depNameTemplate": "io.github.mibrahim-iti:test-support-lib-containers",
       "datasourceTemplate": "maven"
@@ -63,7 +63,7 @@
     },
     {
       "description": "The documents follow the released version of the library. A person merges that, once the test of the released version is green",
-      "matchFileNames": ["README.md", "docs/usage.md"],
+      "matchFileNames": ["README.md", "docs/examples.md", "docs/usage.md"],
       "matchPackageNames": ["io.github.mibrahim-iti:test-support-lib-containers"],
       "groupName": "released version",
       "enabled": true,

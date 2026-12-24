@@ -5,22 +5,16 @@ it looks.
 
 Every example says where the build runs it. An example that the build does not run says so.
 
-The types of the library come from three packages:
-
-```java
-import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockStub, @FreshContainers
-import io.github.mibrahimiti.containers.enums.ContainerType;
-import io.github.mibrahimiti.containers.registry.ContainerRegistry;
-```
-
 | I want to                                                      | Example                                                                                    |
 |----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Set the library up and see it work                             | [Before you start](#before-you-start)                                                      |
 | Test a Spring Boot service against a real database             | [A database](#a-database)                                                                  |
 | Start more than one container                                  | [Several containers](#several-containers)                                                  |
 | Start only what one test needs in a service with many backends | [Only some of the backends](#only-some-of-the-backends)                                    |
 | Use a slice test such as `@DataJpaTest`                        | [A slice test](#a-slice-test)                                                              |
 | Put the annotations into one annotation of my team             | [An annotation of your own](#an-annotation-of-your-own)                                    |
 | Share the annotations through a base class                     | [A base class](#a-base-class)                                                              |
+| Use a `TestExecutionListener` of my own                        | [A listener of your own](#a-listener-of-your-own)                                          |
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
 | Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
@@ -32,6 +26,55 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 | Make a long test run faster                                    | [Keeping containers](#keeping-containers)                                                  |
 | Start one class or one method from empty containers            | [Fresh containers](#fresh-containers)                                                      |
 | Understand an error of the library                             | [Messages you may see](#messages-you-may-see)                                              |
+
+## Before you start
+
+You need Java 17 or newer and a running Docker. Then:
+
+**1. Add the library.** It is on Maven Central:
+
+```xml
+<dependency>
+  <groupId>io.github.mibrahim-iti</groupId>
+  <artifactId>test-support-lib-containers</artifactId>
+  <version>1.0.0</version>
+  <scope>test</scope>
+</dependency>
+```
+
+**2. On Spring Boot 3.5, select Testcontainers 2.** With `spring-boot-starter-parent` one property does it; without the parent, see
+[On Spring Boot 3.5](usage.md#on-spring-boot-35). Spring Boot 4 and projects without Spring Boot need nothing here.
+
+```xml
+<properties>
+  <testcontainers.version>2.0.3</testcontainers.version>
+</properties>
+```
+
+**3. Run a first test.** It works in every project, with and without Spring. The first run takes longer, because Docker downloads the image.
+
+```java
+@EnablePostgres
+class FirstContainerTest {
+  @Test
+  void shouldStartAContainer() {
+    assertTrue(ContainerRegistry.getPostgres().isRunning());
+  }
+}
+```
+
+In the build: [`FirstContainerTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/FirstContainerTest.java).
+
+The library brings Testcontainers, the client of WireMock and JUnit. It does not bring what the application itself uses: a test with Spring needs
+`spring-boot-starter-test`, a test with a database its driver, and a test with an AWS service the client of that service.
+
+The types of the library come from these packages:
+
+```java
+import io.github.mibrahimiti.containers.annotations.*;          // @EnableTestContainers, the shortcuts, @WireMockStub, @FreshContainers
+import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.registry.*;             // ContainerRegistry, WireMockRequests
+```
 
 ## A database
 
@@ -148,6 +191,25 @@ class GreetingRepositoryIntegrationTest {
   `spring-boot-starter-test`. The annotations of the library are the same on both.
 - The same holds for `@WebMvcTest`, `@JsonTest`, `@SpringJUnitConfig` and for an annotation of your own that carries one of them.
 
+With `@WebMvcTest` a container usually stands in for the remote service that a controller calls:
+
+```java
+@WebMvcTest(GreetingController.class)
+@EnableWireMock
+@WireMockStub(path = "/api/greeting", status = 503)
+class GreetingControllerTest {
+  @Autowired
+  private MockMvc mockMvc;
+
+  @Test
+  void shouldAnswerWhenTheRemoteServiceIsDown() throws Exception {
+    mockMvc.perform(get("/greeting")).andExpect(status().isOk());
+  }
+}
+```
+
+On Spring Boot 4 it is in `org.springframework.boot.webmvc.test.autoconfigure` and comes with the starter `spring-boot-starter-webmvc-test`.
+
 In the build: `GreetingRepositoryIntegrationTest` of the consumer project
 [`spring-boot-jpa-app`](../consumer-tests/spring-boot-jpa-app), once for
 [Spring Boot 3.5](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-3.5/com/example/consumer/jpa/GreetingRepositoryIntegrationTest.java) and once
@@ -155,7 +217,9 @@ for [Spring Boot 4.2](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4
 library's own [`SliceTestIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/SliceTestIntegrationTest.java) runs
 `@JsonTest` with a WireMock container, and
 [`SpringWithoutBootIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/SpringWithoutBootIntegrationTest.java) runs
-`@SpringJUnitConfig`. `@WebMvcTest` is not run by the build.
+`@SpringJUnitConfig`.
+[`WebMvcSliceIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/WebMvcSliceIntegrationTest.java) runs
+`@WebMvcTest`, on Spring Boot 3.5 only.
 
 ## An annotation of your own
 
@@ -204,6 +268,25 @@ In the build: [`EnabledContainersTest`](../test-support-lib-containers/src/test/
 containers such classes ask for;
 [`SharedContainersCheck`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/SharedContainersCheck.java) is a base class that
 two test classes extend.
+
+## A listener of your own
+
+`@TestExecutionListeners` replaces the listeners of Spring, and the library is one of them. Merge with the defaults, so both run:
+
+```java
+@SpringBootTest
+@EnableWireMock
+@TestExecutionListeners(listeners = ListenerOfTheService.class, mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS)
+class OrderServiceTest {
+}
+```
+
+Where merging is not wanted, name the listener of the library as well:
+`@TestExecutionListeners({ListenerOfTheService.class, ContainersTestExecutionListener.class})`. It is in `io.github.mibrahimiti.containers.listeners`.
+Without one of the two the class fails with a message that says so.
+
+In the build: [`OwnListenerIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/OwnListenerIntegrationTest.java) and
+[`ListenerRegistrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/ListenerRegistrationTest.java).
 
 ## Nested classes
 
@@ -503,9 +586,10 @@ class OrderClientTest {
 }
 ```
 
-Such a stub stays until the class ends, unless the test removes it.
+Such a stub stays until the class ends, unless the test removes it. `WireMock.verify(...)` checks how often a request was made.
 
-Not run by the build.
+In the build:
+[`RicherStubsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/RicherStubsIntegrationTest.java).
 
 ## Verifying the calls
 
@@ -606,10 +690,10 @@ In the build: [`MethodLevelContainersTest`](../consumer-tests/plain-junit/src/te
 class RegistryTest {
   @Test
   void shouldKnowTheContainersOfThisTest() {
-    PostgreSQLContainer postgres = ContainerRegistry.getPostgres();            // getJdbcUrl(), getUsername(), getPassword()
-    GenericContainer<?> redis = ContainerRegistry.getRedis();                    // getHost(), getMappedPort(6379)
-    AwsEmulatorContainer aws = ContainerRegistry.getS3();                       // getEndpoint(), getRegion(), getAccessKey(), getSecretKey()
-    WireMockContainer wireMock = ContainerRegistry.getWireMock();               // getBaseUrl(), getPort()
+    PostgreSQLContainer postgres = ContainerRegistry.getPostgres(); // getJdbcUrl(), getUsername(), getPassword()
+    GenericContainer<?> redis = ContainerRegistry.getRedis();       // getHost(), getMappedPort(6379)
+    AwsEmulatorContainer aws = ContainerRegistry.getS3();           // getEndpoint(), getRegion(), getAccessKey(), getSecretKey()
+    WireMockContainer wireMock = ContainerRegistry.getWireMock();   // getBaseUrl(), getPort()
 
     assertTrue(ContainerRegistry.isEnabled(ContainerType.POSTGRES));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.ARTEMIS));
@@ -621,10 +705,10 @@ class RegistryTest {
 - There is one method per AWS service, such as `getSqs()` and `getSts()`. They all return the same emulator container.
 - `getRedis()` and `getValkey()` return the `GenericContainer` of Testcontainers. `get(ContainerType)` returns the container of any type.
 - `AwsEmulatorContainer` and `WireMockContainer` are in `io.github.mibrahimiti.containers.common`.
+- `ContainerNotEnabledException` is in `io.github.mibrahimiti.containers.exceptions`.
 
-In the build: [`ClassLevelContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ClassLevelContainersTest.java) and
-[`AwsServicesIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/AwsServicesIntegrationTest.java) use these methods.
-The class above is not a test of the build.
+In the build: [`RegistryTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/RegistryTest.java) and, for every AWS service,
+[`AwsServicesIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/AwsServicesIntegrationTest.java).
 
 ## Keeping containers
 
