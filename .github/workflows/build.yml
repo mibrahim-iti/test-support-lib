@@ -119,7 +119,7 @@ jobs:
       # A setting on the command line has to reach the tests, which Gradle does not do by itself
       - name: Test a Gradle project with kept containers
         working-directory: consumer-tests/gradle
-        run: ./gradlew :plain-junit:test --console=plain -Dtest-support-lib.keep-containers=true -Dexpect.kept=true
+        run: ./gradlew :plain-junit:test --console=plain -Dtest-support-lib.keep-containers=true -PexpectKept=true
 
       # The lowest version that docs/usage.md names. It needs Java 17, which the machines of GitHub have, and it cannot read the project for Spring Boot 4
       - name: Test the Gradle projects with Gradle 7.6.4
@@ -130,7 +130,7 @@ jobs:
           sed -i -e 's/gradle-[0-9.]*-bin/gradle-7.6.4-bin/' -e "s/^distributionSha256Sum=.*/distributionSha256Sum=$CHECKSUM/" gradle/wrapper/gradle-wrapper.properties
           export JAVA_HOME="$JAVA_HOME_17_X64"
           ./gradlew --version | grep 'Gradle 7.6.4'
-          ./gradlew --configure-on-demand :plain-junit:test :plain-junit-5:test :spring-boot-3.5:test --continue --console=plain
+          ./gradlew --configure-on-demand :plain-junit:test :plain-junit-5:test :spring-boot-3.5:test :spring-boot-3.5-platform:test --continue --console=plain
 
       - name: Upload test reports
         if: failure()

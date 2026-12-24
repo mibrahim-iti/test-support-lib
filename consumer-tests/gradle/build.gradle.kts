@@ -2,9 +2,10 @@
 subprojects {
   tasks.withType<Test>().configureEach {
     useJUnitPlatform()
-    // Gradle does not hand the -D of the command line to the tests by itself. "expect." tells the tests what a run is meant to do
+    // Gradle does not hand the -D of the command line to the tests by itself
     systemProperties(providers.systemPropertiesPrefixedBy("test-support-lib.").get())
-    systemProperties(providers.systemPropertiesPrefixedBy("expect.").get())
+    // What the run is meant to do. It comes in another way than the settings, so that settings which do not arrive fail the tests
+    systemProperty("expect.kept", providers.gradleProperty("expectKept").getOrElse("false"))
     // The files of the project do not say whether the containers start, so the tests run every time
     outputs.upToDateWhen { false }
     testLogging { events("passed", "skipped", "failed") }
