@@ -48,8 +48,11 @@ public final class EnabledContainers {
     Assert.notNull(testClass, "testClass must not be null");
 
     List<Class<?>> enclosingClasses = new ArrayList<>();
-    for (Class<?> current = testClass; current.isAnnotationPresent(Nested.class); current = current.getEnclosingClass()) {
-      enclosingClasses.add(current.getEnclosingClass());
+    Class<?> current = testClass;
+    // A class can carry @Nested by mistake and have no class around it. JUnit runs it all the same
+    while (current.isAnnotationPresent(Nested.class) && current.getEnclosingClass() != null) {
+      current = current.getEnclosingClass();
+      enclosingClasses.add(current);
     }
     return enclosingClasses;
   }

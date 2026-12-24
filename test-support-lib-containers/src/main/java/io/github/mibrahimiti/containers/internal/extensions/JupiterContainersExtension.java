@@ -2,7 +2,6 @@ package io.github.mibrahimiti.containers.internal.extensions;
 
 import java.lang.reflect.Method;
 
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
@@ -87,7 +86,7 @@ public class JupiterContainersExtension
   }
 
   @Override
-  public void afterAll(@NonNull ExtensionContext extensionContext) {
+  public void afterAll(ExtensionContext extensionContext) {
     Assert.notNull(extensionContext, "extensionContext must not be null");
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
@@ -98,7 +97,7 @@ public class JupiterContainersExtension
   }
 
   @Override
-  public void afterEach(@NonNull ExtensionContext extensionContext) {
+  public void afterEach(ExtensionContext extensionContext) {
     Assert.notNull(extensionContext, "extensionContext must not be null");
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
@@ -128,7 +127,7 @@ public class JupiterContainersExtension
   }
 
   @Override
-  public void beforeEach(@NonNull ExtensionContext extensionContext) {
+  public void beforeEach(ExtensionContext extensionContext) {
     Assert.notNull(extensionContext, "extensionContext must not be null");
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
