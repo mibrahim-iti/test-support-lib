@@ -27,6 +27,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 21  | [The public names before the first release](0021-public-names-before-the-first-release.md)                |
 | 22  | [A project can choose its image versions](0022-a-project-chooses-its-images.md)                           |
 | 23  | [The shortcut annotations are grouped by kind](0023-annotation-packages.md)                               |
+| 24  | [Kafka runs from the native image, and its annotation has a longer name](0024-kafka-and-its-name.md)      |
 
 ## Adding a record
 

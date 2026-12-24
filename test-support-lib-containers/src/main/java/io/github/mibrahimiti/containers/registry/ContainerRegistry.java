@@ -3,6 +3,7 @@ package io.github.mibrahimiti.containers.registry;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
@@ -62,6 +63,10 @@ public final class ContainerRegistry {
 
   public static AwsEmulatorContainer getEventBridge() {
     return getAwsEmulator(ContainerType.EVENTBRIDGE);
+  }
+
+  public static KafkaContainer getKafka() {
+    return (KafkaContainer) get(ContainerType.KAFKA);
   }
 
   public static AwsEmulatorContainer getKinesis() {

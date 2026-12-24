@@ -51,6 +51,7 @@ public final class DockerContainersManager {
     Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);
 
     NEW_CONTAINERS.put(ContainerType.ARTEMIS, CommonTestContainers::artemis);
+    NEW_CONTAINERS.put(ContainerType.KAFKA, CommonTestContainers::kafka);
     NEW_CONTAINERS.put(ContainerType.POSTGRES, CommonTestContainers::postgres);
     NEW_CONTAINERS.put(ContainerType.REDIS, CommonTestContainers::redis);
     NEW_CONTAINERS.put(ContainerType.VALKEY, CommonTestContainers::valkey);

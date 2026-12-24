@@ -83,6 +83,7 @@ class OrderServiceTest {
 | `REDIS`           | `@EnableRedis`          | Redis            |
 | `VALKEY`          | `@EnableValkey`         | Valkey           |
 | `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis |
+| `KAFKA`           | `@EnableKafkaContainer` | Apache Kafka     |
 | `WIREMOCK`        | `@EnableWireMock`       | WireMock         |
 | `DYNAMODB`        | `@EnableDynamoDb`       | The AWS emulator |
 | `SQS`             | `@EnableSqs`            | The AWS emulator |
@@ -99,7 +100,10 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+`KAFKA`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+
+The annotation for Kafka is not called `@EnableKafka`, because Spring for Apache Kafka has one with that name. Spring's annotation switches on
+`@KafkaListener` and starts no broker.
 
 Rules:
 
@@ -186,8 +190,8 @@ On a plain JUnit class the annotations can also stand on single methods. The con
 
 ### The registry
 
-`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getArtemis()`, `getWireMock()`, and for the AWS
-services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()`,
+`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getArtemis()`, `getKafka()`, `getWireMock()`, and
+for the AWS services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()`,
 `getEventBridge()`, `getKinesis()`, `getKms()`, `getLambda()` and `getStepFunctions()`. The AWS methods all return the same `AwsEmulatorContainer`,
 which gives the endpoint, the region and the credentials.
 
@@ -261,8 +265,8 @@ With the setting:
 
 What the tests of the service have to take care of:
 
-- Data stays. Rows, queue messages, buckets and cache keys of one class are there for the next one, so tests clean up after themselves, use names of
-  their own, or ask for fresh containers.
+- Data stays. Rows, queue messages, topics with their consumer groups, buckets and cache keys of one class are there for the next one, so tests clean up
+  after themselves, use names of their own, or ask for fresh containers.
 - A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
   runs.
 - `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
@@ -326,6 +330,7 @@ the active profile, `application.yaml`, `test-support-lib.yml`, the version of t
 | `test-support-lib.images.redis`        | `REDIS`           |
 | `test-support-lib.images.valkey`       | `VALKEY`          |
 | `test-support-lib.images.artemis`      | `ARTEMIS`         |
+| `test-support-lib.images.kafka`        | `KAFKA`           |
 | `test-support-lib.images.wiremock`     | `WIREMOCK`        |
 | `test-support-lib.images.aws-emulator` | Every AWS service |
 
@@ -335,7 +340,8 @@ the active profile, `application.yaml`, `test-support-lib.yml`, the version of t
 - The value is the whole image with its version, so it can also come from the registry of a company: `registry.example.com/team/postgres:15.10`.
   An image without a version is refused, because Docker would take the newest one.
 - The library is tested with the versions in the README. Another version usually works, and whether it does is up to the project that chooses it. For
-  `aws-emulator` that means another version of Floci; other emulators are not supported.
+  `aws-emulator` that means another version of Floci; other emulators are not supported. For `kafka` it means `apache/kafka-native` or `apache/kafka`;
+  the image of Confluent starts in another way.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
@@ -351,7 +357,7 @@ Version 2.0.0, which is not released yet, moves the shortcut annotations into pa
 | `cache`                                                      | `@EnableRedis`, `@EnableValkey`              |
 | `database`                                                   | `@EnablePostgres`                            |
 | `http`                                                       | `@EnableWireMock`, `@WireMockStub`           |
-| `messaging`                                                  | `@EnableArtemis`                             |
+| `messaging`                                                  | `@EnableArtemis`, `@EnableKafkaContainer`    |
 
 An IDE finds the new imports by itself. On the command line, this changes them in every Java file below `src`. It leaves an import of the whole package,
 `annotations.*`, as it is:
@@ -378,6 +384,7 @@ back to what they were before.
 | PostgreSQL        | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
 | Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`                                                                     |
 | Artemis           | `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, host and port    |
+| Kafka             | `spring.kafka.bootstrap-servers`                                                                                       |
 | WireMock          | `wiremock.server.port`, `wiremock.server.base-url`                                                                     |
 | Each AWS service  | `spring.cloud.aws.<service>.endpoint`, `<service>.endpoint`, `<service>.region`                                        |
 | S3 in addition    | `spring.cloud.aws.s3.path-style-access-enabled`                                                                        |

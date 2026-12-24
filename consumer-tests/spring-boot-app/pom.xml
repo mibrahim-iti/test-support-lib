@@ -151,6 +151,12 @@
           </dependency>
         </dependencies>
       </dependencyManagement>
+      <dependencies>
+        <dependency>
+          <groupId>org.springframework.kafka</groupId>
+          <artifactId>spring-kafka</artifactId>
+        </dependency>
+      </dependencies>
     </profile>
 
     <profile>
@@ -174,6 +180,13 @@
           </dependency>
         </dependencies>
       </dependencyManagement>
+      <dependencies>
+        <!-- Since Spring Boot 4 the configuration of Kafka comes with this starter -->
+        <dependency>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+      </dependencies>
     </profile>
   </profiles>
 </project>

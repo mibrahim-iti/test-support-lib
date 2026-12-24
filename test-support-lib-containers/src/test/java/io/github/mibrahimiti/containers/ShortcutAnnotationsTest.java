@@ -34,6 +34,7 @@ import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableKafkaContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
@@ -46,6 +47,7 @@ class ShortcutAnnotationsTest {
         Arguments.of(EnableCognito.class, ContainerType.COGNITO),
         Arguments.of(EnableDynamoDb.class, ContainerType.DYNAMODB),
         Arguments.of(EnableEventBridge.class, ContainerType.EVENTBRIDGE),
+        Arguments.of(EnableKafkaContainer.class, ContainerType.KAFKA),
         Arguments.of(EnableKinesis.class, ContainerType.KINESIS),
         Arguments.of(EnableKms.class, ContainerType.KMS),
         Arguments.of(EnableLambda.class, ContainerType.LAMBDA),

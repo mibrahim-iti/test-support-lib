@@ -16,6 +16,7 @@
 
   <properties>
     <aws-sdk.version>2.44.8</aws-sdk.version>
+    <kafka.version>4.4.0</kafka.version>
     <postgresql.version>42.7.15</postgresql.version>
   </properties>
 
@@ -41,6 +42,12 @@
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.kafka</groupId>
+      <artifactId>kafka-clients</artifactId>
+      <version>${kafka.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>

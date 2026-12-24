@@ -5,6 +5,7 @@ import java.time.Duration;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -32,6 +33,16 @@ public final class CommonTestContainers {
     Assert.notNull(image, "image must not be null");
 
     return new AwsEmulatorContainer(image);
+  }
+
+  @SuppressWarnings("resource")
+  public static KafkaContainer kafka(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
+    // Testcontainers prepares the other internal topics for a single broker. Without these two, a share group would wait for three brokers
+    return new KafkaContainer(image)
+        .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
+        .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
   }
 
   @SuppressWarnings("resource")

@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.mibrahim-iti/test-support-lib-containers)](https://central.sonatype.com/artifact/io.github.mibrahim-iti/test-support-lib-containers)
 
 A library that starts the containers an integration test needs, announces them to the application and cleans up afterwards. One annotation covers
-PostgreSQL, Redis, Valkey, Artemis, WireMock and fourteen AWS services, on Spring Boot test classes and on plain JUnit classes.
+PostgreSQL, Redis, Valkey, Artemis, Kafka, WireMock and fourteen AWS services, on Spring Boot test classes and on plain JUnit classes.
 
 ## Features
 
@@ -88,6 +88,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.0`                   |
 | `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.2`            |
 | `ARTEMIS`         | `@EnableArtemis`        | `apache/activemq-artemis:2.44.0` |
+| `KAFKA`           | `@EnableKafkaContainer` | `apache/kafka-native:4.4.0`      |
 | `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.2`       |
 | `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.4.0`              |
 | `SQS`             | `@EnableSqs`            | `floci/floci:2.4.0`              |
@@ -104,7 +105,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.4.0`              |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.4.0`              |
 
-`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+`KAFKA`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
