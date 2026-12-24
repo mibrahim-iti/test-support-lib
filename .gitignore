@@ -1,6 +1,10 @@
 # Maven
 **/target/
 
+# Gradle
+.gradle/
+consumer-tests/gradle/**/build/
+
 # IntelliJ IDEA
 .idea
 *.iml
@@ -33,6 +37,9 @@
 *.zip
 *.tar.gz
 *.rar
+
+# The Gradle wrapper belongs into the repository
+!consumer-tests/gradle/gradle/wrapper/gradle-wrapper.jar
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*

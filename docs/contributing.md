@@ -10,6 +10,7 @@ mvn install -DskipTests                       # put the library into the local M
 mvn --file consumer-tests/pom.xml verify      # the consumer projects on Spring Boot 3.5 and JUnit 5, with and without spring-boot-starter-parent
 mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2   # and on Spring Boot 4.2 and JUnit 6
 mvn --file consumer-tests/pom.xml verify -Dtest-support-lib.keep-containers=true -Dexpect.kept=true   # the same tests with kept containers
+(cd consumer-tests/gradle && ./gradlew test)  # the projects that Gradle builds
 ```
 
 `expect.kept` is not a setting of the library. It tells the consumer tests and the load test what the run is meant to do, so that a setting which does
@@ -30,6 +31,7 @@ with the lowest JUnit version the library supports, add `-Djunit.version=5.12.2`
 | Architectures   | CI                        | amd64 and arm64                                                   |
 | Versions        | CI                        | Java 17 with JUnit 5.12 and the latest 5, Java 25 with JUnit 6    |
 | Consumers       | CI                        | Spring Boot 3.5 and 4.2, and a project without Spring Boot        |
+| Gradle          | CI                        | The same three with Gradle 9, and all but Spring Boot 4 with 7.6  |
 
 SpotBugs looks at the compiled classes of the library, not at the tests. It is strict: for example it rejects a method that throws a plain
 `RuntimeException`.
@@ -122,6 +124,7 @@ updates as pull requests. The arm64 job shows whether the new image exists for b
 - `main` is protected: changes arrive through a pull request, and the checks `verify`, `verify-arm64`, `verify-java-17`, `consumer-boot-3.5` and
   `consumer-boot-4.2` must pass. The rule names the jobs, so a job that gets another name, for example for a new Spring Boot version, has to be renamed
   in the rule as well. The load test is not required, because it runs only for some changes and a pull request without it could never be merged.
+  `consumer-gradle` is not in the rule either, so look at it before you merge.
 - A new element of a public annotation gets a default value; without one it breaks every use of the annotation.
 - The description has the sections Summary, Changes, Behaviour changes and Tests. A change in behaviour is always named, also a small one.
 - A new feature gets a test in the library, a case in the consumer projects, with and without Spring, and an example in [`docs/examples.md`](examples.md).

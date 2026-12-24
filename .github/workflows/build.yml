@@ -85,6 +85,70 @@ jobs:
           path: ~/.m2/repository
           key: ${{ steps.maven.outputs.cache-key }}
 
+  # The same for projects that Gradle builds. They prove the instructions for Gradle in docs/usage.md
+  consumer-gradle:
+    name: consumer-gradle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
+        with:
+          java-version: "25"
+          cache: library
+
+      - name: Restore the downloads of Gradle
+        id: gradle
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('consumer-tests/gradle/**/*.gradle*', 'consumer-tests/gradle/gradle/wrapper/gradle-wrapper.properties', '**/pom.xml') }}
+          restore-keys: gradle-
+
+      - name: Install the library
+        run: mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+
+      - name: Test the Gradle projects
+        working-directory: consumer-tests/gradle
+        run: ./gradlew test --continue --console=plain
+
+      # A setting on the command line has to reach the tests, which Gradle does not do by itself
+      - name: Test a Gradle project with kept containers
+        working-directory: consumer-tests/gradle
+        run: ./gradlew :plain-junit:test --console=plain -Dtest-support-lib.keep-containers=true -PexpectKept=true
+
+      # The lowest version that docs/usage.md names. It needs Java 17, which the machines of GitHub have, and it cannot read the project for Spring Boot 4
+      - name: Test the Gradle projects with Gradle 7.6.4
+        working-directory: consumer-tests/gradle
+        env:
+          CHECKSUM: bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1
+        run: |
+          sed -i -e 's/gradle-[0-9.]*-bin/gradle-7.6.4-bin/' -e "s/^distributionSha256Sum=.*/distributionSha256Sum=$CHECKSUM/" gradle/wrapper/gradle-wrapper.properties
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          ./gradlew --version | grep 'Gradle 7.6.4'
+          ./gradlew --configure-on-demand :plain-junit:test :plain-junit-5:test :spring-boot-3.5:test :spring-boot-3.5-platform:test --continue --console=plain
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-reports-consumer-gradle
+          path: "consumer-tests/gradle/*/build/test-results/"
+          if-no-files-found: ignore
+
+      - name: Save the downloads of Gradle
+        if: github.ref == 'refs/heads/main' && steps.gradle.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
+
   # Uses the library the way a service does: installed into the local Maven repository and pulled in as a dependency by a separate project
   consumer:
     name: consumer-boot-${{ matrix.boot }}
