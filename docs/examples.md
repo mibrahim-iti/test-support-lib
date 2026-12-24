@@ -511,6 +511,7 @@ class KafkaIntegrationTest {
 
 - **A listener that misses the first message.** A new consumer group reads only what arrives after it has joined. The library does not change that, because
   the application may rely on it. A test sets `spring.kafka.consumer.auto-offset-reset: earliest` when it sends before the listener is ready.
+- **Lazy beans.** With [lazy initialisation](#only-some-of-the-backends) a listener does not start by itself. Mark its bean with `@Lazy(false)`.
 - **On Spring Boot 4** the application needs `spring-boot-starter-kafka`; on Spring Boot 3.5 `spring-kafka` is enough.
 - **Or `@EmbeddedKafka` of Spring?** It needs no Docker and is enough for a Spring project that only wants to see its listener at work. The container runs the
   version you choose, works without Spring and stands next to the other annotations.
@@ -529,7 +530,9 @@ class KafkaTest {
 ```
 
 In the build: [`KafkaIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KafkaIntegrationTest.java) and, without
-Spring, [`KafkaTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/KafkaTest.java). A listener is not run by the build.
+Spring, [`KafkaTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/KafkaTest.java).
+[`KafkaListenerIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KafkaListenerIntegrationTest.java) runs a
+`@KafkaListener`.
 
 ## AWS services
 

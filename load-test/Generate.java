@@ -132,20 +132,24 @@ public final class Generate {
       }
       """;
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
-  private static final Map<String, String> SHORTCUTS = Map.of(
-      "ARTEMIS", "EnableArtemis",
-      "KAFKA", "EnableKafkaContainer",
-      "MYSQL", "EnableMySql",
-      "POSTGRES", "EnablePostgres",
-      "REDIS", "EnableRedis",
-      "S3", "EnableS3",
-      "SQS", "EnableSqs",
-      "STS", "EnableSts",
-      "VALKEY", "EnableValkey",
-      "WIREMOCK", "EnableWireMock");
-  // The containers that take longest to start or need the most memory appear once; the others twice
+  private static final Map<String, String> SHORTCUTS = Map.ofEntries(
+      Map.entry("ARTEMIS", "EnableArtemis"),
+      Map.entry("EVENTBRIDGE", "EnableEventBridge"),
+      Map.entry("KAFKA", "EnableKafkaContainer"),
+      Map.entry("KINESIS", "EnableKinesis"),
+      Map.entry("KMS", "EnableKms"),
+      Map.entry("MYSQL", "EnableMySql"),
+      Map.entry("POSTGRES", "EnablePostgres"),
+      Map.entry("REDIS", "EnableRedis"),
+      Map.entry("S3", "EnableS3"),
+      Map.entry("SQS", "EnableSqs"),
+      Map.entry("STEP_FUNCTIONS", "EnableStepFunctions"),
+      Map.entry("STS", "EnableSts"),
+      Map.entry("VALKEY", "EnableValkey"),
+      Map.entry("WIREMOCK", "EnableWireMock"));
+  // The containers that take longest to start or need the most memory appear once, and so do most AWS services, which share one container; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
-      "S3", "S3", "STS", "STS", "ARTEMIS", "KAFKA", "MYSQL");
+      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", "MYSQL");
   private static final String WIREMOCK_TESTS = """
 
         @Test
