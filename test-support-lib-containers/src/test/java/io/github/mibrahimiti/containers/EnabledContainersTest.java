@@ -57,6 +57,13 @@ class EnabledContainersTest {
   }
 
   @Test
+  void shouldFindNoClassAroundATopLevelClassThatIsMarkedAsNested() {
+    assertTrue(EnabledContainers.enclosingClassesOfNested(NestedByMistake.class).isEmpty());
+    assertFalse(EnabledContainers.isPresentOnEnclosingClass(NestedByMistake.class));
+    assertEquals(EnumSet.of(ContainerType.POSTGRES), EnabledContainers.typesOfClassAndEnclosingClasses(NestedByMistake.class));
+  }
+
+  @Test
   void shouldFindNothingWithoutAnnotation() throws NoSuchMethodException {
     assertFalse(EnabledContainers.isPresent(NoAnnotation.class));
     assertFalse(EnabledContainers.isPresent(NoAnnotation.class.getDeclaredMethod("methodWithoutAnnotation")));
@@ -195,4 +202,9 @@ class EnabledContainersTest {
   @EnablePostgres
   static class DirectAndShortcut {
   }
+}
+
+@Nested
+@EnablePostgres
+class NestedByMistake {
 }

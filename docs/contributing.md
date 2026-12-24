@@ -47,7 +47,8 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
   framework that asks for `null`.
 - A method or constructor does not take an `Optional`. An overload or an enum says the same without a wrapper.
 - A method that other classes can call checks its input first, with `Assert` of Spring: `Assert.notNull(image, "image must not be null")`. A private method
-  relies on that. `CodeRulesTest` checks these three rules for every class of the library.
+  relies on that. `CodeRulesTest` checks these three rules for every class of the library, and that every package has a
+  `package-info.java` with `@NullMarked`.
 - A value with a rule of its own is not passed around as a `String` or an `int`. It gets a record in `internal/model` that checks it when it is created, such
   as `ImageName` or `ProfileName`. Annotations can only hold plain values, so the class that reads an annotation makes the record.
 - Comments and messages are plain English and say why, not what.

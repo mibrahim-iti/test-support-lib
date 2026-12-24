@@ -88,6 +88,13 @@ class ApplicationFilesTest {
   }
 
   @Test
+  void shouldTakeADocumentWithAnEmptyCondition() throws IOException {
+    write("application.yaml", "spring.config.activate.on-profile:", POSTGRES + ": postgres:17.5-alpine");
+
+    assertEquals("postgres:17.5-alpine", postgresOf());
+  }
+
+  @Test
   void shouldTakeADocumentOnlyWhenItsConditionHolds() throws IOException {
     write("application.yaml", POSTGRES + ": postgres:17.5-alpine", "---",
         "spring.config.activate.on-profile: old & !new", POSTGRES + ": postgres:15.10-alpine", "---",

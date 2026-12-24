@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -27,8 +28,8 @@ import org.springframework.test.context.ContextCustomizerFactory;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 
 /**
- * The rules of the code that no compiler checks: a method refuses {@code null}, never returns it, and takes no {@link Optional}. The test finds the classes of
- * the library itself, so new code follows the rules or fails here.
+ * The rules of the code that no compiler checks: a method refuses {@code null}, never returns it, and takes no {@link Optional}, and every package says so to
+ * tools with {@link NullMarked}. The test finds the classes of the library itself, so new code follows the rules or fails here.
  */
 class CodeRulesTest {
   private static Stream<Class<?>> classes() throws IOException, URISyntaxException {
@@ -85,6 +86,15 @@ class CodeRulesTest {
         .filter(executable -> !(executable.getDeclaringClass().isEnum() && executable.getName().equals("valueOf")))
         .filter(executable -> !executable.getName().equals("equals") && !executable.getName().equals("customizeContext"))
         .filter(executable -> !Throwable.class.isAssignableFrom(executable.getDeclaringClass()));
+  }
+
+  /**
+   * Without the annotation on its package, an IDE, a null checker or Kotlin cannot know that a method neither takes nor returns {@code null}.
+   */
+  @ParameterizedTest
+  @MethodSource("classes")
+  void shouldBeInANullMarkedPackage(Class<?> type) {
+    assertTrue(type.getPackage().isAnnotationPresent(NullMarked.class), "Add a package-info.java with @NullMarked: " + type.getPackageName());
   }
 
   @ParameterizedTest

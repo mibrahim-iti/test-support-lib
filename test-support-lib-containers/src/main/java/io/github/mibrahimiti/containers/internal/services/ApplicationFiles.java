@@ -100,11 +100,9 @@ final class ApplicationFiles {
     if (document.stringPropertyNames().stream().anyMatch(name -> name.startsWith(CONDITION) && !name.equals(CONDITION_ON_PROFILE))) {
       return false;
     }
-    if (!document.containsKey(CONDITION_ON_PROFILE)) {
-      return true;
-    }
-    String[] expressions = StringUtils.commaDelimitedListToStringArray(document.getProperty(CONDITION_ON_PROFILE));
-    return Profiles.of(expressions).matches(profile -> profiles.contains(new ProfileName(profile)));
+    String[] expressions = StringUtils.tokenizeToStringArray(document.getProperty(CONDITION_ON_PROFILE, ""), ",");
+    // An empty condition holds, as in Spring Boot
+    return expressions.length == 0 || Profiles.of(expressions).matches(profile -> profiles.contains(new ProfileName(profile)));
   }
 
   private static List<ProfileName> fromSystem(String property, String environmentVariable) {
