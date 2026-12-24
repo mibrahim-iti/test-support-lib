@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
@@ -15,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mail.MailSender;
+import org.springframework.mail.SimpleMailMessage;
 import org.springframework.messaging.Message;
 
 import io.awspring.cloud.s3.S3Template;
@@ -31,6 +34,7 @@ import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
+import software.amazon.awssdk.services.ses.SesClient;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sns.SnsClient;
 import software.amazon.awssdk.services.ssm.SsmClient;
@@ -38,8 +42,8 @@ import software.amazon.awssdk.services.ssm.model.ParameterType;
 import software.amazon.awssdk.services.sts.StsClient;
 
 /**
- * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, Lambda, SES
- * and STS, which Spring Cloud AWS does not configure here, the application reads the endpoint from a property and builds the client itself.
+ * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, Lambda,
+ * STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and builds the client itself.
  */
 @SpringBootTest
 @EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.LAMBDA, ContainerType.PARAMETER_STORE, ContainerType.S3,
@@ -52,9 +56,13 @@ class AwsIntegrationTest {
   @Value("${lambda.endpoint}")
   private URI lambdaEndpoint;
   @Autowired
+  private MailSender mailSender;
+  @Autowired
   private S3Template s3Template;
   @Autowired
   private SecretsManagerClient secretsManager;
+  @Autowired
+  private SesClient ses;
   @Value("${ses.endpoint}")
   private URI sesEndpoint;
   @Autowired
@@ -119,11 +127,27 @@ class AwsIntegrationTest {
   }
 
   @Test
-  void sesShouldSendAnEmail() {
-    try (SesV2Client ses = SesV2Client.builder().endpointOverride(sesEndpoint).build()) {
-      ses.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
+  void sesShouldSendAnEmail() throws IOException {
+    ses.verifyEmailIdentity(request -> request.emailAddress("shop@example.com"));
+    SimpleMailMessage mail = new SimpleMailMessage();
+    mail.setFrom("shop@example.com");
+    mail.setTo("customer@example.com");
+    mail.setSubject("Your order");
+    mail.setText("Order 1 is on its way");
 
-      assertNotNull(ses.sendEmail(request -> request
+    mailSender.send(mail);
+
+    try (InputStream sentMails = sesEndpoint.resolve("/_aws/ses?email=shop@example.com").toURL().openStream()) {
+      assertTrue(new String(sentMails.readAllBytes(), StandardCharsets.UTF_8).contains("Order 1 is on its way"), "The mail did not arrive");
+    }
+  }
+
+  @Test
+  void sesV2ShouldSendAnEmail() {
+    try (SesV2Client sesV2 = SesV2Client.builder().endpointOverride(sesEndpoint).build()) {
+      sesV2.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
+
+      assertNotNull(sesV2.sendEmail(request -> request
           .fromEmailAddress("sender@example.com")
           .destination(destination -> destination.toAddresses("receiver@example.com"))
           .content(content -> content.simple(message -> message
