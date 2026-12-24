@@ -33,6 +33,8 @@ import software.amazon.awssdk.services.dynamodb.model.BillingMode;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
+import software.amazon.awssdk.services.kinesis.KinesisClient;
+import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
 import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
@@ -44,18 +46,20 @@ import software.amazon.awssdk.services.ssm.model.ParameterType;
 import software.amazon.awssdk.services.sts.StsClient;
 
 /**
- * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, KMS,
- * Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and builds the
- * client itself.
+ * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito,
+ * Kinesis, KMS, Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and
+ * builds the client itself.
  */
 @SpringBootTest
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.PARAMETER_STORE,
-    ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA,
+    ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
 class AwsIntegrationTest {
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
   @Autowired
   private DynamoDbClient dynamoDb;
+  @Value("${kinesis.endpoint}")
+  private URI kinesisEndpoint;
   @Value("${kms.endpoint}")
   private URI kmsEndpoint;
   @Value("${lambda.endpoint}")
@@ -99,6 +103,23 @@ class AwsIntegrationTest {
     dynamoDb.putItem(request -> request.tableName("orders").item(Map.of("id", AttributeValue.fromS("1"), "state", AttributeValue.fromS("new"))));
 
     assertEquals("new", dynamoDb.getItem(request -> request.tableName("orders").key(key).consistentRead(true)).item().get("state").s());
+  }
+
+  @Test
+  void kinesisShouldReturnARecord() {
+    try (KinesisClient kinesis = KinesisClient.builder().endpointOverride(kinesisEndpoint).build()) {
+      kinesis.createStream(request -> request.streamName("orders").shardCount(1));
+      kinesis.waiter().waitUntilStreamExists(request -> request.streamName("orders"));
+
+      String shardId = kinesis.putRecord(request -> request.streamName("orders").partitionKey("1").data(SdkBytes.fromUtf8String("order 1"))).shardId();
+
+      String shardIterator = kinesis.getShardIterator(request -> request
+          .streamName("orders")
+          .shardId(shardId)
+          .shardIteratorType(ShardIteratorType.TRIM_HORIZON))
+          .shardIterator();
+      assertEquals("order 1", kinesis.getRecords(request -> request.shardIterator(shardIterator)).records().get(0).data().asUtf8String());
+    }
   }
 
   @Test

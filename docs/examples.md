@@ -18,7 +18,7 @@ Every example says where the build runs it. An example that the build does not r
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
 | Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
-| Call STS, Cognito, KMS, Lambda or the newer client of SES      | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
+| Call Cognito, Kinesis, KMS, Lambda, STS or the new SES client  | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
 | Have a key, a queue or a bucket before the application starts  | [Before the application starts](#before-the-application-starts)                            |
 | Stand in for a remote HTTP service                             | [A remote HTTP service](#a-remote-http-service), [Richer stubs](#richer-stubs)             |
 | Check that the application called the remote service           | [Verifying the calls](#verifying-the-calls)                                                |
@@ -499,16 +499,18 @@ In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/
 
 ## AWS services without Spring Cloud AWS
 
-Spring Cloud AWS does not configure STS, Cognito, KMS and Lambda, and for SES it configures only the older `SesClient`, not `SesV2Client`. The
+Spring Cloud AWS does not configure STS, Cognito, Kinesis, KMS and Lambda, and for SES it configures only the older `SesClient`, not `SesV2Client`. The
 application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client reads the credentials and the region from
-the system properties that the library sets. KMS comes with version 1.1.0, which is not released yet.
+the system properties that the library sets. Kinesis and KMS come with version 1.1.0, which is not released yet.
 
 ```java
 @SpringBootTest
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.SES, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.SES, ContainerType.STS})
 class AwsIntegrationTest {
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
+  @Value("${kinesis.endpoint}")
+  private URI kinesisEndpoint;
   @Value("${kms.endpoint}")
   private URI kmsEndpoint;
   @Value("${lambda.endpoint}")
@@ -522,6 +524,23 @@ class AwsIntegrationTest {
   void cognitoShouldCreateAUserPool() {
     try (CognitoIdentityProviderClient cognito = CognitoIdentityProviderClient.builder().endpointOverride(cognitoEndpoint).build()) {
       assertNotNull(cognito.createUserPool(request -> request.poolName("customers")).userPool().id());
+    }
+  }
+
+  @Test
+  void kinesisShouldReturnARecord() {
+    try (KinesisClient kinesis = KinesisClient.builder().endpointOverride(kinesisEndpoint).build()) {
+      kinesis.createStream(request -> request.streamName("orders").shardCount(1));
+      kinesis.waiter().waitUntilStreamExists(request -> request.streamName("orders"));
+
+      String shardId = kinesis.putRecord(request -> request.streamName("orders").partitionKey("1").data(SdkBytes.fromUtf8String("order 1"))).shardId();
+
+      String shardIterator = kinesis.getShardIterator(request -> request
+          .streamName("orders")
+          .shardId(shardId)
+          .shardIteratorType(ShardIteratorType.TRIM_HORIZON))
+          .shardIterator();
+      assertEquals("order 1", kinesis.getRecords(request -> request.shardIterator(shardIterator)).records().get(0).data().asUtf8String());
     }
   }
 
@@ -567,8 +586,8 @@ class AwsIntegrationTest {
 }
 ```
 
-The shortcuts are `@EnableCognito`, `@EnableKms`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and reading a Lambda function works;
-running one is not tested. Without Spring the endpoint comes from the registry, see [Without Spring](#without-spring).
+The shortcuts are `@EnableCognito`, `@EnableKinesis`, `@EnableKms`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and reading a Lambda
+function works; running one is not tested. Without Spring the endpoint comes from the registry, see [Without Spring](#without-spring).
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
 Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/StsShortcutTest.java).

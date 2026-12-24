@@ -15,6 +15,7 @@ class ContainerTypeTest {
     Set<ContainerType> awsServices = EnumSet.of(
         ContainerType.COGNITO,
         ContainerType.DYNAMODB,
+        ContainerType.KINESIS,
         ContainerType.KMS,
         ContainerType.LAMBDA,
         ContainerType.PARAMETER_STORE,
