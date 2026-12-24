@@ -6,6 +6,7 @@ import java.util.Map;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
@@ -40,6 +41,7 @@ public final class ContainerProperties {
 
     switch (containerType) {
       case ARTEMIS -> addArtemis(properties, ContainerRegistry.getArtemis());
+      case KAFKA -> addKafka(properties, ContainerRegistry.getKafka());
       case POSTGRES -> addPostgres(properties, ContainerRegistry.getPostgres());
       case REDIS, VALKEY -> addRedis(properties, ContainerRegistry.get(containerType));
       case WIREMOCK -> addWireMock(properties, ContainerRegistry.getWireMock());
@@ -78,6 +80,11 @@ public final class ContainerProperties {
     properties.put("aws.secretAccessKey", container.getSecretKey());
     properties.put("aws.secretKey", container.getSecretKey());
     properties.put("aws.region", container.getRegion());
+  }
+
+  private static void addKafka(Map<String, String> properties, KafkaContainer container) {
+    // Nothing else, such as the offset reset: a system property wins over the configuration of the application and would hide what it really does
+    properties.put("spring.kafka.bootstrap-servers", container.getBootstrapServers());
   }
 
   private static void addPostgres(Map<String, String> properties, PostgreSQLContainer container) {

@@ -39,6 +39,7 @@ import software.amazon.awssdk.services.sts.StsClient;
  */
 public final class Probe {
   private static final int ARTEMIS_PORT = 61616;
+  private static final int KAFKA_PORT = 9092;
   private static final int REDIS_PORT = 6379;
   // The paths that the scenarios which ran so far have stubbed in WireMock
   private static final Set<String> stubbedPaths = new LinkedHashSet<>();
@@ -123,6 +124,7 @@ public final class Probe {
     try {
       switch (type) {
         case ARTEMIS -> connect(ContainerRegistry.getArtemis(), ARTEMIS_PORT);
+        case KAFKA -> connect(ContainerRegistry.getKafka(), KAFKA_PORT);
         case POSTGRES -> selectOne(ContainerRegistry.getPostgres());
         case REDIS, VALKEY -> ping(ContainerRegistry.get(type));
         case S3 -> {
@@ -174,6 +176,7 @@ public final class Probe {
     }
     return switch (type) {
       case ARTEMIS -> "spring.artemis.broker-url";
+      case KAFKA -> "spring.kafka.bootstrap-servers";
       case POSTGRES -> "spring.datasource.url";
       case REDIS, VALKEY -> "spring.data.redis.port";
       case WIREMOCK -> "wiremock.server.base-url";

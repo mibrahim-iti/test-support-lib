@@ -52,6 +52,6 @@ cannot be stopped.
 
 - GitHub Actions are pinned by tag, not by commit.
 - No test covers a container that fails to start.
-- The load test covers PostgreSQL, Redis, Valkey, Artemis, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not mix kept and
+- The load test covers PostgreSQL, Redis, Valkey, Artemis, Kafka, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not mix kept and
   not kept classes in one run, and its Spring application has a data source as its only client.
 - The image table in the README is kept by hand.

@@ -17,7 +17,7 @@ Every example says where the build runs it. An example that the build does not r
 | Share the annotations through a base class                     | [A base class](#a-base-class)                                                              |
 | Use a `TestExecutionListener` of my own                        | [A listener of your own](#a-listener-of-your-own)                                          |
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
-| Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
+| Use Redis, Valkey, JMS or Kafka                                | [A cache](#a-cache), [A message broker](#a-message-broker), [Kafka](#kafka)                |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
 | Call an AWS service that Spring Cloud AWS does not configure   | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
 | Have a key, a queue or a bucket before the application starts  | [Before the application starts](#before-the-application-starts)                            |
@@ -78,7 +78,7 @@ import io.github.mibrahimiti.containers.annotations.aws.*;        // @EnableSqs,
 import io.github.mibrahimiti.containers.annotations.cache.*;      // @EnableRedis, @EnableValkey
 import io.github.mibrahimiti.containers.annotations.database.*;   // @EnablePostgres
 import io.github.mibrahimiti.containers.annotations.http.*;       // @EnableWireMock, @WireMockStub
-import io.github.mibrahimiti.containers.annotations.messaging.*;  // @EnableArtemis
+import io.github.mibrahimiti.containers.annotations.messaging.*;  // @EnableArtemis, @EnableKafkaContainer
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.*;               // ContainerRegistry, WireMockRequests
 ```
@@ -452,6 +452,55 @@ class ArtemisIntegrationTest {
 ```
 
 In the build: [`ArtemisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/ArtemisIntegrationTest.java).
+
+## Kafka
+
+`@EnableKafkaContainer` comes with version 2.0.0, which is not released yet. The library sets `spring.kafka.bootstrap-servers`, so the template and the
+listeners of the application connect to the container:
+
+```java
+@SpringBootTest
+@EnableKafkaContainer
+class KafkaIntegrationTest {
+  @Autowired
+  private ConsumerFactory<String, String> consumerFactory;
+  @Autowired
+  private KafkaTemplate<String, String> kafkaTemplate;
+
+  @Test
+  void shouldSendAndReceiveAMessage() throws Exception {
+    // A template that reads as well needs the consumers of the application
+    kafkaTemplate.setConsumerFactory(consumerFactory);
+
+    RecordMetadata sent = kafkaTemplate.send("orders", "order 1").get(30, TimeUnit.SECONDS).getRecordMetadata();
+
+    ConsumerRecord<String, String> received = kafkaTemplate.receive(sent.topic(), sent.partition(), sent.offset());
+    assertEquals("order 1", received.value());
+  }
+}
+```
+
+- **A listener that misses the first message.** A new consumer group reads only what arrives after it has joined. The library does not change that, because
+  the application may rely on it. A test sets `spring.kafka.consumer.auto-offset-reset: earliest` when it sends before the listener is ready.
+- **On Spring Boot 4** the application needs `spring-boot-starter-kafka`; on Spring Boot 3.5 `spring-kafka` is enough.
+- **Or `@EmbeddedKafka` of Spring?** It needs no Docker and is enough for a Spring project that only wants to see its listener at work. The container runs the
+  version you choose, works without Spring and stands next to the other annotations.
+
+Without Spring the address comes from the registry:
+
+```java
+@EnableKafkaContainer
+class KafkaTest {
+  @Test
+  void shouldReadWhatWasSent() {
+    String address = ContainerRegistry.getKafka().getBootstrapServers();
+    // Give it to KafkaProducer and KafkaConsumer as bootstrap.servers
+  }
+}
+```
+
+In the build: [`KafkaIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KafkaIntegrationTest.java) and, without
+Spring, [`KafkaTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/KafkaTest.java). A listener is not run by the build.
 
 ## AWS services
 

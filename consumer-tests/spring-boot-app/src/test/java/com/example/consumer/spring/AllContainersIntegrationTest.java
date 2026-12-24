@@ -13,13 +13,13 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * With every container the service uses, the whole application context starts with all of its beans, as it does in production.
  */
 @SpringBootTest(properties = "spring.main.lazy-initialization=false")
-@EnableTestContainers({ContainerType.ARTEMIS, ContainerType.DYNAMODB, ContainerType.PARAMETER_STORE, ContainerType.POSTGRES, ContainerType.REDIS,
-    ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SNS, ContainerType.SQS, ContainerType.WIREMOCK})
+@EnableTestContainers({ContainerType.ARTEMIS, ContainerType.DYNAMODB, ContainerType.KAFKA, ContainerType.PARAMETER_STORE, ContainerType.POSTGRES,
+    ContainerType.REDIS, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SNS, ContainerType.SQS, ContainerType.WIREMOCK})
 class AllContainersIntegrationTest {
   @Test
   void shouldStartTheWholeApplication() {
-    for (ContainerType containerType : new ContainerType[] {ContainerType.ARTEMIS, ContainerType.POSTGRES, ContainerType.REDIS, ContainerType.SQS,
-        ContainerType.WIREMOCK}) {
+    for (ContainerType containerType : new ContainerType[] {ContainerType.ARTEMIS, ContainerType.KAFKA, ContainerType.POSTGRES, ContainerType.REDIS,
+        ContainerType.SQS, ContainerType.WIREMOCK}) {
       assertTrue(ContainerRegistry.get(containerType).isRunning(), containerType + " does not run");
     }
   }

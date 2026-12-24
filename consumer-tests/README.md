@@ -3,17 +3,17 @@
 Four small projects that use the library the way a service does: as a dependency from the local Maven repository, with dependency management of their own.
 They are not modules of the library build, so they see the library exactly as another repository would.
 
-| Project           | What it is                                                                                                |
-|-------------------|-----------------------------------------------------------------------------------------------------------|
-| `spring-boot-app` | A Spring Boot service with a data source, Redis, JMS and Spring Cloud AWS. Its tests use the real clients |
-| `plain-junit`     | A repository without Spring Boot. Plain JUnit tests reach the containers with plain clients               |
+| Project           | What it is                                                                                                       |
+|-------------------|------------------------------------------------------------------------------------------------------------------|
+| `spring-boot-app` | A Spring Boot service with a data source, Redis, JMS, Kafka and Spring Cloud AWS. Its tests use the real clients |
+| `plain-junit`     | A repository without Spring Boot. Plain JUnit tests reach the containers with plain clients                      |
 
 Two more projects:
 
 - `spring-boot-parent-app` builds the sources and tests of `spring-boot-app` with `spring-boot-starter-parent` 3.5 as its parent.
-- `spring-boot-jpa-app` is a service with Spring Data JPA. Its tests use the slice `@DataJpaTest` against a PostgreSQL container, in the version
-  that its `application.yaml` sets; one test names another version and one takes it from a profile. Spring Boot 4 moved the slice annotations to other packages, so the test classes
-  exist once per Spring Boot version, in `src/test/java-boot-3.5` and `src/test/java-boot-4.2`.
+- `spring-boot-jpa-app` is a service with Spring Data JPA. Its tests use the slice `@DataJpaTest` against a PostgreSQL container, in the version that
+  its `application.yaml` sets; one test names another version and one takes it from a profile. Spring Boot 4 moved the slice annotations to other
+  packages, so the test classes exist once per Spring Boot version, in `src/test/java-boot-3.5` and `src/test/java-boot-4.2`.
 
 ## Running them
 

@@ -106,6 +106,9 @@ Everything above, with the shortcut annotation in the package of its kind, such 
 3. `internal/services/DockerContainersManager`: its entry in `NEW_CONTAINERS`.
 4. `internal/services/ContainerProperties`: the properties of the container.
 
+The shortcut is called `@Enable` and the name of the technology. Only when Spring has an annotation with that name it ends in `Container`, as
+`@EnableKafkaContainer` does, see [decision 24](adr/0024-kafka-and-its-name.md).
+
 ## Changing an image version
 
 Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does the first for you: it reads the enum and proposes

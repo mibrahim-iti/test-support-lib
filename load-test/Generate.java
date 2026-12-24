@@ -133,6 +133,7 @@ public final class Generate {
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
   private static final Map<String, String> SHORTCUTS = Map.of(
       "ARTEMIS", "EnableArtemis",
+      "KAFKA", "EnableKafkaContainer",
       "POSTGRES", "EnablePostgres",
       "REDIS", "EnableRedis",
       "S3", "EnableS3",
@@ -140,9 +141,9 @@ public final class Generate {
       "STS", "EnableSts",
       "VALKEY", "EnableValkey",
       "WIREMOCK", "EnableWireMock");
-  // Artemis is the slowest to start, so it appears once; the others twice
+  // Artemis is the slowest to start and Kafka the largest, so they appear once; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
-      "S3", "S3", "STS", "STS", "ARTEMIS");
+      "S3", "S3", "STS", "STS", "ARTEMIS", "KAFKA");
   private static final String WIREMOCK_TESTS = """
 
         @Test
