@@ -11,9 +11,9 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
 3. Run it again with the mode `release`. It builds, tests and signs the library and sends it to Maven Central, which checks it and holds it.
 4. Publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published version can never be changed or
    removed.**
-5. Publish the draft on the [releases page](https://github.com/mibrahim-iti/test-support-lib/releases). That makes the tag. If the version was dropped on
-   Central, delete the draft. The generated notes list every pull request; shorten them to what a user notices. GitHub takes an annotation in a title, such
-   as `@DataJpaTest`, for the name of a person.
+5. The workflow waits up to five and a half hours for the version to appear on Maven Central. Then it makes the
+   [release on GitHub](https://github.com/mibrahim-iti/test-support-lib/releases) and its tag by itself. If the version appears later, re-run the job
+   `github-release`. If you dropped the version on Central, cancel the run. The notes list every pull request; you can shorten them afterwards.
 6. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
    library from Maven Central.
 
@@ -45,7 +45,8 @@ What the comparison does not see, so a person has to:
 
 A trial does everything except sending the release: it finds the version, runs the whole build, signs with a throwaway key, packs the bundle and checks it. It
 needs no account and no secrets. It also runs on a pull request that changes the release workflow, its scripts or the poms of the library, together with
-`release/test-next-version.sh`, which changes the library in known ways and looks at the version that comes out.
+`release/test-next-version.sh`, which changes the library in known ways and looks at the version that comes out, and `release/test-github-release.sh`, which
+tests the last step with stand-ins for Central and GitHub.
 
 ## Setting it up, once
 

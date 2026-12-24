@@ -15,7 +15,8 @@ something may break. A number chosen by hand is easily wrong, because nobody rea
 - A trial makes the same bundle with a throwaway key and stops before the upload. It also runs on pull requests that change the release.
 - The bundle is checked before it is sent. Central then checks it as well and holds it; a person publishes it there.
 - The version is not committed. The poms on `main` keep `-SNAPSHOT`, and the workflow writes the version into its own copy.
-- The release on GitHub is a draft. Publishing the draft makes the tag, so a version that is dropped on Central leaves no tag.
+- The workflow makes the release on GitHub, and with it the tag, once the version can be downloaded from Central. A version that is dropped there leaves
+  neither. For 1.0.0 the release was a draft that a person had to publish; it was forgotten, and the page said that there are no releases.
 - The secrets are in the environment `maven-central`, which only the job that signs and sends can use, and only in the mode `release`.
 
 [Releasing](../releasing.md) has the steps.
@@ -33,4 +34,5 @@ something may break. A number chosen by hand is easily wrong, because nobody rea
 - The comparison sees the API and not the behaviour. [Releasing](../releasing.md#how-the-version-is-found) lists what a person has to look for.
 - The sources at the tag still say `-SNAPSHOT`; the poms on Central have the version.
 - The upload itself is the one step that a trial cannot prove.
-- Two clicks after the workflow, on Central and on GitHub, are left to a person on purpose.
+- One click after the workflow, on Central, is left to a person on purpose, because it cannot be undone.
+- The run stays open until that click, for up to five and a half hours.
