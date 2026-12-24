@@ -50,6 +50,10 @@
     </dependency>
     <dependency>
       <groupId>io.awspring.cloud</groupId>
+      <artifactId>spring-cloud-aws-starter-ses</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.awspring.cloud</groupId>
       <artifactId>spring-cloud-aws-starter-sns</artifactId>
     </dependency>
     <dependency>
@@ -57,7 +61,7 @@
       <artifactId>spring-cloud-aws-starter-sqs</artifactId>
     </dependency>
 
-    <!-- Spring Cloud AWS has no starter for these four, so the tests build the clients themselves -->
+    <!-- Spring Cloud AWS configures none of these, and for SES only the older client, so the tests build the clients themselves -->
     <dependency>
       <groupId>software.amazon.awssdk</groupId>
       <artifactId>cognitoidentityprovider</artifactId>

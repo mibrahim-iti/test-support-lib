@@ -18,7 +18,7 @@ Every example says where the build runs it. An example that the build does not r
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
 | Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
-| Call STS, SES, Cognito or Lambda                               | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
+| Call STS, Cognito, Lambda or the newer client of SES           | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
 | Stand in for a remote HTTP service                             | [A remote HTTP service](#a-remote-http-service), [Richer stubs](#richer-stubs)             |
 | Check that the application called the remote service           | [Verifying the calls](#verifying-the-calls)                                                |
 | Test without Spring                                            | [Without Spring](#without-spring), [Containers for one method](#containers-for-one-method) |
@@ -393,15 +393,21 @@ credentials come from the library. One emulator container serves every service, 
 
 ```java
 @SpringBootTest
-@EnableTestContainers({ContainerType.DYNAMODB, ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SNS,
-    ContainerType.SQS})
+@EnableTestContainers({ContainerType.DYNAMODB, ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES,
+    ContainerType.SNS, ContainerType.SQS})
 class AwsIntegrationTest {
   @Autowired
   private DynamoDbClient dynamoDb;
   @Autowired
+  private MailSender mailSender;
+  @Autowired
   private S3Template s3Template;
   @Autowired
   private SecretsManagerClient secretsManager;
+  @Autowired
+  private SesClient ses;
+  @Value("${ses.endpoint}")
+  private URI sesEndpoint;
   @Autowired
   private SnsClient sns;
   @Autowired
@@ -448,6 +454,22 @@ class AwsIntegrationTest {
   }
 
   @Test
+  void sesShouldSendAnEmail() throws IOException {
+    ses.verifyEmailIdentity(request -> request.emailAddress("shop@example.com"));
+    SimpleMailMessage mail = new SimpleMailMessage();
+    mail.setFrom("shop@example.com");
+    mail.setTo("customer@example.com");
+    mail.setSubject("Your order");
+    mail.setText("Order 1 is on its way");
+
+    mailSender.send(mail);
+
+    try (InputStream sentMails = sesEndpoint.resolve("/_aws/ses?email=shop@example.com").toURL().openStream()) {
+      assertTrue(new String(sentMails.readAllBytes(), StandardCharsets.UTF_8).contains("Order 1 is on its way"), "The mail did not arrive");
+    }
+  }
+
+  @Test
   void snsShouldAcceptAMessage() {
     String topicArn = sns.createTopic(request -> request.name("events")).topicArn();
 
@@ -466,15 +488,19 @@ class AwsIntegrationTest {
 }
 ```
 
-Each service also has a shortcut: `@EnableDynamoDb`, `@EnableParameterStore`, `@EnableS3`, `@EnableSecretsManager`,
-`@EnableSns` and `@EnableSqs`.
+Each service also has a shortcut: `@EnableDynamoDb`, `@EnableParameterStore`, `@EnableS3`, `@EnableSecretsManager`, `@EnableSes`, `@EnableSns` and
+`@EnableSqs`.
+
+SES sends only from a verified address, so the test verifies the sender first. The emulator delivers no mail: it keeps every mail and shows it at
+`/_aws/ses`, where the test reads it. That address belongs to the emulator and does not exist on AWS.
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java).
 
 ## AWS services without Spring Cloud AWS
 
-Spring Cloud AWS has no endpoint property for STS, SES, Cognito and Lambda. The application builds such a client itself and takes the endpoint from
-the property `<name>.endpoint`. The client reads the credentials and the region from the system properties that the library sets.
+Spring Cloud AWS does not configure STS, Cognito and Lambda, and for SES it configures only the older `SesClient`, not `SesV2Client`. The application
+builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client reads the credentials and the region from the
+system properties that the library sets.
 
 ```java
 @SpringBootTest
@@ -504,11 +530,11 @@ class AwsIntegrationTest {
   }
 
   @Test
-  void sesShouldSendAnEmail() {
-    try (SesV2Client ses = SesV2Client.builder().endpointOverride(sesEndpoint).build()) {
-      ses.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
+  void sesV2ShouldSendAnEmail() {
+    try (SesV2Client sesV2 = SesV2Client.builder().endpointOverride(sesEndpoint).build()) {
+      sesV2.createEmailIdentity(request -> request.emailIdentity("sender@example.com"));
 
-      assertNotNull(ses.sendEmail(request -> request
+      assertNotNull(sesV2.sendEmail(request -> request
           .fromEmailAddress("sender@example.com")
           .destination(destination -> destination.toAddresses("receiver@example.com"))
           .content(content -> content.simple(message -> message
