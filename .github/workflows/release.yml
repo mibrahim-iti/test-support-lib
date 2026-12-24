@@ -49,6 +49,9 @@ jobs:
       - name: Test how the release on GitHub is made
         run: release/test-github-release.sh
 
+      - name: Test the reminder for the token and the key
+        run: release/test-expiry.sh
+
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -72,6 +75,13 @@ jobs:
           for check in verify verify-arm64 verify-java-17 consumer-boot-3.5 consumer-boot-4.2; do
             if ! grep -qx "$check" <<< "$green"; then echo "The check $check is not green for this commit"; exit 1; fi
           done
+
+      - name: Check that the token and the key have not ended
+        if: inputs.mode == 'release'
+        env:
+          CENTRAL_TOKEN_EXPIRES: ${{ vars.CENTRAL_TOKEN_EXPIRES }}
+          GPG_KEY_EXPIRES: ${{ vars.GPG_KEY_EXPIRES }}
+        run: release/expiry.sh release
 
       - name: Set up Java and Maven
         uses: ./.github/actions/set-up-maven
