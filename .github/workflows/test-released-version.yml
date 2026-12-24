@@ -28,12 +28,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Set up JDK
-        uses: actions/setup-java@v5
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
         with:
-          distribution: temurin
           java-version: ${{ matrix.java }}
-          cache: maven
+          cache: consumer-boot-${{ matrix.boot }}
 
       - name: Read the version from the README
         run: |
@@ -51,6 +50,7 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
           -Dtest-support-lib.version="$VERSION"
 
+      # From Maven Central, or from the copy of it that the builds on GitHub ask first
       - name: Show where the library came from
         run: grep -H "$VERSION" ~/.m2/repository/io/github/mibrahim-iti/test-support-lib-containers/"$VERSION"/_remote.repositories
 
