@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
@@ -85,6 +86,14 @@ class OwnImageIntegrationTest {
   }
 
   @Test
+  void shouldRunAnotherVersionOfMySql() {
+    DockerContainersManager.init(OlderMySql.class);
+
+    assertTrue(ContainerRegistry.getMySql().isRunning());
+    assertTrue(ContainerRegistry.getMySql().getDockerImageName().endsWith("mysql:8.4.13"), ContainerRegistry.getMySql().getDockerImageName());
+  }
+
+  @Test
   void shouldRunTheImageOfTheProjectUnlessTheAnnotationNamesOne() {
     System.setProperty(SETTING, "postgres:15.10-alpine");
 
@@ -101,6 +110,10 @@ class OwnImageIntegrationTest {
   void stopContainers() {
     System.clearProperty(SETTING);
     RunningContainers.stopAll();
+  }
+
+  @EnableMySql(image = "mysql:8.4.13")
+  static class OlderMySql {
   }
 
   @EnablePostgres(image = "postgres:15.10-alpine")

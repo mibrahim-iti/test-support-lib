@@ -54,8 +54,8 @@ cannot be stopped.
 
 - GitHub Actions are pinned by tag, not by commit.
 - No test covers a container that fails to start.
-- Other image versions are run with PostgreSQL only. The setting for the other containers goes through the same code.
-- Kafka is tested with a template and a plain client, not with a `@KafkaListener`.
-- The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not
-  mix kept and not kept classes in one run, and its Spring application has a data source as its only client.
+- Other image versions are run with PostgreSQL and MySQL only. The setting for the other containers goes through the same code.
+- The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
+- The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
+  parallel, does not mix kept and not kept classes in one run, and its Spring application has a data source as its only client.
 - The image table in the README is kept by hand.

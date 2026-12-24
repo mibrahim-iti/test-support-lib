@@ -132,20 +132,24 @@ public final class Generate {
       }
       """;
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
-  private static final Map<String, String> SHORTCUTS = Map.of(
-      "ARTEMIS", "EnableArtemis",
-      "KAFKA", "EnableKafkaContainer",
-      "MYSQL", "EnableMySql",
-      "POSTGRES", "EnablePostgres",
-      "REDIS", "EnableRedis",
-      "S3", "EnableS3",
-      "SQS", "EnableSqs",
-      "STS", "EnableSts",
-      "VALKEY", "EnableValkey",
-      "WIREMOCK", "EnableWireMock");
-  // The containers that take longest to start or need the most memory appear once; the others twice
+  private static final Map<String, String> SHORTCUTS = Map.ofEntries(
+      Map.entry("ARTEMIS", "EnableArtemis"),
+      Map.entry("EVENTBRIDGE", "EnableEventBridge"),
+      Map.entry("KAFKA", "EnableKafkaContainer"),
+      Map.entry("KINESIS", "EnableKinesis"),
+      Map.entry("KMS", "EnableKms"),
+      Map.entry("MYSQL", "EnableMySql"),
+      Map.entry("POSTGRES", "EnablePostgres"),
+      Map.entry("REDIS", "EnableRedis"),
+      Map.entry("S3", "EnableS3"),
+      Map.entry("SQS", "EnableSqs"),
+      Map.entry("STEP_FUNCTIONS", "EnableStepFunctions"),
+      Map.entry("STS", "EnableSts"),
+      Map.entry("VALKEY", "EnableValkey"),
+      Map.entry("WIREMOCK", "EnableWireMock"));
+  // The containers that take longest to start or need the most memory appear once, and so do most AWS services, which share one container; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
-      "S3", "S3", "STS", "STS", "ARTEMIS", "KAFKA", "MYSQL");
+      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", "MYSQL");
   private static final String WIREMOCK_TESTS = """
 
         @Test
@@ -183,7 +187,38 @@ public final class Generate {
     for (int number = 1; number <= classes; number++) {
       generate.writeScenario(number);
     }
-    System.out.println("Wrote %d scenarios with seed %d to %s".formatted(classes, seed, OUTPUT));
+    writeTwins(classes);
+    System.out.println("Wrote %d scenarios with seed %d and two twins to %s".formatted(classes, seed, OUTPUT));
+  }
+
+  private static String classLevel(String name, boolean spring, boolean oneInstance, List<String> types, List<String> added, boolean shortcuts, boolean fresh) {
+    boolean wireMock = types.contains("WIREMOCK");
+    List<String> withAdded = Stream.concat(types.stream(), added.stream()).toList();
+
+    Map<String, String> common = Map.of(
+        "name", name,
+        "fresh", String.valueOf(fresh),
+        "verify", spring ? "Probe.verifySpring(context, " : "Probe.verify(");
+    String annotations = String.join("",
+        spring ? "@SpringBootTest\n" : "",
+        oneInstance ? "@TestInstance(TestInstance.Lifecycle.PER_CLASS)\n" : "",
+        enabling(types, shortcuts, ""),
+        fresh ? "@FreshContainers\n" : "",
+        wireMock ? "@WireMockStub(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
+    String nestedClasses = !added.isEmpty()
+        ? fill(fill(NESTED_CLASSES, Map.of(
+            "addedAnnotations", enabling(added, true, "  "),
+            "nestedContext", spring ? NESTED_CONTEXT_FIELD : "",
+            "withAdded", enumSet(withAdded))), common)
+        : "";
+
+    return HEADER.concat(fill(fill(CLASS_LEVEL, Map.of(
+        "annotations", annotations,
+        "added", enumSet(added),
+        "types", enumSet(types),
+        "context", spring ? CONTEXT_FIELD : "",
+        "wireMockTests", wireMock ? WIREMOCK_TESTS : "",
+        "nestedClasses", nestedClasses)), common));
   }
 
   /**
@@ -223,6 +258,17 @@ public final class Generate {
   }
 
   /**
+   * Two Spring classes with the same containers, on the class and on a nested class. Whichever runs second would get the application context of the first one
+   * when the library forgot to discard it. By chance two such classes meet less often with every container type that is added.
+   */
+  private static void writeTwins(int classes) throws IOException {
+    for (int number = classes + 1; number <= classes + 2; number++) {
+      String name = "Scenario%04dSpringClassTest".formatted(number);
+      Files.writeString(OUTPUT.resolve("%s.java".formatted(name)), classLevel(name, true, false, List.of("POSTGRES"), List.of("REDIS"), true, false));
+    }
+  }
+
+  /**
    * A class with containers on the class: with or without Spring, with one annotation or shortcuts, sometimes with fresh containers, WireMock stubs and
    * nested classes.
    *
@@ -236,33 +282,8 @@ public final class Generate {
     boolean nested = random.nextInt(4) == 0;
     List<String> added = nested ? pick(1, types) : List.of();
     boolean shortcuts = types.size() <= 2 && random.nextBoolean();
-    boolean wireMock = types.contains("WIREMOCK");
-    List<String> withAdded = Stream.concat(types.stream(), added.stream()).toList();
 
-    Map<String, String> common = Map.of(
-        "name", name,
-        "fresh", String.valueOf(fresh),
-        "verify", spring ? "Probe.verifySpring(context, " : "Probe.verify(");
-    String annotations = String.join("",
-        spring ? "@SpringBootTest\n" : "",
-        oneInstance ? "@TestInstance(TestInstance.Lifecycle.PER_CLASS)\n" : "",
-        enabling(types, shortcuts, ""),
-        fresh ? "@FreshContainers\n" : "",
-        wireMock ? "@WireMockStub(path = \"/api/%s\", status = 201)\n".formatted(name) : "");
-    String nestedClasses = nested
-        ? fill(fill(NESTED_CLASSES, Map.of(
-            "addedAnnotations", enabling(added, true, "  "),
-            "nestedContext", spring ? NESTED_CONTEXT_FIELD : "",
-            "withAdded", enumSet(withAdded))), common)
-        : "";
-
-    return HEADER.concat(fill(fill(CLASS_LEVEL, Map.of(
-        "annotations", annotations,
-        "added", enumSet(added),
-        "types", enumSet(types),
-        "context", spring ? CONTEXT_FIELD : "",
-        "wireMockTests", wireMock ? WIREMOCK_TESTS : "",
-        "nestedClasses", nestedClasses)), common));
+    return classLevel(name, spring, oneInstance, types, added, shortcuts, fresh);
   }
 
   /**

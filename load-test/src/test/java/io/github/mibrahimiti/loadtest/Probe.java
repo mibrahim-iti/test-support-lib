@@ -31,7 +31,11 @@ import org.testcontainers.containers.JdbcDatabaseContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
+import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
+import software.amazon.awssdk.services.kinesis.KinesisClient;
+import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.sfn.SfnClient;
 import software.amazon.awssdk.services.sqs.SqsClient;
 import software.amazon.awssdk.services.sts.StsClient;
 
@@ -125,7 +129,22 @@ public final class Probe {
     try {
       switch (type) {
         case ARTEMIS -> connect(ContainerRegistry.getArtemis(), ARTEMIS_PORT);
+        case EVENTBRIDGE -> {
+          try (EventBridgeClient eventBridge = EventBridgeClient.builder().endpointOverride(ContainerRegistry.getEventBridge().getEndpoint()).build()) {
+            eventBridge.listEventBuses(request -> request.limit(1));
+          }
+        }
         case KAFKA -> connect(ContainerRegistry.getKafka(), KAFKA_PORT);
+        case KINESIS -> {
+          try (KinesisClient kinesis = KinesisClient.builder().endpointOverride(ContainerRegistry.getKinesis().getEndpoint()).build()) {
+            kinesis.listStreams();
+          }
+        }
+        case KMS -> {
+          try (KmsClient kms = KmsClient.builder().endpointOverride(ContainerRegistry.getKms().getEndpoint()).build()) {
+            kms.listKeys();
+          }
+        }
         case MYSQL -> selectOne(ContainerRegistry.getMySql());
         case POSTGRES -> selectOne(ContainerRegistry.getPostgres());
         case REDIS, VALKEY -> ping(ContainerRegistry.get(type));
@@ -139,6 +158,11 @@ public final class Probe {
             sqs.listQueues();
           }
         }
+        case STEP_FUNCTIONS -> {
+          try (SfnClient stepFunctions = SfnClient.builder().endpointOverride(ContainerRegistry.getStepFunctions().getEndpoint()).build()) {
+            stepFunctions.listStateMachines();
+          }
+        }
         case STS -> {
           try (StsClient sts = StsClient.builder().endpointOverride(ContainerRegistry.getSts().getEndpoint()).build()) {
             sts.getCallerIdentity();
@@ -146,7 +170,7 @@ public final class Probe {
         }
         case WIREMOCK -> assertEquals(200, status("/__admin/mappings"));
         default -> {
-          // The other AWS services are served by the same emulator as the three above
+          // The other AWS services are served by the same emulator as the ones above
         }
       }
     } catch (IOException | SQLException | RuntimeException e) {
