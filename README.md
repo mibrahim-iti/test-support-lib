@@ -60,6 +60,24 @@ class PlainJUnitTest {
 }
 ```
 
+## Using it with AI agents
+
+An AI agent that writes your tests can use the library too: it adds an annotation instead of the container setup, so there is less to review. The library is
+new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUDE.md` of your project:
+
+```markdown
+## Integration tests
+
+- Use the annotations of test-support-lib (`io.github.mibrahim-iti:test-support-lib-containers`) for every container a test needs, such as
+  `@EnablePostgres`, `@EnableRedis`, `@EnableSqs` or `@EnableWireMock`. Several can stand on one test class.
+- Do not start containers by hand, and do not set their addresses: the library sets the properties for Spring Boot and Spring Cloud AWS.
+- Without Spring, take the address from `ContainerRegistry`, such as `ContainerRegistry.getPostgres().getJdbcUrl()`.
+- Stub remote HTTP services with `@WireMockStub`.
+- Do not run test classes in parallel in one JVM.
+- Look for a matching example before you write a test:
+  https://github.com/mibrahim-iti/test-support-lib/blob/main/docs/examples.md
+```
+
 ## Containers
 
 | Container type    | Shortcut annotation     | Image                            |
