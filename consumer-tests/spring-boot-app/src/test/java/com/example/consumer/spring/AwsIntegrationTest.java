@@ -33,6 +33,7 @@ import software.amazon.awssdk.services.dynamodb.model.BillingMode;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
+import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
 import software.amazon.awssdk.services.kinesis.KinesisClient;
 import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
 import software.amazon.awssdk.services.kms.KmsClient;
@@ -41,23 +42,28 @@ import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.ses.SesClient;
 import software.amazon.awssdk.services.sesv2.SesV2Client;
 import software.amazon.awssdk.services.sns.SnsClient;
+import software.amazon.awssdk.services.sqs.SqsAsyncClient;
+import software.amazon.awssdk.services.sqs.model.QueueAttributeName;
 import software.amazon.awssdk.services.ssm.SsmClient;
 import software.amazon.awssdk.services.ssm.model.ParameterType;
 import software.amazon.awssdk.services.sts.StsClient;
 
 /**
  * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito,
- * Kinesis, KMS, Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and
- * builds the client itself.
+ * EventBridge, Kinesis, KMS, Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a
+ * property and builds the client itself.
  */
 @SpringBootTest
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA,
-    ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.EVENTBRIDGE, ContainerType.KINESIS, ContainerType.KMS,
+    ContainerType.LAMBDA, ContainerType.PARAMETER_STORE, ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS,
+    ContainerType.SQS, ContainerType.STS})
 class AwsIntegrationTest {
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
   @Autowired
   private DynamoDbClient dynamoDb;
+  @Value("${eventbridge.endpoint}")
+  private URI eventBridgeEndpoint;
   @Value("${kinesis.endpoint}")
   private URI kinesisEndpoint;
   @Value("${kms.endpoint}")
@@ -76,6 +82,8 @@ class AwsIntegrationTest {
   private URI sesEndpoint;
   @Autowired
   private SnsClient sns;
+  @Autowired
+  private SqsAsyncClient sqs;
   @Autowired
   private SqsTemplate sqsTemplate;
   @Autowired
@@ -103,6 +111,25 @@ class AwsIntegrationTest {
     dynamoDb.putItem(request -> request.tableName("orders").item(Map.of("id", AttributeValue.fromS("1"), "state", AttributeValue.fromS("new"))));
 
     assertEquals("new", dynamoDb.getItem(request -> request.tableName("orders").key(key).consistentRead(true)).item().get("state").s());
+  }
+
+  @Test
+  void eventBridgeShouldDeliverAnEventToAQueue() {
+    String queueUrl = sqs.createQueue(request -> request.queueName("placed-orders")).join().queueUrl();
+    String queueArn = sqs.getQueueAttributes(request -> request.queueUrl(queueUrl).attributeNames(QueueAttributeName.QUEUE_ARN))
+        .join()
+        .attributes()
+        .get(QueueAttributeName.QUEUE_ARN);
+    try (EventBridgeClient eventBridge = EventBridgeClient.builder().endpointOverride(eventBridgeEndpoint).build()) {
+      eventBridge.putRule(request -> request.name("placed-orders").eventPattern("{\"source\": [\"shop\"]}"));
+      eventBridge.putTargets(request -> request.rule("placed-orders").targets(target -> target.id("queue").arn(queueArn)));
+
+      eventBridge.putEvents(request -> request.entries(entry -> entry.source("shop").detailType("order placed").detail("{\"order\": \"order 1\"}")));
+    }
+
+    Optional<Message<String>> received = sqsTemplate.receive("placed-orders", String.class);
+    assertTrue(received.isPresent(), "No event arrived");
+    assertTrue(received.get().getPayload().contains("order 1"), "Unexpected event " + received.get().getPayload());
   }
 
   @Test
