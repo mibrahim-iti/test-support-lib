@@ -9,6 +9,7 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Nested;
@@ -19,6 +20,7 @@ import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
+import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
@@ -67,12 +69,8 @@ public final class EnabledContainers {
     Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
 
     Map<ContainerType, ImageName> images = new EnumMap<>(ContainerType.class);
-    // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
-    nearestOf(EnablePostgres.class, testClassOrMethod)
-        .map(EnablePostgres::image)
-        .filter(image -> !image.isEmpty())
-        .findFirst()
-        .ifPresent(image -> images.put(ContainerType.POSTGRES, imageName(image, testClassOrMethod)));
+    addImage(images, ContainerType.MYSQL, EnableMySql.class, EnableMySql::image, testClassOrMethod);
+    addImage(images, ContainerType.POSTGRES, EnablePostgres.class, EnablePostgres::image, testClassOrMethod);
     return images;
   }
 
@@ -129,6 +127,16 @@ public final class EnabledContainers {
     Set<ContainerType> types = typesOf(testClass);
     enclosingClassesOfNested(testClass).forEach(enclosing -> types.addAll(typesOf(enclosing)));
     return types;
+  }
+
+  private static <A extends Annotation> void addImage(Map<ContainerType, ImageName> images, ContainerType containerType, Class<A> annotationType,
+      Function<A, String> imageOf, AnnotatedElement testClassOrMethod) {
+    // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
+    nearestOf(annotationType, testClassOrMethod)
+        .map(imageOf)
+        .filter(image -> !image.isEmpty())
+        .findFirst()
+        .ifPresent(image -> images.put(containerType, imageName(image, testClassOrMethod)));
   }
 
   /**

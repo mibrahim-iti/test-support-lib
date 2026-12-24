@@ -21,12 +21,13 @@ import java.sql.Statement;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.springframework.context.ApplicationContext;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.containers.JdbcDatabaseContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -113,7 +114,7 @@ public final class Probe {
         assertNull(environment.getProperty(property), "The application context knows %s although nobody asked for %s".formatted(property, type));
       }
     }
-    if (expected.contains(ContainerType.POSTGRES)) {
+    if (expected.contains(ContainerType.MYSQL) || expected.contains(ContainerType.POSTGRES)) {
       // A context that was built for a container that has stopped fails here
       assertEquals(1, context.getBean(JdbcTemplate.class).queryForObject("select 1", Integer.class));
     }
@@ -125,6 +126,7 @@ public final class Probe {
       switch (type) {
         case ARTEMIS -> connect(ContainerRegistry.getArtemis(), ARTEMIS_PORT);
         case KAFKA -> connect(ContainerRegistry.getKafka(), KAFKA_PORT);
+        case MYSQL -> selectOne(ContainerRegistry.getMySql());
         case POSTGRES -> selectOne(ContainerRegistry.getPostgres());
         case REDIS, VALKEY -> ping(ContainerRegistry.get(type));
         case S3 -> {
@@ -177,15 +179,15 @@ public final class Probe {
     return switch (type) {
       case ARTEMIS -> "spring.artemis.broker-url";
       case KAFKA -> "spring.kafka.bootstrap-servers";
-      case POSTGRES -> "spring.datasource.url";
+      case MYSQL, POSTGRES -> "spring.datasource.url";
       case REDIS, VALKEY -> "spring.data.redis.port";
       case WIREMOCK -> "wiremock.server.base-url";
       default -> throw new IllegalArgumentException("No property is known for " + type);
     };
   }
 
-  private static void selectOne(PostgreSQLContainer postgres) throws SQLException {
-    try (Connection connection = DriverManager.getConnection(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+  private static void selectOne(JdbcDatabaseContainer<?> database) throws SQLException {
+    try (Connection connection = DriverManager.getConnection(database.getJdbcUrl(), database.getUsername(), database.getPassword());
         Statement statement = connection.createStatement();
         ResultSet result = statement.executeQuery("select 1")) {
       assertTrue(result.next());
@@ -193,10 +195,12 @@ public final class Probe {
   }
 
   /**
-   * Redis and Valkey are announced through the same properties.
+   * Whether another type of the same group is there: Redis and Valkey have the same properties, and so have the two databases.
    */
   private static boolean sharesItsProperty(ContainerType type, Set<ContainerType> expected, Set<ContainerType> mayAlsoRun) {
-    Set<ContainerType> caches = EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY);
-    return caches.contains(type) && caches.stream().anyMatch(cache -> expected.contains(cache) || mayAlsoRun.contains(cache));
+    return Stream.of(EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY), EnumSet.of(ContainerType.MYSQL, ContainerType.POSTGRES))
+        .filter(group -> group.contains(type))
+        .flatMap(Set::stream)
+        .anyMatch(other -> expected.contains(other) || mayAlsoRun.contains(other));
   }
 }

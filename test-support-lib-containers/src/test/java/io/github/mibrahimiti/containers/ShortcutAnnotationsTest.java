@@ -31,6 +31,7 @@ import io.github.mibrahimiti.containers.annotations.aws.EnableStepFunctions;
 import io.github.mibrahimiti.containers.annotations.aws.EnableSts;
 import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
@@ -51,6 +52,7 @@ class ShortcutAnnotationsTest {
         Arguments.of(EnableKinesis.class, ContainerType.KINESIS),
         Arguments.of(EnableKms.class, ContainerType.KMS),
         Arguments.of(EnableLambda.class, ContainerType.LAMBDA),
+        Arguments.of(EnableMySql.class, ContainerType.MYSQL),
         Arguments.of(EnableParameterStore.class, ContainerType.PARAMETER_STORE),
         Arguments.of(EnablePostgres.class, ContainerType.POSTGRES),
         Arguments.of(EnableRedis.class, ContainerType.REDIS),

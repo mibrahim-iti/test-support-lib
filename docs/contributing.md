@@ -104,7 +104,8 @@ Everything above, with the shortcut annotation in the package of its kind, such 
    `test-support-lib.images.<name>` follows from it; add it to the table in `docs/usage.md`.
 2. `internal/common/CommonTestContainers`: how the container is created.
 3. `internal/services/DockerContainersManager`: its entry in `NEW_CONTAINERS`.
-4. `internal/services/ContainerProperties`: the properties of the container.
+4. `internal/services/ContainerProperties`: the properties of the container. When another type sets the same ones, both belong to a group in
+   `TYPES_WITH_THE_SAME_PROPERTIES` of `DockerContainersManager`, and in `fits` and `sharesItsProperty` of the load test.
 
 The shortcut is called `@Enable` and the name of the technology. Only when Spring has an annotation with that name it ends in `Container`, as
 `@EnableKafkaContainer` does, see [decision 24](adr/0024-kafka-and-its-name.md).

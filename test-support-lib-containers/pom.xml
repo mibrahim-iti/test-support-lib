@@ -15,7 +15,7 @@
   <packaging>jar</packaging>
 
   <name>Test Support Library: Containers</name>
-  <description>PostgreSQL, Redis, Valkey, Artemis, Kafka, WireMock and AWS services for Java integration tests, with one annotation</description>
+  <description>PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and AWS services for Java integration tests, with one annotation</description>
 
   <dependencies>
     <!-- Every dependency has compile scope on purpose: a service adds this library with test scope and gets all of them for its tests -->
@@ -32,6 +32,10 @@
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers-postgresql</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.testcontainers</groupId>
+      <artifactId>testcontainers-mysql</artifactId>
     </dependency>
     <dependency>
       <groupId>org.testcontainers</groupId>
@@ -91,6 +95,13 @@
     <dependency>
       <groupId>org.apache.kafka</groupId>
       <artifactId>kafka-clients</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- The MySQL container cannot start without this driver. It has test scope because of its licence, see decision 25: a project brings its own -->
+    <dependency>
+      <groupId>com.mysql</groupId>
+      <artifactId>mysql-connector-j</artifactId>
       <scope>test</scope>
     </dependency>
 

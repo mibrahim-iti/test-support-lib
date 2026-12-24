@@ -28,6 +28,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 22  | [A project can choose its image versions](0022-a-project-chooses-its-images.md)                           |
 | 23  | [The shortcut annotations are grouped by kind](0023-annotation-packages.md)                               |
 | 24  | [Kafka runs from the native image, and its annotation has a longer name](0024-kafka-and-its-name.md)      |
+| 25  | [MySQL runs its long-term version, and the project brings the driver](0025-mysql-and-its-driver.md)       |
 
 ## Adding a record
 

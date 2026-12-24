@@ -18,6 +18,7 @@ import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
 import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -105,6 +106,7 @@ class EnabledContainersTest {
     assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:15.10-alpine")), EnabledContainers.imagesOf(InheritsOlderPostgres.class));
     assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:15.10-alpine")), EnabledContainers.imagesOf(TeamAnnotation.class));
     assertEquals(Map.of(ContainerType.POSTGRES, new ImageName("postgres:17.5-alpine")), EnabledContainers.imagesOf(TeamAnnotationAndOwnImage.class));
+    assertEquals(Map.of(ContainerType.MYSQL, new ImageName("mysql:8.4.13")), EnabledContainers.imagesOf(OlderMySql.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(TwoShortcuts.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgres.class));
     assertEquals(Map.of(), EnabledContainers.imagesOf(ReplacesOlderPostgresByTheUsualOne.class));
@@ -163,6 +165,10 @@ class EnabledContainersTest {
   }
 
   static class InheritsFresh extends Fresh {
+  }
+
+  @EnableMySql(image = "mysql:8.4.13")
+  static class OlderMySql {
   }
 
   @EnablePostgres(image = "postgres:15.10-alpine")

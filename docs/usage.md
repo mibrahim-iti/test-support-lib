@@ -80,6 +80,7 @@ class OrderServiceTest {
 | Container type    | Shortcut annotation     | Served by        |
 |-------------------|-------------------------|------------------|
 | `POSTGRES`        | `@EnablePostgres`       | PostgreSQL       |
+| `MYSQL`           | `@EnableMySql`          | MySQL            |
 | `REDIS`           | `@EnableRedis`          | Redis            |
 | `VALKEY`          | `@EnableValkey`         | Valkey           |
 | `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis |
@@ -100,7 +101,7 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KAFKA`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
 
 The annotation for Kafka is not called `@EnableKafka`, because Spring for Apache Kafka has one with that name. Spring's annotation switches on
 `@KafkaListener` and starts no broker.
@@ -119,7 +120,9 @@ Rules:
 - A `@Nested` class uses the containers of the class around it. It can add containers and stubs of its own with an annotation on the nested class. All of
   them stop when the outermost class with an enabling annotation ends, not when the nested class ends.
 - On a Spring test class, a `@Nested` class that adds no containers shares the application context of the class around it.
-- `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time.
+- `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time. The same holds for `POSTGRES` and `MYSQL`.
+- `MYSQL` needs the JDBC driver of MySQL in the project, `com.mysql:mysql-connector-j`: Testcontainers waits for the database with it. The library does not
+  bring the driver, and says so when it is missing.
 
 ## In a Spring Boot service
 
@@ -190,10 +193,10 @@ On a plain JUnit class the annotations can also stand on single methods. The con
 
 ### The registry
 
-`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getArtemis()`, `getKafka()`, `getWireMock()`, and
-for the AWS services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`, `getSts()`, `getSes()`, `getCognito()`,
-`getEventBridge()`, `getKinesis()`, `getKms()`, `getLambda()` and `getStepFunctions()`. The AWS methods all return the same `AwsEmulatorContainer`,
-which gives the endpoint, the region and the credentials.
+`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getMySql()`, `getArtemis()`, `getKafka()`,
+`getWireMock()`, and for the AWS services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`,
+`getSts()`, `getSes()`, `getCognito()`, `getEventBridge()`, `getKinesis()`, `getKms()`, `getLambda()` and `getStepFunctions()`. The AWS methods all
+return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials.
 
 - `getRedis()` and `getValkey()` return the `GenericContainer` of Testcontainers.
 - `ContainerRegistry.isEnabled(type)` says whether the current test asked for a container.
@@ -269,7 +272,7 @@ What the tests of the service have to take care of:
   after themselves, use names of their own, or ask for fresh containers.
 - A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
   runs.
-- `REDIS` and `VALKEY` can both stay alive; a single class can still use only one of them.
+- `REDIS` and `VALKEY` can both stay alive, and so can `POSTGRES` and `MYSQL`; a single class can still use only one of the two.
 - Spring keeps up to 32 application contexts, and each has a connection pool of its own on the same kept database. A service whose test classes ask
   for many different sets of containers can run out of database connections; a small pool for tests, such as
   `spring.datasource.hikari.maximum-pool-size: 2`, avoids that.
@@ -313,7 +316,8 @@ A test is worth more when it runs against the version that production runs. A pr
       postgres: postgres:15.10-alpine
   ```
 
-- **For one test class or test method**, on the annotation. PostgreSQL has this so far: `@EnablePostgres(image = "postgres:17.5-alpine")`.
+- **For one test class or test method**, on the annotation. The databases have this so far:
+  `@EnablePostgres(image = "postgres:17.5-alpine")` and `@EnableMySql(image = "mysql:8.4.13")`.
 
 The file of a profile works as well. `application-test.yaml` counts when a test runs with the profile `test`, wherever that comes from:
 
@@ -327,6 +331,7 @@ the active profile, `application.yaml`, `test-support-lib.yml`, the version of t
 | Setting                                | Containers        |
 |----------------------------------------|-------------------|
 | `test-support-lib.images.postgres`     | `POSTGRES`        |
+| `test-support-lib.images.mysql`        | `MYSQL`           |
 | `test-support-lib.images.redis`        | `REDIS`           |
 | `test-support-lib.images.valkey`       | `VALKEY`          |
 | `test-support-lib.images.artemis`      | `ARTEMIS`         |
@@ -341,7 +346,7 @@ the active profile, `application.yaml`, `test-support-lib.yml`, the version of t
   An image without a version is refused, because Docker would take the newest one.
 - The library is tested with the versions in the README. Another version usually works, and whether it does is up to the project that chooses it. For
   `aws-emulator` that means another version of Floci; other emulators are not supported. For `kafka` it means `apache/kafka-native` or `apache/kafka`;
-  the image of Confluent starts in another way.
+  the image of Confluent starts in another way. For `mysql` it does not mean MariaDB.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
@@ -355,7 +360,7 @@ Version 2.0.0, which is not released yet, moves the shortcut annotations into pa
 | The package itself                                           | `@EnableTestContainers`, `@FreshContainers`  |
 | `aws`                                                        | The shortcuts of all AWS services            |
 | `cache`                                                      | `@EnableRedis`, `@EnableValkey`              |
-| `database`                                                   | `@EnablePostgres`                            |
+| `database`                                                   | `@EnablePostgres`, `@EnableMySql`            |
 | `http`                                                       | `@EnableWireMock`, `@WireMockStub`           |
 | `messaging`                                                  | `@EnableArtemis`, `@EnableKafkaContainer`    |
 
@@ -381,7 +386,7 @@ back to what they were before.
 
 | Container         | Properties                                                                                                             |
 |-------------------|------------------------------------------------------------------------------------------------------------------------|
-| PostgreSQL        | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
+| The databases     | `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password`                                    |
 | Redis and Valkey  | `spring.data.redis.host`, `spring.data.redis.port`                                                                     |
 | Artemis           | `spring.artemis.mode`, `spring.artemis.broker-url`, `spring.artemis.user`, `spring.artemis.password`, host and port    |
 | Kafka             | `spring.kafka.bootstrap-servers`                                                                                       |
