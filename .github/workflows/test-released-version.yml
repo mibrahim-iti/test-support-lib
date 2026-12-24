@@ -47,6 +47,9 @@ jobs:
           git fetch --depth 1 origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
           rm -rf consumer-tests
           git checkout "v$VERSION" -- consumer-tests
+          # In 1.0.0 one of them still names the version of the library itself, so it would not take the one that is given below
+          # shellcheck disable=SC2016
+          sed -i 's:<version>1.0.0-SNAPSHOT</version>:<version>${test-support-lib.version}</version>:' consumer-tests/*/pom.xml
 
       # The library itself is not built here, and an old copy in the cache must not stand in for the one on Maven Central
       - name: Remove the library from the local Maven repository
