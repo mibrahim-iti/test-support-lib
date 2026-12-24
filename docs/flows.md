@@ -74,6 +74,26 @@ flowchart TD
 If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
 test class stops what did start.
 
+Before the first task runs, `init()` decides which image each container gets, and refuses what cannot work:
+
+```mermaid
+flowchart TD
+  A["DockerContainersManager.init(types)"] --> B{"Two types with the same properties,<br/>or no JDBC driver for MySQL?"}
+  B -- yes --> C["IllegalStateException, nothing has started"]
+  B -- no --> D{"Does the annotation name an image?"}
+  D -- yes --> E["That image"]
+  D -- no --> F["The first that has test-support-lib.images.name:<br/>system property, file of the active profile,<br/>application.yaml, test-support-lib.yml"]
+  F -- found --> E
+  F -- none --> G["The image of the library, ContainerImage"]
+  E --> H{"Does a kept container run another image?"}
+  G --> H
+  H -- yes --> I["Replace it and discard its Spring contexts"]
+  H -- no --> J["Use it, or start a new one"]
+```
+
+The library reads these files itself, because the containers start before Spring does. When Spring has read its configuration,
+`DockerContainersManager.rejectOtherImagesOf()` compares, and a test whose configuration names another image than the container runs fails.
+
 With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.endUse()` does not stop the containers.
 `LibrarySettings` finds the setting in a system property, in the `Environment` of a Spring test class or in a file of the library. It empties the
 WireMock container, marks every container as not in use and puts the system properties back. `init()` of the next test class finds a kept container

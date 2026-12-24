@@ -16,8 +16,18 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
    `github-release`. If you dropped the version on Central, cancel the run. The notes list every pull request; you can shorten them afterwards.
 6. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
    library from Maven Central.
+7. The documents say which version a feature comes with, and that it "is not released yet". Find these sentences with
+   `git grep -n -A1 "not released" -- '*.md' ':!docs/adr'` and take the second half away. Check that the version in them is the one that was released.
 
 It can take some time before a published version can be downloaded everywhere.
+
+## When a step fails
+
+- **"Maven Central answered 429"** in "Find the next version": Central gets too many requests from the servers of GitHub. Nothing is wrong with the release.
+  Re-run the failed job after a few minutes.
+- **The version in the trial is not the one you expect.** The log of "Find the next version" lists what was removed, changed or added since the last release.
+- **A step after "Send the bundle to Maven Central" fails.** Look on [central.sonatype.com](https://central.sonatype.com/publishing/deployments) before you
+  run anything again: the bundle may be there already.
 
 ## How the version is found
 
