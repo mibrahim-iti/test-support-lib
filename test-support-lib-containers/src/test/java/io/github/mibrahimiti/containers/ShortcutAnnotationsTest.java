@@ -28,6 +28,7 @@ import io.github.mibrahimiti.containers.annotations.EnableSecretsManager;
 import io.github.mibrahimiti.containers.annotations.EnableSes;
 import io.github.mibrahimiti.containers.annotations.EnableSns;
 import io.github.mibrahimiti.containers.annotations.EnableSqs;
+import io.github.mibrahimiti.containers.annotations.EnableStepFunctions;
 import io.github.mibrahimiti.containers.annotations.EnableSts;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.EnableValkey;
@@ -55,6 +56,7 @@ class ShortcutAnnotationsTest {
         Arguments.of(EnableSes.class, ContainerType.SES),
         Arguments.of(EnableSns.class, ContainerType.SNS),
         Arguments.of(EnableSqs.class, ContainerType.SQS),
+        Arguments.of(EnableStepFunctions.class, ContainerType.STEP_FUNCTIONS),
         Arguments.of(EnableSts.class, ContainerType.STS),
         Arguments.of(EnableValkey.class, ContainerType.VALKEY),
         Arguments.of(EnableWireMock.class, ContainerType.WIREMOCK));

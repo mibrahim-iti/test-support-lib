@@ -25,6 +25,7 @@ class ContainerTypeTest {
         ContainerType.SES,
         ContainerType.SNS,
         ContainerType.SQS,
+        ContainerType.STEP_FUNCTIONS,
         ContainerType.STS);
 
     for (ContainerType containerType : ContainerType.values()) {

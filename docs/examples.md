@@ -499,16 +499,25 @@ In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/
 
 ## AWS services without Spring Cloud AWS
 
-Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda and STS, and for SES it configures only the older `SesClient`, not
-`SesV2Client`. The application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client reads the
-credentials and the region from the system properties that the library sets. EventBridge, Kinesis and KMS come with version 1.1.0, which is not
-released yet.
+Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda, Step Functions and STS, and for SES it configures only the older
+`SesClient`, not `SesV2Client`. The application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client
+reads the credentials and the region from the system properties that the library sets. EventBridge, Kinesis, KMS and Step Functions come with version
+1.1.0, which is not released yet.
 
 ```java
 @SpringBootTest
 @EnableTestContainers({ContainerType.COGNITO, ContainerType.EVENTBRIDGE, ContainerType.KINESIS, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.SES,
-    ContainerType.SQS, ContainerType.STS})
+    ContainerType.SQS, ContainerType.STEP_FUNCTIONS, ContainerType.STS})
 class AwsIntegrationTest {
+  private static final String GREETING_WORKFLOW = """
+      {
+        "StartAt": "Greet",
+        "States": {
+          "Greet": {"Type": "Pass", "Result": {"greeting": "hello"}, "End": true}
+        }
+      }
+      """;
+
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
   @Value("${eventbridge.endpoint}")
@@ -525,6 +534,8 @@ class AwsIntegrationTest {
   private SqsAsyncClient sqs;
   @Autowired
   private SqsTemplate sqsTemplate;
+  @Value("${stepfunctions.endpoint}")
+  private URI stepFunctionsEndpoint;
   @Value("${sts.endpoint}")
   private URI stsEndpoint;
 
@@ -605,6 +616,29 @@ class AwsIntegrationTest {
   }
 
   @Test
+  @Timeout(30)
+  void stepFunctionsShouldRunAStateMachine() throws InterruptedException {
+    try (SfnClient stepFunctions = SfnClient.builder().endpointOverride(stepFunctionsEndpoint).build()) {
+      String stateMachineArn = stepFunctions.createStateMachine(request -> request
+          .name("greeting")
+          .roleArn("arn:aws:iam::000000000000:role/greeting")
+          .definition(GREETING_WORKFLOW))
+          .stateMachineArn();
+
+      String executionArn = stepFunctions.startExecution(request -> request.stateMachineArn(stateMachineArn)).executionArn();
+
+      // The state machine runs in the background
+      DescribeExecutionResponse execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      while (execution.status() == ExecutionStatus.RUNNING) {
+        Thread.sleep(100);
+        execution = stepFunctions.describeExecution(request -> request.executionArn(executionArn));
+      }
+      assertEquals(ExecutionStatus.SUCCEEDED, execution.status());
+      assertTrue(execution.output().contains("hello"), "Unexpected output " + execution.output());
+    }
+  }
+
+  @Test
   void stsShouldKnowTheCaller() {
     try (StsClient sts = StsClient.builder().endpointOverride(stsEndpoint).build()) {
       assertTrue(sts.getCallerIdentity().account().matches("\\d{12}"));
@@ -613,12 +647,12 @@ class AwsIntegrationTest {
 }
 ```
 
-The shortcuts are `@EnableCognito`, `@EnableEventBridge`, `@EnableKinesis`, `@EnableKms`, `@EnableLambda`, `@EnableSes` and `@EnableSts`. Creating and
-reading a Lambda function works; running one is not tested. Without Spring the endpoint comes from the registry, see
+The shortcuts are `@EnableCognito`, `@EnableEventBridge`, `@EnableKinesis`, `@EnableKms`, `@EnableLambda`, `@EnableSes`, `@EnableStepFunctions` and
+`@EnableSts`. Creating and reading a Lambda function works; running one is not tested. Without Spring the endpoint comes from the registry, see
 [Without Spring](#without-spring).
 
-On AWS a queue takes events only when its policy allows EventBridge to send them. The emulator does not check that, so this test passes without the
-policy.
+On AWS a queue takes events only when its policy allows EventBridge to send them. The emulator does not check that, so the EventBridge test passes
+without the policy.
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
 Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/StsShortcutTest.java).

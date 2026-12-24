@@ -103,6 +103,10 @@ public final class ContainerRegistry {
     return getAwsEmulator(ContainerType.SQS);
   }
 
+  public static AwsEmulatorContainer getStepFunctions() {
+    return getAwsEmulator(ContainerType.STEP_FUNCTIONS);
+  }
+
   public static AwsEmulatorContainer getSts() {
     return getAwsEmulator(ContainerType.STS);
   }
