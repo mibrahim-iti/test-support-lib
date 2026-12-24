@@ -82,6 +82,12 @@
       "automerge": false
     },
     {
+      "description": "MySQL stays on its long-term support version. The next versions are supported only until the one after them",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mysql"],
+      "allowedVersions": "/^9\\.7\\.\\d+$/"
+    },
+    {
       "description": "The WireMock image and the WireMock client move together",
       "matchPackageNames": ["wiremock/wiremock", "org.wiremock:wiremock-standalone"],
       "groupName": "wiremock"

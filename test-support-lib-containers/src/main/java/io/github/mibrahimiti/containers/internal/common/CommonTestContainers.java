@@ -6,6 +6,7 @@ import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -43,6 +44,13 @@ public final class CommonTestContainers {
     return new KafkaContainer(image)
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
+  }
+
+  @SuppressWarnings("resource")
+  public static MySQLContainer mysql(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
+    return new MySQLContainer(image);
   }
 
   @SuppressWarnings("resource")

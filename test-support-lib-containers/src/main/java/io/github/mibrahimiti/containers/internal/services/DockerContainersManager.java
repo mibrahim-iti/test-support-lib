@@ -43,6 +43,9 @@ public final class DockerContainersManager {
   private static final Map<ContainerType, Function<DockerImageName, GenericContainer<?>>> NEW_CONTAINERS = new EnumMap<>(ContainerType.class);
   // Stops containers that are still running when the JVM exits, for example after a test run was aborted
   private static final Thread SHUTDOWN_HOOK = new Thread(RunningContainers::stopAll, "test-containers-shutdown");
+  // An application has one data source and one cache under these names, so the containers of a group cannot serve the same test
+  private static final List<Set<ContainerType>> TYPES_WITH_THE_SAME_PROPERTIES =
+      List.of(EnumSet.of(ContainerType.MYSQL, ContainerType.POSTGRES), EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY));
   // What was started last for each image of the library, which can be another version. The containers start on threads of their own
   private static final Map<ContainerImage, DockerImageName> startedImages = new ConcurrentHashMap<>();
   private static final ReentrantLock lock = new ReentrantLock(true);
@@ -52,6 +55,7 @@ public final class DockerContainersManager {
 
     NEW_CONTAINERS.put(ContainerType.ARTEMIS, CommonTestContainers::artemis);
     NEW_CONTAINERS.put(ContainerType.KAFKA, CommonTestContainers::kafka);
+    NEW_CONTAINERS.put(ContainerType.MYSQL, CommonTestContainers::mysql);
     NEW_CONTAINERS.put(ContainerType.POSTGRES, CommonTestContainers::postgres);
     NEW_CONTAINERS.put(ContainerType.REDIS, CommonTestContainers::redis);
     NEW_CONTAINERS.put(ContainerType.VALKEY, CommonTestContainers::valkey);
@@ -90,8 +94,8 @@ public final class DockerContainersManager {
    * @param profilesOfTest  the profiles that the test names itself, because their files can set images as well
    * @param freshContainers {@code true} to replace a kept container by a new one, so the test class gets containers that no earlier class has used. The
    *                        Spring contexts that were built with a replaced container are discarded. A container that is in use at the moment stays.
-   * @throws IllegalStateException when REDIS and VALKEY would run at the same time, when an annotation names another image for a container that is in use, or
-   *                               when a replaced container could not be stopped
+   * @throws IllegalStateException when two types with the same properties would run at the same time, when the project has no driver for a database, when an
+   *                               annotation names another image for a container that is in use, or when a replaced container could not be stopped
    */
   public static void init(Set<ContainerType> containerTypes, Map<ContainerType, ImageName> images, List<ProfileName> profilesOfTest, boolean freshContainers) {
     Assert.notNull(containerTypes, "containerTypes must not be null");
@@ -103,7 +107,8 @@ public final class DockerContainersManager {
       // A setting that cannot be read is reported here, before anything runs, and not when the test class ends
       LibrarySettings.requireReadable();
       ImageSettings.requireReadable(profilesOfTest);
-      rejectRedisTogetherWithValkey(containerTypes);
+      rejectTypesWithTheSameProperties(containerTypes);
+      DatabaseDrivers.requirePresent(containerTypes, DockerContainersManager.class.getClassLoader());
       Map<ContainerType, DockerImageName> chosenImages = new EnumMap<>(ContainerType.class);
       for (ContainerType containerType : containerTypes) {
         chosenImages.put(containerType, chosenImage(containerType, images, profilesOfTest));
@@ -273,12 +278,16 @@ public final class DockerContainersManager {
     }
   }
 
-  private static void rejectRedisTogetherWithValkey(Set<ContainerType> containerTypes) {
-    boolean redis = containerTypes.contains(ContainerType.REDIS) || ContainerRegistry.isEnabled(ContainerType.REDIS);
-    boolean valkey = containerTypes.contains(ContainerType.VALKEY) || ContainerRegistry.isEnabled(ContainerType.VALKEY);
-
-    if (redis && valkey) {
-      throw new IllegalStateException("REDIS and VALKEY are configured through the same Spring properties, so only one of them can run at a time");
+  private static void rejectTypesWithTheSameProperties(Set<ContainerType> containerTypes) {
+    for (Set<ContainerType> types : TYPES_WITH_THE_SAME_PROPERTIES) {
+      List<String> together = types.stream()
+          .filter(type -> containerTypes.contains(type) || ContainerRegistry.isEnabled(type))
+          .map(ContainerType::name)
+          .toList();
+      if (together.size() > 1) {
+        throw new IllegalStateException(
+            "%s are configured through the same Spring properties, so only one of them can run at a time".formatted(String.join(" and ", together)));
+      }
     }
   }
 

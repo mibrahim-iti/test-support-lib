@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -134,6 +135,7 @@ public final class Generate {
   private static final Map<String, String> SHORTCUTS = Map.of(
       "ARTEMIS", "EnableArtemis",
       "KAFKA", "EnableKafkaContainer",
+      "MYSQL", "EnableMySql",
       "POSTGRES", "EnablePostgres",
       "REDIS", "EnableRedis",
       "S3", "EnableS3",
@@ -141,9 +143,9 @@ public final class Generate {
       "STS", "EnableSts",
       "VALKEY", "EnableValkey",
       "WIREMOCK", "EnableWireMock");
-  // Artemis is the slowest to start and Kafka the largest, so they appear once; the others twice
+  // The containers that take longest to start or need the most memory appear once; the others twice
   private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
-      "S3", "S3", "STS", "STS", "ARTEMIS", "KAFKA");
+      "S3", "S3", "STS", "STS", "ARTEMIS", "KAFKA", "MYSQL");
   private static final String WIREMOCK_TESTS = """
 
         @Test
@@ -210,9 +212,10 @@ public final class Generate {
   }
 
   private static boolean fits(String type, List<String> types) {
-    // Redis and Valkey are announced through the same properties and cannot run for the same test
-    boolean otherCache = (type.equals("REDIS") && types.contains("VALKEY")) || (type.equals("VALKEY") && types.contains("REDIS"));
-    return !types.contains(type) && !otherCache;
+    // The types of a group are announced through the same properties and cannot run for the same test
+    boolean sameProperties = Stream.of(Set.of("REDIS", "VALKEY"), Set.of("MYSQL", "POSTGRES"))
+        .anyMatch(group -> group.contains(type) && types.stream().anyMatch(group::contains));
+    return !types.contains(type) && !sameProperties;
   }
 
   private static String typeList(List<String> types) {

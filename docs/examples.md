@@ -8,7 +8,7 @@ Every example says where the build runs it. An example that the build does not r
 | I want to                                                      | Example                                                                                    |
 |----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | Set the library up and see it work                             | [Before you start](#before-you-start)                                                      |
-| Test a Spring Boot service against a real database             | [A database](#a-database)                                                                  |
+| Test a Spring Boot service against a real database             | [A database](#a-database), [MySQL](#mysql)                                                 |
 | Run another version of PostgreSQL                              | [Your own PostgreSQL version](#your-own-postgresql-version)                                |
 | Start more than one container                                  | [Several containers](#several-containers)                                                  |
 | Start only what one test needs in a service with many backends | [Only some of the backends](#only-some-of-the-backends)                                    |
@@ -76,7 +76,7 @@ The types of the library come from these packages:
 import io.github.mibrahimiti.containers.annotations.*;            // @EnableTestContainers, @FreshContainers
 import io.github.mibrahimiti.containers.annotations.aws.*;        // @EnableSqs, @EnableS3 and the other AWS services
 import io.github.mibrahimiti.containers.annotations.cache.*;      // @EnableRedis, @EnableValkey
-import io.github.mibrahimiti.containers.annotations.database.*;   // @EnablePostgres
+import io.github.mibrahimiti.containers.annotations.database.*;   // @EnablePostgres, @EnableMySql
 import io.github.mibrahimiti.containers.annotations.http.*;       // @EnableWireMock, @WireMockStub
 import io.github.mibrahimiti.containers.annotations.messaging.*;  // @EnableArtemis, @EnableKafkaContainer
 import io.github.mibrahimiti.containers.enums.ContainerType;
@@ -110,6 +110,35 @@ class PostgresIntegrationTest {
 `@EnableTestContainers({ContainerType.POSTGRES})` does the same as the shortcut.
 
 In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/PostgresIntegrationTest.java).
+
+## MySQL
+
+`@EnableMySql` comes with version 2.0.0, which is not released yet. The properties are the same as for PostgreSQL, so the test looks the same:
+
+```java
+@SpringBootTest
+@EnableMySql
+class MySqlIntegrationTest {
+  @Autowired
+  private JdbcTemplate jdbcTemplate;
+
+  @Test
+  void shouldStoreAndReadARow() {
+    jdbcTemplate.execute("create table greeting (id int primary key, content varchar(50))");
+    jdbcTemplate.update("insert into greeting (id, content) values (?, ?)", 1, "hello");
+
+    assertEquals("hello", jdbcTemplate.queryForObject("select content from greeting where id = ?", String.class, 1));
+  }
+}
+```
+
+- The project needs the JDBC driver, `com.mysql:mysql-connector-j`. An application on MySQL has it already.
+- One test class can use PostgreSQL or MySQL, not both: they are announced through the same properties.
+- The user `test` may work in the database `test` and nowhere else. A test that creates another database connects as `root`, whose password is also `test`.
+- `@EnableMySql(image = "mysql:8.4.13")` runs another version, the way the next section shows for PostgreSQL. MariaDB is another product and does not start here.
+
+In the build: [`MySqlIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/MySqlIntegrationTest.java) and, without
+Spring, [`MySqlTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/MySqlTest.java).
 
 ## Your own PostgreSQL version
 
@@ -1101,6 +1130,8 @@ load test runs it on test methods.
 | `@WireMockStub` without a WireMock container                             | Fails the test with an `IllegalStateException`     | Enable WireMock for that test      |
 | `@WireMockStub` with a path without a slash or a status that is none     | Fails the test and names the value                 | Correct the value                  |
 | `ContainerRegistry.getPostgres()` in a test without Postgres             | Throws `ContainerNotEnabledException`              | Enable the container for that test |
+| PostgreSQL next to MySQL, or Redis next to Valkey                        | Fails the class with an `IllegalStateException`    | Enable one of the two              |
+| `@EnableMySql` without the JDBC driver of MySQL                          | Fails the class and names the driver               | Add the driver to the project      |
 | `test-support-lib.keep-containers` is neither `true` nor `false`         | Fails the class and names the setting              | Correct the value                  |
 | The setting is `false` after an earlier class kept its containers        | Fails the class with an `IllegalStateException`    | Put it where every class sees it   |
 | An image in `test-support-lib.images` or on an annotation has no version | Fails the test and names the setting               | Add the version                    |

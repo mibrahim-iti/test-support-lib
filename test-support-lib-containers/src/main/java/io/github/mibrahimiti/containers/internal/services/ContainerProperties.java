@@ -6,8 +6,8 @@ import java.util.Map;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.kafka.KafkaContainer;
-import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
@@ -42,7 +42,8 @@ public final class ContainerProperties {
     switch (containerType) {
       case ARTEMIS -> addArtemis(properties, ContainerRegistry.getArtemis());
       case KAFKA -> addKafka(properties, ContainerRegistry.getKafka());
-      case POSTGRES -> addPostgres(properties, ContainerRegistry.getPostgres());
+      case MYSQL -> addDatabase(properties, ContainerRegistry.getMySql());
+      case POSTGRES -> addDatabase(properties, ContainerRegistry.getPostgres());
       case REDIS, VALKEY -> addRedis(properties, ContainerRegistry.get(containerType));
       case WIREMOCK -> addWireMock(properties, ContainerRegistry.getWireMock());
       default -> throw new IllegalArgumentException("No properties are known for " + containerType);
@@ -82,15 +83,15 @@ public final class ContainerProperties {
     properties.put("aws.region", container.getRegion());
   }
 
-  private static void addKafka(Map<String, String> properties, KafkaContainer container) {
-    // Nothing else, such as the offset reset: a system property wins over the configuration of the application and would hide what it really does
-    properties.put("spring.kafka.bootstrap-servers", container.getBootstrapServers());
-  }
-
-  private static void addPostgres(Map<String, String> properties, PostgreSQLContainer container) {
+  private static void addDatabase(Map<String, String> properties, JdbcDatabaseContainer<?> container) {
     properties.put("spring.datasource.url", container.getJdbcUrl());
     properties.put("spring.datasource.username", container.getUsername());
     properties.put("spring.datasource.password", container.getPassword());
+  }
+
+  private static void addKafka(Map<String, String> properties, KafkaContainer container) {
+    // Nothing else, such as the offset reset: a system property wins over the configuration of the application and would hide what it really does
+    properties.put("spring.kafka.bootstrap-servers", container.getBootstrapServers());
   }
 
   private static void addRedis(Map<String, String> properties, GenericContainer<?> container) {

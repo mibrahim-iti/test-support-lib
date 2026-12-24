@@ -2,12 +2,15 @@ package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Field;
 import java.util.EnumSet;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
@@ -42,11 +45,14 @@ class DockerContainersManagerTest {
     assertThrowsExactly(IllegalArgumentException.class, () -> Runtime.getRuntime().addShutdownHook(shutdownHook));
   }
 
-  @Test
-  void shouldRejectRedisTogetherWithValkeyBeforeStartingAnything() {
-    Set<ContainerType> containerTypes = EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY, ContainerType.POSTGRES);
+  @ParameterizedTest
+  @CsvSource({"REDIS, VALKEY", "POSTGRES, MYSQL"})
+  void shouldRejectTypesWithTheSamePropertiesBeforeStartingAnything(ContainerType first, ContainerType second) {
+    Set<ContainerType> containerTypes = EnumSet.of(first, second, ContainerType.WIREMOCK);
 
-    assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.init(containerTypes));
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.init(containerTypes));
+
+    assertTrue(failure.getMessage().startsWith("%s and %s".formatted(first, second)), failure.getMessage());
 
     for (ContainerType containerType : ContainerType.values()) {
       assertFalse(ContainerRegistry.isEnabled(containerType));

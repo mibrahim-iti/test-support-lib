@@ -15,6 +15,7 @@ public enum ContainerImage {
   ARTEMIS("apache/activemq-artemis", "2.44.0"),
   AWS_EMULATOR("floci/floci", "2.4.0"),
   KAFKA("apache/kafka-native", "4.4.0"),
+  MYSQL("mysql", "9.7.4"),
   POSTGRES("postgres", "18.3-alpine"),
   REDIS("redis", "8.12.0"),
   VALKEY("valkey/valkey", "9.1.2"),

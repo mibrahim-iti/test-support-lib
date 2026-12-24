@@ -4,6 +4,7 @@ import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
@@ -79,6 +80,10 @@ public final class ContainerRegistry {
 
   public static AwsEmulatorContainer getLambda() {
     return getAwsEmulator(ContainerType.LAMBDA);
+  }
+
+  public static MySQLContainer getMySql() {
+    return (MySQLContainer) get(ContainerType.MYSQL);
   }
 
   public static AwsEmulatorContainer getParameterStore() {

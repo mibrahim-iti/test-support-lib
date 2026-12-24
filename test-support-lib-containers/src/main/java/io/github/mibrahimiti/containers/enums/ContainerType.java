@@ -10,7 +10,7 @@ public enum ContainerType {
   COGNITO("cognito", true), LAMBDA("lambda", true), SES("ses", true), STS("sts", true),
   KMS("kms", true), KINESIS("kinesis", true), EVENTBRIDGE("eventbridge", true),
   STEP_FUNCTIONS("stepfunctions", true),
-  KAFKA("kafka");
+  KAFKA("kafka"), MYSQL("mysql");
 
   private final boolean awsService;
   private final String name;
