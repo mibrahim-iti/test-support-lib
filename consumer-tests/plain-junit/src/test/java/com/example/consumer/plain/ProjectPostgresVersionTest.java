@@ -9,7 +9,7 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

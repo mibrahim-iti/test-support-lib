@@ -1,4 +1,4 @@
-package io.github.mibrahimiti.containers.annotations;
+package io.github.mibrahimiti.containers.annotations.aws;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -6,10 +6,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
- * Starts the AWS emulator for Amazon SQS, the same as {@code @EnableTestContainers(ContainerType.SQS)}.
+ * Starts the AWS emulator for the Parameter Store of AWS Systems Manager, the same as {@code @EnableTestContainers(ContainerType.PARAMETER_STORE)}.
  * Next to other enabling annotations it adds its container to theirs.
  *
  * @see EnableTestContainers
@@ -17,6 +18,6 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Documented
-@EnableTestContainers({ContainerType.SQS})
-public @interface EnableSqs {
+@EnableTestContainers({ContainerType.PARAMETER_STORE})
+public @interface EnableParameterStore {
 }

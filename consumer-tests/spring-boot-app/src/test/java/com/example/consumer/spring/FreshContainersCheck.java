@@ -7,8 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
-import io.github.mibrahimiti.containers.annotations.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 
 /**
  * Four test classes extend this one. Each finds an empty Redis, whether containers are kept or not, because it asks for fresh containers. Without the

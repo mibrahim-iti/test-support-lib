@@ -13,7 +13,7 @@ import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabas
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 
 /**
  * The file {@code application-previous.yaml} sets another PostgreSQL version than {@code application.yaml}. This test activates its profile, with the

@@ -6,7 +6,7 @@ import java.util.List;
 
 import org.springframework.util.Assert;
 
-import io.github.mibrahimiti.containers.annotations.WireMockStub;
+import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 
 /**
  * The {@code @WireMockStub} annotations that the current test class and test method have declared.

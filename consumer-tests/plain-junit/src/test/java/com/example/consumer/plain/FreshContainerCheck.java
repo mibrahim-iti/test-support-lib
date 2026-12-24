@@ -7,8 +7,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.annotations.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

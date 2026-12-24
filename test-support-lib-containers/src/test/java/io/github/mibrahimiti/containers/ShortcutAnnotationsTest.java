@@ -1,6 +1,7 @@
 package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.lang.annotation.Annotation;
@@ -13,26 +14,26 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.core.annotation.AnnotationUtils;
 
-import io.github.mibrahimiti.containers.annotations.EnableArtemis;
-import io.github.mibrahimiti.containers.annotations.EnableCognito;
-import io.github.mibrahimiti.containers.annotations.EnableDynamoDb;
-import io.github.mibrahimiti.containers.annotations.EnableEventBridge;
-import io.github.mibrahimiti.containers.annotations.EnableKinesis;
-import io.github.mibrahimiti.containers.annotations.EnableKms;
-import io.github.mibrahimiti.containers.annotations.EnableLambda;
-import io.github.mibrahimiti.containers.annotations.EnableParameterStore;
-import io.github.mibrahimiti.containers.annotations.EnablePostgres;
-import io.github.mibrahimiti.containers.annotations.EnableRedis;
-import io.github.mibrahimiti.containers.annotations.EnableS3;
-import io.github.mibrahimiti.containers.annotations.EnableSecretsManager;
-import io.github.mibrahimiti.containers.annotations.EnableSes;
-import io.github.mibrahimiti.containers.annotations.EnableSns;
-import io.github.mibrahimiti.containers.annotations.EnableSqs;
-import io.github.mibrahimiti.containers.annotations.EnableStepFunctions;
-import io.github.mibrahimiti.containers.annotations.EnableSts;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
-import io.github.mibrahimiti.containers.annotations.EnableValkey;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.aws.EnableCognito;
+import io.github.mibrahimiti.containers.annotations.aws.EnableDynamoDb;
+import io.github.mibrahimiti.containers.annotations.aws.EnableEventBridge;
+import io.github.mibrahimiti.containers.annotations.aws.EnableKinesis;
+import io.github.mibrahimiti.containers.annotations.aws.EnableKms;
+import io.github.mibrahimiti.containers.annotations.aws.EnableLambda;
+import io.github.mibrahimiti.containers.annotations.aws.EnableParameterStore;
+import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSecretsManager;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSes;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSns;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSqs;
+import io.github.mibrahimiti.containers.annotations.aws.EnableStepFunctions;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSts;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
@@ -72,5 +73,11 @@ class ShortcutAnnotationsTest {
     assertArrayEquals(new ContainerType[] {containerType}, enableTestContainers.value());
     assertNotNull(target);
     assertArrayEquals(new ElementType[] {ElementType.TYPE, ElementType.METHOD}, target.value());
+  }
+
+  @ParameterizedTest
+  @MethodSource("shortcutAnnotations")
+  void shouldHaveTheAwsServicesInAPackageOfTheirOwn(Class<? extends Annotation> shortcutAnnotation, ContainerType containerType) {
+    assertEquals(containerType.isAwsService(), shortcutAnnotation.getPackageName().endsWith(".annotations.aws"));
   }
 }

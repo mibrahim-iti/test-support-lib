@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
-import io.github.mibrahimiti.containers.annotations.EnableValkey;
-import io.github.mibrahimiti.containers.annotations.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.cache.EnableValkey;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;

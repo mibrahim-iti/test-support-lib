@@ -70,6 +70,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 
 - Use the annotations of test-support-lib (`io.github.mibrahim-iti:test-support-lib-containers`) for every container a test needs, such as
   `@EnablePostgres`, `@EnableRedis`, `@EnableSqs` or `@EnableWireMock`. Several can stand on one test class.
+- In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. Since version 2.0.0 the shortcuts are in packages below it:
+  `aws`, `cache`, `database`, `http` and `messaging`.
 - Do not start containers by hand, and do not set their addresses: the library sets the properties for Spring Boot and Spring Cloud AWS.
 - Without Spring, take the address from `ContainerRegistry`, such as `ContainerRegistry.getPostgres().getJdbcUrl()`.
 - Stub remote HTTP services with `@WireMockStub`.
@@ -102,13 +104,13 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.4.0`              |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.4.0`              |
 
-`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 1.1.0, which is not released yet.
+`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
 this table can be behind the enum.
 
-A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This comes with version 1.1.0 as well.
+A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This comes with version 2.0.0 as well.
 
 ## Documentation
 

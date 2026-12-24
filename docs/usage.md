@@ -99,7 +99,7 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 1.1.0, which is not released yet.
+`KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
 
 Rules:
 
@@ -297,7 +297,7 @@ are kept after the class like any others.
 
 ## Other image versions
 
-This comes with version 1.1.0, which is not released yet.
+This comes with version 2.0.0, which is not released yet.
 
 A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in two places:
 
@@ -339,6 +339,34 @@ the active profile, `application.yaml`, `test-support-lib.yml`, the version of t
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
+
+## Upgrading from 1.0.0
+
+Version 2.0.0, which is not released yet, moves the shortcut annotations into packages by kind. Nothing else changes in a test: only its imports.
+
+| Package below `io.github.mibrahimiti.containers.annotations` | Annotations                                  |
+|--------------------------------------------------------------|----------------------------------------------|
+| The package itself                                           | `@EnableTestContainers`, `@FreshContainers`  |
+| `aws`                                                        | The shortcuts of all AWS services            |
+| `cache`                                                      | `@EnableRedis`, `@EnableValkey`              |
+| `database`                                                   | `@EnablePostgres`                            |
+| `http`                                                       | `@EnableWireMock`, `@WireMockStub`           |
+| `messaging`                                                  | `@EnableArtemis`                             |
+
+An IDE finds the new imports by itself. On the command line, this changes them in every Java file below `src`. It leaves an import of the whole package,
+`annotations.*`, as it is:
+
+```bash
+find src -name '*.java' -exec perl -pi -e '
+  s/(containers\.annotations\.)(Enable(?:Redis|Valkey);)/$1cache.$2/;
+  s/(containers\.annotations\.)(EnablePostgres;)/$1database.$2/;
+  s/(containers\.annotations\.)((?:EnableWireMock|WireMockStubs?);)/$1http.$2/;
+  s/(containers\.annotations\.)(EnableArtemis;)/$1messaging.$2/;
+  s/(containers\.annotations\.)(Enable(?!TestContainers;)\w+;)/$1aws.$2/;
+' {} +
+```
+
+A stub whose path has no slash at the start, or whose status does not exist, now fails the test. Such a path never matched a request.
 
 ## Properties
 

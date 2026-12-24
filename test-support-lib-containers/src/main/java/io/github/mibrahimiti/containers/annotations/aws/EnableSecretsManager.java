@@ -1,4 +1,4 @@
-package io.github.mibrahimiti.containers.annotations;
+package io.github.mibrahimiti.containers.annotations.aws;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
@@ -6,10 +6,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
- * Starts the AWS emulator for Amazon DynamoDB, the same as {@code @EnableTestContainers(ContainerType.DYNAMODB)}.
+ * Starts the AWS emulator for AWS Secrets Manager, the same as {@code @EnableTestContainers(ContainerType.SECRETS_MANAGER)}.
  * Next to other enabling annotations it adds its container to theirs.
  *
  * @see EnableTestContainers
@@ -17,6 +18,6 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Documented
-@EnableTestContainers({ContainerType.DYNAMODB})
-public @interface EnableDynamoDb {
+@EnableTestContainers({ContainerType.SECRETS_MANAGER})
+public @interface EnableSecretsManager {
 }

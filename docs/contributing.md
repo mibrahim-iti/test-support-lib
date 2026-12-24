@@ -86,18 +86,18 @@ fault has to follow. A new check in the load test deserves a fault that only thi
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
    `spring.cloud.aws.<name>.endpoint`.
 2. `registry/ContainerRegistry`: a `getXxx()` method.
-3. `annotations/EnableXxx`: the shortcut annotation.
+3. `annotations/aws/EnableXxx`: the shortcut annotation.
 4. `internal/services/ContainerProperties`: only when the service needs a property of its own, as S3 does.
 5. Tests: `ContainerTypeTest`, `ShortcutAnnotationsTest`, and a real call in `AwsEmulatorAnswersIntegrationTest`.
 6. `consumer-tests`: a case in `AwsIntegrationTest`.
-7. Documentation: `README.md`, `docs/usage.md` and an example in `docs/examples.md`. Say there which version it comes with; that is the next minor
-   version, because `main` is ahead of the last release.
+7. Documentation: `README.md`, `docs/usage.md` and an example in `docs/examples.md`. Say there which version it comes with, because `main` is ahead
+   of the last release.
 
 The start code needs no change: one emulator serves every AWS service.
 
 ## Adding another container
 
-Everything above, and in addition:
+Everything above, with the shortcut annotation in the package of its kind, such as `annotations/database` or `annotations/messaging`, and in addition:
 
 1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64, under the name of its container type. The setting
    `test-support-lib.images.<name>` follows from it; add it to the table in `docs/usage.md`.
