@@ -2,7 +2,10 @@ package io.github.mibrahimiti.containers.internal.common;
 
 import java.util.Locale;
 
+import org.springframework.util.Assert;
+
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
 
 /**
  * The Docker images of the containers, unless a project chooses another one. Every image is pinned to a fixed version, so a new release of an image cannot
@@ -25,6 +28,10 @@ public enum ContainerImage {
     this.tag = tag;
   }
 
+  public ImageName getImageName() {
+    return new ImageName("%s:%s".formatted(repository, tag));
+  }
+
   public String getRepository() {
     return repository;
   }
@@ -33,6 +40,8 @@ public enum ContainerImage {
    * The image that a container type runs. All AWS services share the one of the emulator.
    */
   public static ContainerImage of(ContainerType containerType) {
+    Assert.notNull(containerType, "containerType must not be null");
+
     return containerType.isAwsService() ? AWS_EMULATOR : valueOf(containerType.name());
   }
 

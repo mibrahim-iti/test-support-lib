@@ -36,6 +36,7 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.extensions.JupiterContainersExtension;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -112,7 +113,7 @@ class FreshContainersIntegrationTest {
   void shouldReplaceTheKeptContainerBeforeTheOnlyInstanceOfASpringTestClassIsCreated() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
     WireMockContainer keptContainer = ContainerRegistry.getWireMock();
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_CLASS));
 
@@ -143,7 +144,7 @@ class FreshContainersIntegrationTest {
   void shouldReplaceTheKeptEmulatorForEveryAwsServiceItServed() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS, ContainerType.S3));
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     DockerContainersManager.init(EnumSet.of(ContainerType.S3), Map.of(), List.of(), true);
 
@@ -156,7 +157,7 @@ class FreshContainersIntegrationTest {
   void shouldReplaceTheKeptEmulatorForAnAwsServiceThatNoClassHasUsedYet() {
     DockerContainersManager.init(EnumSet.of(ContainerType.SQS));
     AwsEmulatorContainer keptEmulator = ContainerRegistry.getSqs();
-    DockerContainersManager.endUse(Optional.of(true));
+    DockerContainersManager.endUse(KeepContainers.YES);
 
     DockerContainersManager.init(EnumSet.of(ContainerType.S3), Map.of(), List.of(), true);
 

@@ -7,6 +7,7 @@ import java.util.Set;
 
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
+import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
@@ -26,6 +27,8 @@ public final class KeptApplicationContexts {
    * Discards the application context of every remembered test class that ran with one of the given container types.
    */
   public static void discard(Set<ContainerType> replacedContainerTypes) {
+    Assert.notNull(replacedContainerTypes, "replacedContainerTypes must not be null");
+
     containerTypesByTestClass.entrySet().removeIf(testClass -> {
       if (Collections.disjoint(testClass.getValue(), replacedContainerTypes)) {
         return false;
@@ -36,6 +39,9 @@ public final class KeptApplicationContexts {
   }
 
   public static void remember(TestContext testContext, Set<ContainerType> containerTypes) {
+    Assert.notNull(testContext, "testContext must not be null");
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+
     containerTypesByTestClass.put(testContext, Set.copyOf(containerTypes));
   }
 }

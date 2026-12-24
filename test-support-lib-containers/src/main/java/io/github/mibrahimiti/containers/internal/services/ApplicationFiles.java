@@ -4,6 +4,7 @@ import java.lang.reflect.AnnotatedElement;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -11,15 +12,17 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Profiles;
+import org.springframework.util.Assert;
 import org.springframework.util.ClassUtils;
 import org.springframework.util.StringUtils;
 
+import io.github.mibrahimiti.containers.internal.model.ProfileName;
+
 /**
  * Reads {@code application.yaml} and the files of the active profiles, such as {@code application-test.yaml}, from the root of the test classpath, for a
- * setting that is needed before Spring does so. It follows the order of Spring Boot, but it knows no imports or placeholders. That is
- * Spring's work, and {@link DockerContainersManager#rejectOtherImagesOf} compares the two once Spring has read everything.
+ * setting that is needed before Spring does so. It follows the order of Spring Boot, but it knows no imports or placeholders. That is Spring's
+ * work, and {@link DockerContainersManager#rejectOtherImagesOf} compares the two once Spring has read everything.
  */
 final class ApplicationFiles {
   private static final String ACTIVE_PROFILES = "spring.profiles.active";
@@ -34,7 +37,7 @@ final class ApplicationFiles {
   private static final String PROFILE_GROUP = "spring.profiles.group.";
   private static final boolean SPRING_TEST_IS_PRESENT =
       ClassUtils.isPresent("org.springframework.test.context.ActiveProfiles", ApplicationFiles.class.getClassLoader());
-  private static final Map<List<List<String>>, Properties> settingsByProfiles = new ConcurrentHashMap<>();
+  private static final Map<List<List<ProfileName>>, Properties> settingsByProfiles = new ConcurrentHashMap<>();
 
   private ApplicationFiles() {
     throw new IllegalStateException("You must not instantiate that class");
@@ -45,16 +48,20 @@ final class ApplicationFiles {
    *
    * @param profilesOfTest the profiles that the test names itself. They win over {@code spring.profiles.active}, as in Spring
    */
-  static Properties ofTheTestClasspath(List<String> profilesOfTest) {
-    List<String> active = profilesOfTest.isEmpty() ? fromSystem(ACTIVE_PROFILES, ACTIVE_PROFILES_VARIABLE) : List.copyOf(profilesOfTest);
-    List<String> included = fromSystem(INCLUDED_PROFILES, INCLUDED_PROFILES_VARIABLE);
+  static Properties ofTheTestClasspath(List<ProfileName> profilesOfTest) {
+    Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
+
+    List<ProfileName> active = profilesOfTest.isEmpty() ? fromSystem(ACTIVE_PROFILES, ACTIVE_PROFILES_VARIABLE) : List.copyOf(profilesOfTest);
+    List<ProfileName> included = fromSystem(INCLUDED_PROFILES, INCLUDED_PROFILES_VARIABLE);
     return settingsByProfiles.computeIfAbsent(List.of(active, included), requested -> read(ApplicationFiles.class.getClassLoader(), active, included));
   }
 
   /**
    * The profiles that a test class, or the class of a test method, names with {@code @ActiveProfiles}.
    */
-  static List<String> profilesOf(AnnotatedElement testClassOrMethod) {
+  static List<ProfileName> profilesOf(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
     if (!SPRING_TEST_IS_PRESENT) {
       return List.of();
     }
@@ -65,52 +72,59 @@ final class ApplicationFiles {
    * Reads the files. Without an active profile, the ones that {@code application.yaml} activates count. The files can include more profiles, and a profile can
    * stand for a group of them.
    */
-  static Properties read(ClassLoader classpath, List<String> activeProfiles, List<String> includedProfiles) {
+  static Properties read(ClassLoader classpath, List<ProfileName> activeProfiles, List<ProfileName> includedProfiles) {
+    Assert.notNull(classpath, "classpath must not be null");
+    Assert.notNull(activeProfiles, "activeProfiles must not be null");
+    Assert.notNull(includedProfiles, "includedProfiles must not be null");
+
     Properties ofEveryProfile = readAll(classpath, "application", List.of());
-    List<String> profiles = profiles(ofEveryProfile, activeProfiles, includedProfiles);
+    List<ProfileName> profiles = profiles(ofEveryProfile, activeProfiles, includedProfiles);
 
     Properties settings = readAll(classpath, "application", profiles);
-    for (String profile : profiles) {
+    for (ProfileName profile : profiles) {
       settings.putAll(readAll(classpath, "application-%s".formatted(profile), profiles));
     }
     return settings;
   }
 
-  private static void addWithGroup(String profile, Properties settings, Set<String> profiles) {
+  private static void addWithGroup(ProfileName profile, Properties settings, Set<ProfileName> profiles) {
     if (profiles.add(profile)) {
-      split(settings.getProperty(PROFILE_GROUP + profile)).forEach(member -> addWithGroup(member, settings, profiles));
+      split(settings.getProperty(PROFILE_GROUP + profile, "")).forEach(member -> addWithGroup(member, settings, profiles));
     }
   }
 
   /**
    * Whether Spring Boot takes a document of a file. Any other condition than the one on profiles, such as a cloud platform, does not hold for a test.
    */
-  private static boolean counts(Properties document, List<String> profiles) {
+  private static boolean counts(Properties document, List<ProfileName> profiles) {
     if (document.stringPropertyNames().stream().anyMatch(name -> name.startsWith(CONDITION) && !name.equals(CONDITION_ON_PROFILE))) {
       return false;
     }
-    String condition = document.getProperty(CONDITION_ON_PROFILE);
-    return condition == null || Profiles.of(StringUtils.commaDelimitedListToStringArray(condition)).matches(profiles::contains);
+    if (!document.containsKey(CONDITION_ON_PROFILE)) {
+      return true;
+    }
+    String[] expressions = StringUtils.commaDelimitedListToStringArray(document.getProperty(CONDITION_ON_PROFILE));
+    return Profiles.of(expressions).matches(profile -> profiles.contains(new ProfileName(profile)));
   }
 
-  private static List<String> fromSystem(String property, String environmentVariable) {
-    return split(System.getProperty(property, System.getenv(environmentVariable)));
+  private static List<ProfileName> fromSystem(String property, String environmentVariable) {
+    return split(System.getProperty(property, System.getenv().getOrDefault(environmentVariable, "")));
   }
 
   /**
    * The profiles in the order of Spring Boot, where a later one wins: first the included ones, then the active ones, each followed by its group.
    */
-  private static List<String> profiles(Properties settings, List<String> activeProfiles, List<String> includedProfiles) {
-    List<String> named = new ArrayList<>(includedProfiles);
-    named.addAll(split(settings.getProperty(INCLUDED_PROFILES)));
-    named.addAll(activeProfiles.isEmpty() ? split(settings.getProperty(ACTIVE_PROFILES)) : activeProfiles);
+  private static List<ProfileName> profiles(Properties settings, List<ProfileName> activeProfiles, List<ProfileName> includedProfiles) {
+    List<ProfileName> named = new ArrayList<>(includedProfiles);
+    named.addAll(split(settings.getProperty(INCLUDED_PROFILES, "")));
+    named.addAll(activeProfiles.isEmpty() ? split(settings.getProperty(ACTIVE_PROFILES, "")) : activeProfiles);
 
-    Set<String> profiles = new LinkedHashSet<>();
+    Set<ProfileName> profiles = new LinkedHashSet<>();
     named.forEach(profile -> addWithGroup(profile, settings, profiles));
     return profiles.isEmpty() ? split(settings.getProperty(DEFAULT_PROFILES, "default")) : List.copyOf(profiles);
   }
 
-  private static Properties readAll(ClassLoader classpath, String name, List<String> profiles) {
+  private static Properties readAll(ClassLoader classpath, String name, List<ProfileName> profiles) {
     Properties settings = new Properties();
     for (String extension : EXTENSIONS) {
       URL location = classpath.getResource(name + extension);
@@ -124,7 +138,7 @@ final class ApplicationFiles {
   /**
    * A file that cannot be read is left out: it belongs to the application, and a test without Spring may never have needed it.
    */
-  private static Properties readOrEmpty(URL location, List<String> profiles) {
+  private static Properties readOrEmpty(URL location, List<ProfileName> profiles) {
     try {
       if (!location.getPath().endsWith(".properties")) {
         return YamlSettings.read(location, document -> counts(document, profiles));
@@ -136,7 +150,7 @@ final class ApplicationFiles {
     }
   }
 
-  private static List<String> split(@Nullable String profiles) {
-    return profiles == null ? List.of() : List.of(StringUtils.tokenizeToStringArray(profiles, ","));
+  private static List<ProfileName> split(String profiles) {
+    return Arrays.stream(StringUtils.tokenizeToStringArray(profiles, ",")).map(ProfileName::new).toList();
   }
 }

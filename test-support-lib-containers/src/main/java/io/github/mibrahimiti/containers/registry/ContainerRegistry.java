@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers.registry;
 
+import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -24,6 +25,8 @@ public final class ContainerRegistry {
    * @throws ContainerNotEnabledException when the test did not enable it
    */
   public static GenericContainer<?> get(ContainerType containerType) {
+    Assert.notNull(containerType, "containerType must not be null");
+
     if (!isEnabled(containerType)) {
       throw new ContainerNotEnabledException(containerType.getName() + " container is not enabled");
     }
@@ -41,6 +44,8 @@ public final class ContainerRegistry {
    * @throws IllegalArgumentException when the type is not an AWS service
    */
   public static AwsEmulatorContainer getAwsEmulator(ContainerType awsService) {
+    Assert.notNull(awsService, "awsService must not be null");
+
     if (!awsService.isAwsService()) {
       throw new IllegalArgumentException(awsService.getName() + " is not an AWS service");
     }
@@ -123,6 +128,8 @@ public final class ContainerRegistry {
    * Whether the test class or test method that runs now has enabled the container.
    */
   public static boolean isEnabled(ContainerType type) {
+    Assert.notNull(type, "type must not be null");
+
     return RunningContainers.isEnabled(type);
   }
 }

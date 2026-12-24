@@ -4,14 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Optional;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.env.MockEnvironment;
 
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 
 /**
@@ -27,23 +26,23 @@ class LibrarySettingsTest {
   @Test
   void shouldAcceptTrueAndFalseInAnyCaseAndWithSpaces() {
     System.setProperty(LibrarySettings.KEEP_CONTAINERS, " TRUE ");
-    assertEquals(Optional.of(true), LibrarySettings.keepContainers());
+    assertEquals(KeepContainers.YES, LibrarySettings.keepContainers());
 
     System.setProperty(LibrarySettings.KEEP_CONTAINERS, "False");
-    assertEquals(Optional.of(false), LibrarySettings.keepContainers());
+    assertEquals(KeepContainers.NO, LibrarySettings.keepContainers());
   }
 
   @Test
   void shouldFollowTheFileWhenNothingElseHasTheSetting() {
-    assertEquals(Optional.of(false), LibrarySettings.keepContainers());
-    assertEquals(Optional.of(false), LibrarySettings.keepContainers(new MockEnvironment()));
+    assertEquals(KeepContainers.NO, LibrarySettings.keepContainers());
+    assertEquals(KeepContainers.NO, LibrarySettings.keepContainers(new MockEnvironment()));
   }
 
   @Test
   void shouldLetTheApplicationContextWinOverTheFile() {
     MockEnvironment environment = new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "true");
 
-    assertEquals(Optional.of(true), LibrarySettings.keepContainers(environment));
+    assertEquals(KeepContainers.YES, LibrarySettings.keepContainers(environment));
   }
 
   @ParameterizedTest
@@ -68,13 +67,13 @@ class LibrarySettingsTest {
     MockEnvironment environment = new MockEnvironment().withProperty(LibrarySettings.KEEP_CONTAINERS, "true");
     System.setProperty(LibrarySettings.KEEP_CONTAINERS, "false");
 
-    assertEquals(Optional.of(false), LibrarySettings.keepContainers(environment));
+    assertEquals(KeepContainers.NO, LibrarySettings.keepContainers(environment));
   }
 
   @Test
   void shouldLetTheSystemPropertyWinOverTheFile() {
     System.setProperty(LibrarySettings.KEEP_CONTAINERS, "true");
 
-    assertEquals(Optional.of(true), LibrarySettings.keepContainers());
+    assertEquals(KeepContainers.YES, LibrarySettings.keepContainers());
   }
 }

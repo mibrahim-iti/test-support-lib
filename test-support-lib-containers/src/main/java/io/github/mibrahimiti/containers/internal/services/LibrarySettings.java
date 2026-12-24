@@ -11,6 +11,9 @@ import java.util.TreeSet;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Environment;
+import org.springframework.util.Assert;
+
+import io.github.mibrahimiti.containers.internal.model.SettingName;
 
 /**
  * The settings a service can give the library. They are looked up in this order, and the first place that has a value decides:
@@ -38,21 +41,27 @@ public final class LibrarySettings {
   }
 
   /**
-   * The setting for a test class without Spring. Empty when neither a system property nor a file has it.
+   * The setting for a test class without Spring. {@link KeepContainers#NOT_SET} when neither a system property nor a file has it.
    *
    * @throws IllegalStateException when the value is neither {@code true} nor {@code false}, or when a file of the library cannot be read
    */
-  public static Optional<Boolean> keepContainers() {
-    return firstSet(valueWithoutSpring(KEEP_CONTAINERS));
+  public static KeepContainers keepContainers() {
+    return valueWithoutSpring(new SettingName(KEEP_CONTAINERS)).map(LibrarySettings::yesOrNo).orElse(KeepContainers.NOT_SET);
   }
 
   /**
-   * The setting for a Spring test class. Empty when no system property, no property of the application context and no file has it.
+   * The setting for a Spring test class. {@link KeepContainers#NOT_SET} when no system property, no property of the application context and no file has it.
    *
    * @throws IllegalStateException when the value is neither {@code true} nor {@code false}, or when a file of the library cannot be read
    */
-  public static Optional<Boolean> keepContainers(Environment environment) {
-    return firstSet(System.getProperty(KEEP_CONTAINERS), environment.getProperty(KEEP_CONTAINERS), fromFiles().getProperty(KEEP_CONTAINERS));
+  public static KeepContainers keepContainers(Environment environment) {
+    Assert.notNull(environment, "environment must not be null");
+
+    return Optional.ofNullable(System.getProperty(KEEP_CONTAINERS))
+        .or(() -> Optional.ofNullable(environment.getProperty(KEEP_CONTAINERS)))
+        .or(() -> Optional.ofNullable(fromFiles().getProperty(KEEP_CONTAINERS)))
+        .map(LibrarySettings::yesOrNo)
+        .orElse(KeepContainers.NOT_SET);
   }
 
   /**
@@ -61,11 +70,8 @@ public final class LibrarySettings {
    * @throws IllegalStateException with the reason
    */
   public static void requireReadable() {
-    for (String value : new String[] {System.getProperty(KEEP_CONTAINERS), fromFiles().getProperty(KEEP_CONTAINERS)}) {
-      if (value != null) {
-        requireTrueOrFalse(value);
-      }
-    }
+    Optional.ofNullable(System.getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::requireTrueOrFalse);
+    Optional.ofNullable(fromFiles().getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::requireTrueOrFalse);
   }
 
   /**
@@ -78,6 +84,8 @@ public final class LibrarySettings {
   }
 
   static Properties readProperties(URL location) {
+    Assert.notNull(location, "location must not be null");
+
     Properties properties = new Properties();
     try (InputStream content = location.openStream()) {
       properties.load(content);
@@ -88,20 +96,12 @@ public final class LibrarySettings {
   }
 
   /**
-   * The value of a setting without an application context. {@code null} when neither a system property nor a file has it.
+   * The value of a setting without an application context. Empty when neither a system property nor a file has it.
    */
-  static @Nullable String valueWithoutSpring(String name) {
-    String systemProperty = System.getProperty(name);
-    return systemProperty != null ? systemProperty : fromFiles().getProperty(name);
-  }
+  static Optional<String> valueWithoutSpring(SettingName name) {
+    Assert.notNull(name, "name must not be null");
 
-  private static Optional<Boolean> firstSet(@Nullable String... values) {
-    for (String value : values) {
-      if (value != null) {
-        return Optional.of(trueOrFalse(value));
-      }
-    }
-    return Optional.empty();
+    return Optional.ofNullable(System.getProperty(name.value())).or(() -> Optional.ofNullable(fromFiles().getProperty(name.value())));
   }
 
   private static synchronized Properties fromFiles() {
@@ -133,8 +133,8 @@ public final class LibrarySettings {
     }
   }
 
-  private static boolean trueOrFalse(String value) {
+  private static KeepContainers yesOrNo(String value) {
     requireTrueOrFalse(value);
-    return Boolean.parseBoolean(value.trim());
+    return Boolean.parseBoolean(value.trim()) ? KeepContainers.YES : KeepContainers.NO;
   }
 }

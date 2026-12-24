@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers.common;
 
+import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
@@ -10,10 +11,19 @@ import org.testcontainers.utility.DockerImageName;
 public final class WireMockContainer extends GenericContainer<WireMockContainer> {
   public static final int PORT = 8080;
 
+  /**
+   * @throws IllegalArgumentException when the image is {@code null}
+   */
   public WireMockContainer(DockerImageName dockerImageName) {
-    super(dockerImageName);
+    super(requireImage(dockerImageName));
     withExposedPorts(PORT);
     waitingFor(Wait.forHttp("/__admin/health").forPort(PORT).forStatusCode(200));
+  }
+
+  private static DockerImageName requireImage(DockerImageName dockerImageName) {
+    Assert.notNull(dockerImageName, "dockerImageName must not be null");
+
+    return dockerImageName;
   }
 
   /**

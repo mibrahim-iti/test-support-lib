@@ -6,6 +6,7 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.test.context.ContextConfigurationAttributes;
 import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.ContextCustomizerFactory;
+import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
@@ -17,6 +18,9 @@ import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 public final class TestContainersContextCustomizerFactory implements ContextCustomizerFactory {
   @Override
   public @Nullable ContextCustomizer createContextCustomizer(Class<?> testClass, List<ContextConfigurationAttributes> configAttributes) {
+    Assert.notNull(testClass, "testClass must not be null");
+    Assert.notNull(configAttributes, "configAttributes must not be null");
+
     if (!EnabledContainers.isPresent(testClass) && !EnabledContainers.isPresentOnEnclosingClass(testClass)) {
       return null;
     }

@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.common;
 
 import java.time.Duration;
 
+import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -19,6 +20,8 @@ public final class CommonTestContainers {
 
   @SuppressWarnings("resource")
   public static ArtemisContainer artemis(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new ArtemisContainer(image)
         .withEnv("ANONYMOUS_LOGIN", "true")
         .withStartupTimeout(Duration.ofMinutes(1));
@@ -26,28 +29,38 @@ public final class CommonTestContainers {
 
   @SuppressWarnings("resource")
   public static AwsEmulatorContainer awsEmulator(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new AwsEmulatorContainer(image);
   }
 
   @SuppressWarnings("resource")
   public static PostgreSQLContainer postgres(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new PostgreSQLContainer(image);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer redis(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new GenericContainer<>(image)
         .withExposedPorts(6379);
   }
 
   @SuppressWarnings({"resource", "rawtypes"})
   public static GenericContainer valkey(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new GenericContainer<>(image)
         .withExposedPorts(6379);
   }
 
   @SuppressWarnings("resource")
   public static WireMockContainer wiremock(DockerImageName image) {
+    Assert.notNull(image, "image must not be null");
+
     return new WireMockContainer(image);
   }
 }

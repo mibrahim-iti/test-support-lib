@@ -6,13 +6,13 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import org.springframework.core.env.Environment;
+import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -20,6 +20,8 @@ import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.CommonTestContainers;
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
+import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -63,6 +65,8 @@ public final class DockerContainersManager {
    * Starts the containers that the enabling annotations of a test class or test method ask for, see {@link #init(Set, Map, List, boolean)}.
    */
   public static void init(AnnotatedElement testClassOrMethod) {
+    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+
     init(EnabledContainers.typesOf(testClassOrMethod), EnabledContainers.imagesOf(testClassOrMethod),
         ApplicationFiles.profilesOf(testClassOrMethod), EnabledContainers.asksForFreshContainers(testClassOrMethod));
   }
@@ -71,13 +75,15 @@ public final class DockerContainersManager {
    * Starts the given containers with the images of the project or the library, see {@link #init(Set, Map, List, boolean)}.
    */
   public static void init(Set<ContainerType> containerTypes) {
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+
     init(containerTypes, Map.of(), List.of(), false);
   }
 
   /**
    * Starts the given containers. A container type that is already running is left as it is, so calling this again for the same types starts nothing new. A
-   * container that was kept after {@link #endUse(Optional)} is used again and not started a second time, unless it runs another image than the one asked
-   * for. Then a new container replaces it.
+   * container that was kept after {@link #endUse(KeepContainers)} is used again and not started a second time, unless it runs another image than the one
+   * asked for. Then a new container replaces it.
    *
    * @param images          the images that annotations name for some of the types, see {@link ImageSettings}
    * @param profilesOfTest  the profiles that the test names itself, because their files can set images as well
@@ -86,7 +92,11 @@ public final class DockerContainersManager {
    * @throws IllegalStateException when REDIS and VALKEY would run at the same time, when an annotation names another image for a container that is in use, or
    *                               when a replaced container could not be stopped
    */
-  public static void init(Set<ContainerType> containerTypes, Map<ContainerType, String> images, List<String> profilesOfTest, boolean freshContainers) {
+  public static void init(Set<ContainerType> containerTypes, Map<ContainerType, ImageName> images, List<ProfileName> profilesOfTest, boolean freshContainers) {
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+    Assert.notNull(images, "images must not be null");
+    Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
+
     lock.lock();
     try {
       // A setting that cannot be read is reported here, before anything runs, and not when the test class ends
@@ -95,7 +105,7 @@ public final class DockerContainersManager {
       rejectRedisTogetherWithValkey(containerTypes);
       Map<ContainerType, DockerImageName> chosenImages = new EnumMap<>(ContainerType.class);
       for (ContainerType containerType : containerTypes) {
-        chosenImages.put(containerType, ImageSettings.imageOf(ContainerImage.of(containerType), images.get(containerType), profilesOfTest));
+        chosenImages.put(containerType, chosenImage(containerType, images, profilesOfTest));
       }
       rejectAnotherImageForAContainerInUse(images.keySet(), chosenImages);
       replaceKeptContainers(freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages));
@@ -121,22 +131,26 @@ public final class DockerContainersManager {
    *
    * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
    */
-  public static boolean keepsContainers(Optional<Boolean> keepContainers) {
-    return RunningContainers.holdsKeptContainers() || keepContainers.orElse(false);
+  public static boolean keepsContainers(KeepContainers keepContainers) {
+    Assert.notNull(keepContainers, "keepContainers must not be null");
+
+    return RunningContainers.holdsKeptContainers() || keepContainers == KeepContainers.YES;
   }
 
   /**
-   * Ends the use of the containers by a test class or test method. They stop, unless they are kept, see {@link #keepsContainers(Optional)}: then they keep
-   * running for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
+   * Ends the use of the containers by a test class or test method. They stop, unless they are kept, see {@link #keepsContainers(KeepContainers)}: then they
+   * keep running for the next test class, and only the WireMock container is emptied, because its stubs came from the test class that has ended.
    *
    * @param keepContainers the setting as the test class sees it, see {@link LibrarySettings}
    * @throws IllegalStateException when a container could not be stopped, or when the setting is {@code false} although an earlier test class kept its
    *                               containers. The use of the containers has ended all the same
    */
-  public static void endUse(Optional<Boolean> keepContainers) {
+  public static void endUse(KeepContainers keepContainers) {
+    Assert.notNull(keepContainers, "keepContainers must not be null");
+
     lock.lock();
     try {
-      boolean contradictsAnEarlierClass = RunningContainers.holdsKeptContainers() && !keepContainers.orElse(true);
+      boolean contradictsAnEarlierClass = RunningContainers.holdsKeptContainers() && keepContainers == KeepContainers.NO;
 
       if (!keepsContainers(keepContainers)) {
         WireMockStubManager.forgetMethodStubs();
@@ -165,15 +179,27 @@ public final class DockerContainersManager {
    * @throws IllegalStateException with the places where the setting can be
    */
   public static void rejectOtherImagesOf(Environment environment, Set<ContainerType> containerTypes, Set<ContainerType> typesWithAnImage) {
+    Assert.notNull(environment, "environment must not be null");
+    Assert.notNull(containerTypes, "containerTypes must not be null");
+    Assert.notNull(typesWithAnImage, "typesWithAnImage must not be null");
+
     for (ContainerType containerType : containerTypes) {
       ContainerImage image = ContainerImage.of(containerType);
       DockerImageName startedImage = startedImages.get(image);
-      ImageSettings.imageOf(image, environment)
+      ImageSettings.imageOfApplication(image, environment)
           .filter(imageOfApplication -> !typesWithAnImage.contains(containerType) && !imageOfApplication.equals(startedImage))
           .ifPresent(imageOfApplication -> {
             throw new IllegalStateException(IMAGE_FOUND_TOO_LATE.formatted(ImageSettings.nameOf(image), imageOfApplication, startedImage));
           });
     }
+  }
+
+  /**
+   * The image that an annotation names, otherwise the one of the project or the library.
+   */
+  private static DockerImageName chosenImage(ContainerType containerType, Map<ContainerType, ImageName> images, List<ProfileName> profilesOfTest) {
+    ContainerImage image = ContainerImage.of(containerType);
+    return images.containsKey(containerType) ? ImageSettings.imageOfAnnotation(image, images.get(containerType)) : ImageSettings.imageOf(image, profilesOfTest);
   }
 
   private static void init(ContainerType containerType, DockerImageName image) {

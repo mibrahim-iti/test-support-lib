@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.Pattern;
 
-import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Environment;
+import org.springframework.util.Assert;
 import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
+import io.github.mibrahimiti.containers.internal.model.ImageName;
+import io.github.mibrahimiti.containers.internal.model.ProfileName;
+import io.github.mibrahimiti.containers.internal.model.SettingName;
 
 /**
  * The images a project chooses instead of those of the library, as in {@code test-support-lib.images.postgres=postgres:15.10-alpine}. An annotation can name
@@ -21,8 +23,6 @@ import io.github.mibrahimiti.containers.internal.common.ContainerImage;
  * first place that has it decides: a system property, the files of the active profiles, {@code application.yaml}, a file of the library.
  */
 public final class ImageSettings {
-  // A tag or a digest at the end. The port of a registry, as in localhost:5000/postgres, is neither
-  private static final Pattern IMAGE_WITH_VERSION = Pattern.compile("\\S+(:\\w[\\w.-]*|@sha256:[0-9a-f]{64})");
   public static final String PREFIX = "test-support-lib.images.";
 
   private ImageSettings() {
@@ -30,19 +30,26 @@ public final class ImageSettings {
   }
 
   /**
-   * The image a container is started with. The first of these that exists decides: the one the annotation of the test names, the one the project has set, the
-   * one of the library.
+   * The image that the project has set, otherwise the one of the library.
    *
-   * @param imageOfAnnotation {@code null} when the annotation names none
-   * @param profilesOfTest    the profiles that the test names itself
-   * @throws IllegalStateException when the chosen image has no version
+   * @param profilesOfTest the profiles that the test names itself
+   * @throws IllegalStateException when the image of the project has no version
    */
-  public static DockerImageName imageOf(ContainerImage image, @Nullable String imageOfAnnotation, List<String> profilesOfTest) {
-    if (imageOfAnnotation != null) {
-      return parse(requireVersion("The image of the annotation", imageOfAnnotation, image), image);
-    }
-    String imageOfProject = imageOfProject(image, profilesOfTest);
-    return parse(imageOfProject == null ? "%s:%s".formatted(image.getRepository(), image.getTag()) : imageOfProject, image);
+  public static DockerImageName imageOf(ContainerImage image, List<ProfileName> profilesOfTest) {
+    Assert.notNull(image, "image must not be null");
+    Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
+
+    return asDockerImage(imageOfProject(image, profilesOfTest).orElseGet(image::getImageName), image);
+  }
+
+  /**
+   * The image that the annotation of a test names. It wins over the one of the project.
+   */
+  public static DockerImageName imageOfAnnotation(ContainerImage image, ImageName imageOfAnnotation) {
+    Assert.notNull(image, "image must not be null");
+    Assert.notNull(imageOfAnnotation, "imageOfAnnotation must not be null");
+
+    return asDockerImage(imageOfAnnotation, image);
   }
 
   /**
@@ -50,9 +57,12 @@ public final class ImageSettings {
    *
    * @throws IllegalStateException when that image has no version
    */
-  public static Optional<DockerImageName> imageOf(ContainerImage image, Environment environment) {
-    String setting = nameOf(image);
-    return Optional.ofNullable(environment.getProperty(setting)).map(value -> parse(requireVersion(setting, value, image), image));
+  public static Optional<DockerImageName> imageOfApplication(ContainerImage image, Environment environment) {
+    Assert.notNull(image, "image must not be null");
+    Assert.notNull(environment, "environment must not be null");
+
+    SettingName setting = nameOf(image);
+    return Optional.ofNullable(environment.getProperty(setting.value())).map(value -> asDockerImage(imageName(setting, value), image));
   }
 
   /**
@@ -60,8 +70,10 @@ public final class ImageSettings {
    *
    * @throws IllegalStateException with the reason
    */
-  public static void requireReadable(List<String> profilesOfTest) {
-    List<String> knownSettings = Arrays.stream(ContainerImage.values()).map(ImageSettings::nameOf).toList();
+  public static void requireReadable(List<ProfileName> profilesOfTest) {
+    Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
+
+    List<String> knownSettings = Arrays.stream(ContainerImage.values()).map(image -> nameOf(image).value()).toList();
     Set<String> settings = new TreeSet<>(LibrarySettings.namesWithoutSpring());
     settings.addAll(ApplicationFiles.ofTheTestClasspath(profilesOfTest).stringPropertyNames());
     for (String setting : settings) {
@@ -74,36 +86,33 @@ public final class ImageSettings {
     }
   }
 
-  static String nameOf(ContainerImage image) {
-    return PREFIX + image.getSettingName();
-  }
+  static SettingName nameOf(ContainerImage image) {
+    Assert.notNull(image, "image must not be null");
 
-  private static @Nullable String imageOfProject(ContainerImage image, List<String> profilesOfTest) {
-    String setting = nameOf(image);
-    // A system property wins over every file, and Spring sees it the same way
-    String value = System.getProperty(setting, ApplicationFiles.ofTheTestClasspath(profilesOfTest).getProperty(setting));
-    if (value == null) {
-      value = LibrarySettings.valueWithoutSpring(setting);
-    }
-    return value == null ? null : requireVersion(setting, value, image);
+    return new SettingName(PREFIX + image.getSettingName());
   }
 
   /**
    * Testcontainers accepts only the images it knows, and an image of a private registry or a variant such as redis-stack has another name.
    */
-  private static DockerImageName parse(String chosenImage, ContainerImage image) {
-    return DockerImageName.parse(chosenImage).asCompatibleSubstituteFor(image.getRepository());
+  private static DockerImageName asDockerImage(ImageName imageName, ContainerImage image) {
+    return DockerImageName.parse(imageName.value()).asCompatibleSubstituteFor(image.getRepository());
   }
 
-  /**
-   * Without a version Docker takes the newest image, and the tests would change on a day nobody changed anything.
-   */
-  private static String requireVersion(String source, String value, ContainerImage image) {
-    String chosenImage = value.trim();
-    if (!IMAGE_WITH_VERSION.matcher(chosenImage).matches()) {
-      throw new IllegalStateException("%s must be an image with a version, such as %s:%s, and it is \"%s\""
-          .formatted(source, image.getRepository(), image.getTag(), value));
+  private static ImageName imageName(SettingName setting, String value) {
+    try {
+      return new ImageName(value.trim());
+    } catch (IllegalArgumentException e) {
+      throw new IllegalStateException("%s cannot be used. %s".formatted(setting, e.getMessage()), e);
     }
-    return chosenImage;
+  }
+
+  private static Optional<ImageName> imageOfProject(ContainerImage image, List<ProfileName> profilesOfTest) {
+    SettingName setting = nameOf(image);
+    // A system property wins over every file, and Spring sees it the same way
+    return Optional.ofNullable(System.getProperty(setting.value()))
+        .or(() -> Optional.ofNullable(ApplicationFiles.ofTheTestClasspath(profilesOfTest).getProperty(setting.value())))
+        .or(() -> LibrarySettings.valueWithoutSpring(setting))
+        .map(value -> imageName(setting, value));
   }
 }

@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.common;
 
 import java.net.URI;
 
+import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
@@ -16,10 +17,19 @@ public final class AwsEmulatorContainer extends GenericContainer<AwsEmulatorCont
   private static final String REGION = "us-east-1";
   private static final String SECRET_KEY = "test";
 
+  /**
+   * @throws IllegalArgumentException when the image is {@code null}
+   */
   public AwsEmulatorContainer(DockerImageName dockerImageName) {
-    super(dockerImageName);
+    super(requireImage(dockerImageName));
     withExposedPorts(PORT);
     waitingFor(Wait.forHttp("/_localstack/health").forPort(PORT).forStatusCode(200));
+  }
+
+  private static DockerImageName requireImage(DockerImageName dockerImageName) {
+    Assert.notNull(dockerImageName, "dockerImageName must not be null");
+
+    return dockerImageName;
   }
 
   /**

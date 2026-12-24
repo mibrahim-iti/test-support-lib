@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
@@ -12,10 +13,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
 
+import com.github.tomakehurst.wiremock.client.WireMock;
+
+import io.github.mibrahimiti.containers.annotations.WireMockStub;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
+import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -61,6 +67,17 @@ class DockerContainersManagerIntegrationTest {
   }
 
   @Test
+  void shouldAddNoStubWhenOneOfThemIsNotValid() {
+    DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK));
+
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> WireMockStubManager.apply(PathWithoutSlash.class));
+
+    assertTrue(failure.getMessage().contains("\"api\""), failure.getMessage());
+    assertTrue(WireMockStubRegistry.getWireMockStubs().isEmpty());
+    assertTrue(WireMock.listAllStubMappings().getMappings().isEmpty());
+  }
+
+  @Test
   void shouldRemoveThePropertiesWhenTheContainersStop() {
     DockerContainersManager.init(EnumSet.of(ContainerType.WIREMOCK, ContainerType.SQS));
     String baseUrl = ContainerRegistry.getWireMock().getBaseUrl();
@@ -88,5 +105,10 @@ class DockerContainersManagerIntegrationTest {
   @AfterEach
   void stopContainers() {
     RunningContainers.stopAll();
+  }
+
+  @WireMockStub(path = "/api/greeting")
+  @WireMockStub(path = "api")
+  static class PathWithoutSlash {
   }
 }

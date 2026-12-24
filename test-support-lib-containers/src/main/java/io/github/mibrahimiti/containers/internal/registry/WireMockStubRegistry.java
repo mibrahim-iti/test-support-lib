@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.springframework.util.Assert;
+
 import io.github.mibrahimiti.containers.annotations.WireMockStub;
 
 /**
@@ -25,6 +27,8 @@ public final class WireMockStubRegistry {
   }
 
   public static void registerWireMockStub(WireMockStub... stubs) {
+    Assert.notNull(stubs, "stubs must not be null");
+
     if (stubs.length > 0) {
       wireMockStubs.addAll(List.of(stubs));
     }
@@ -34,6 +38,8 @@ public final class WireMockStubRegistry {
    * Forgets the given stubs again, for example the ones of a test method that has ended.
    */
   public static void unregisterWireMockStub(List<WireMockStub> stubs) {
+    Assert.notNull(stubs, "stubs must not be null");
+
     for (WireMockStub stub : stubs) {
       wireMockStubs.remove(stub);
     }
