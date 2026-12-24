@@ -19,6 +19,7 @@ Every example says where the build runs it. An example that the build does not r
 | Use Redis, Valkey or JMS                                       | [A cache](#a-cache), [A message broker](#a-message-broker)                                 |
 | Call AWS services through Spring Cloud AWS                     | [AWS services](#aws-services)                                                              |
 | Call STS, Cognito, KMS, Lambda or the newer client of SES      | [AWS services without Spring Cloud AWS](#aws-services-without-spring-cloud-aws)            |
+| Have a key, a queue or a bucket before the application starts  | [Before the application starts](#before-the-application-starts)                            |
 | Stand in for a remote HTTP service                             | [A remote HTTP service](#a-remote-http-service), [Richer stubs](#richer-stubs)             |
 | Check that the application called the remote service           | [Verifying the calls](#verifying-the-calls)                                                |
 | Test without Spring                                            | [Without Spring](#without-spring), [Containers for one method](#containers-for-one-method) |
@@ -571,6 +572,46 @@ running one is not tested. Without Spring the endpoint comes from the registry, 
 
 In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/AwsIntegrationTest.java) and, without
 Spring, [`StsShortcutTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/StsShortcutTest.java).
+
+## Before the application starts
+
+The library connects the application to the emulator, and the emulator starts empty. An application that expects a key, a queue, a bucket or a secret at
+its start gets it from a `@DynamicPropertySource` method: the containers run by then, and Spring builds the application after it. The method can also give
+the application a value that is only known then, such as the id of the key.
+
+```java
+@SpringBootTest
+@EnableKms
+class KeyBeforeStartIntegrationTest {
+  @Value("${orders.key-id}")
+  private String keyId;
+  @Value("${kms.endpoint}")
+  private URI kmsEndpoint;
+
+  @DynamicPropertySource
+  static void createKey(DynamicPropertyRegistry registry) {
+    try (KmsClient kms = KmsClient.builder().endpointOverride(ContainerRegistry.getKms().getEndpoint()).build()) {
+      String keyId = kms.createKey().keyMetadata().keyId();
+      kms.createAlias(request -> request.aliasName("alias/orders").targetKeyId(keyId));
+      registry.add("orders.key-id", () -> keyId);
+    }
+  }
+
+  @Test
+  void applicationShouldFindItsKey() {
+    try (KmsClient kms = KmsClient.builder().endpointOverride(kmsEndpoint).build()) {
+      assertEquals(keyId, kms.describeKey(request -> request.keyId("alias/orders")).keyMetadata().keyId());
+    }
+  }
+}
+```
+
+An application that finds the key by its alias needs no property. The same works for the other AWS services, with their own client.
+
+A plain JUnit test has no application that starts, so it creates what it needs in `@BeforeAll` or in the test itself.
+
+In the build: [`KeyBeforeStartIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KeyBeforeStartIntegrationTest.java),
+with a KMS key. `@EnableKms` comes with version 1.1.0, which is not released yet.
 
 ## A remote HTTP service
 
