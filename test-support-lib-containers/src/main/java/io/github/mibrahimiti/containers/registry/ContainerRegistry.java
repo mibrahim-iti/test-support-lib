@@ -55,6 +55,10 @@ public final class ContainerRegistry {
     return getAwsEmulator(ContainerType.DYNAMODB);
   }
 
+  public static AwsEmulatorContainer getKms() {
+    return getAwsEmulator(ContainerType.KMS);
+  }
+
   public static AwsEmulatorContainer getLambda() {
     return getAwsEmulator(ContainerType.LAMBDA);
   }

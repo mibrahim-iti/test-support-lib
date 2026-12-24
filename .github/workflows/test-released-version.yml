@@ -41,6 +41,13 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
           echo "Version **$version** from Maven Central" >> "$GITHUB_STEP_SUMMARY"
 
+      # The projects on main may use something that is not released yet
+      - name: Take the consumer projects as they were in that version
+        run: |
+          git fetch --depth 1 origin "refs/tags/v$VERSION:refs/tags/v$VERSION"
+          rm -rf consumer-tests
+          git checkout "v$VERSION" -- consumer-tests
+
       # The library itself is not built here, and an old copy in the cache must not stand in for the one on Maven Central
       - name: Remove the library from the local Maven repository
         run: rm -rf ~/.m2/repository/io/github/mibrahim-iti

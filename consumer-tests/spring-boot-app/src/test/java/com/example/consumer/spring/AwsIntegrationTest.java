@@ -24,6 +24,7 @@ import io.awspring.cloud.s3.S3Template;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import software.amazon.awssdk.core.SdkBytes;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.dynamodb.DynamoDbClient;
 import software.amazon.awssdk.services.dynamodb.model.AttributeDefinition;
@@ -32,6 +33,7 @@ import software.amazon.awssdk.services.dynamodb.model.BillingMode;
 import software.amazon.awssdk.services.dynamodb.model.KeySchemaElement;
 import software.amazon.awssdk.services.dynamodb.model.KeyType;
 import software.amazon.awssdk.services.dynamodb.model.ScalarAttributeType;
+import software.amazon.awssdk.services.kms.KmsClient;
 import software.amazon.awssdk.services.lambda.LambdaClient;
 import software.amazon.awssdk.services.secretsmanager.SecretsManagerClient;
 import software.amazon.awssdk.services.ses.SesClient;
@@ -42,17 +44,20 @@ import software.amazon.awssdk.services.ssm.model.ParameterType;
 import software.amazon.awssdk.services.sts.StsClient;
 
 /**
- * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, Lambda,
- * STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and builds the client itself.
+ * The clients that Spring Cloud AWS configures reach the AWS emulator: endpoint, region and credentials all come from the library. For Cognito, KMS,
+ * Lambda, STS and the newer client of SES, which Spring Cloud AWS does not configure, the application reads the endpoint from a property and builds the
+ * client itself.
  */
 @SpringBootTest
-@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.LAMBDA, ContainerType.PARAMETER_STORE, ContainerType.S3,
-    ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
+@EnableTestContainers({ContainerType.COGNITO, ContainerType.DYNAMODB, ContainerType.KMS, ContainerType.LAMBDA, ContainerType.PARAMETER_STORE,
+    ContainerType.S3, ContainerType.SECRETS_MANAGER, ContainerType.SES, ContainerType.SNS, ContainerType.SQS, ContainerType.STS})
 class AwsIntegrationTest {
   @Value("${cognito.endpoint}")
   private URI cognitoEndpoint;
   @Autowired
   private DynamoDbClient dynamoDb;
+  @Value("${kms.endpoint}")
+  private URI kmsEndpoint;
   @Value("${lambda.endpoint}")
   private URI lambdaEndpoint;
   @Autowired
@@ -94,6 +99,17 @@ class AwsIntegrationTest {
     dynamoDb.putItem(request -> request.tableName("orders").item(Map.of("id", AttributeValue.fromS("1"), "state", AttributeValue.fromS("new"))));
 
     assertEquals("new", dynamoDb.getItem(request -> request.tableName("orders").key(key).consistentRead(true)).item().get("state").s());
+  }
+
+  @Test
+  void kmsShouldDecryptWhatItEncrypted() {
+    try (KmsClient kms = KmsClient.builder().endpointOverride(kmsEndpoint).build()) {
+      String keyId = kms.createKey().keyMetadata().keyId();
+
+      SdkBytes encrypted = kms.encrypt(request -> request.keyId(keyId).plaintext(SdkBytes.fromUtf8String("hello"))).ciphertextBlob();
+
+      assertEquals("hello", kms.decrypt(request -> request.ciphertextBlob(encrypted)).plaintext().asUtf8String());
+    }
   }
 
   @Test

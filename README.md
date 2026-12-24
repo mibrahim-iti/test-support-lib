@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.mibrahim-iti/test-support-lib-containers)](https://central.sonatype.com/artifact/io.github.mibrahim-iti/test-support-lib-containers)
 
 A library that starts the containers an integration test needs, announces them to the application and cleans up afterwards. One annotation covers
-PostgreSQL, Redis, Valkey, Artemis, WireMock and ten AWS services, on Spring Boot test classes and on plain JUnit classes.
+PostgreSQL, Redis, Valkey, Artemis, WireMock and eleven AWS services, on Spring Boot test classes and on plain JUnit classes.
 
 ## Features
 
@@ -97,6 +97,9 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `SES`             | `@EnableSes`            | `floci/floci:2.4.0`              |
 | `COGNITO`         | `@EnableCognito`        | `floci/floci:2.4.0`              |
 | `LAMBDA`          | `@EnableLambda`         | `floci/floci:2.4.0`              |
+| `KMS`             | `@EnableKms`            | `floci/floci:2.4.0`              |
+
+`KMS` comes with version 1.1.0, which is not released yet.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
