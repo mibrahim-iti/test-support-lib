@@ -33,6 +33,8 @@ cannot be stopped.
 
 - A service cannot add environment variables or a container type of its own without changing the library.
 - Only `@EnablePostgres` and `@EnableMySql` can name an image for one test. The other containers take theirs from the setting of the project.
+- A test class cannot use PostgreSQL and MySQL together, because both are announced as the one data source of the application. An application with two databases
+  would need names of its own for the second one.
 - With kept containers, test classes that alternate between two versions of an image restart the container each time. Keeping one per version would avoid that.
 - Everything the library needs is a compile dependency, so a service gets WireMock and the database modules of Testcontainers whether it uses them or not.
 - Java does not stop a service from importing a class of `io.github.mibrahimiti.containers.internal`; only the name warns.
@@ -52,6 +54,8 @@ cannot be stopped.
 
 - GitHub Actions are pinned by tag, not by commit.
 - No test covers a container that fails to start.
+- Other image versions are run with PostgreSQL only. The setting for the other containers goes through the same code.
+- Kafka is tested with a template and a plain client, not with a `@KafkaListener`.
 - The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock, SQS, S3 and STS. It does not run test classes in parallel, does not
   mix kept and not kept classes in one run, and its Spring application has a data source as its only client.
 - The image table in the README is kept by hand.

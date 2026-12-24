@@ -70,6 +70,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 
 - Use the annotations of test-support-lib (`io.github.mibrahim-iti:test-support-lib-containers`) for every container a test needs, such as
   `@EnablePostgres`, `@EnableRedis`, `@EnableSqs` or `@EnableWireMock`. Several can stand on one test class.
+- For Kafka use `@EnableKafkaContainer`. `@EnableKafka` belongs to Spring and starts no broker.
+- One test class can use PostgreSQL or MySQL, not both, and Redis or Valkey, not both. MySQL needs `com.mysql:mysql-connector-j` in the project.
 - In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. Since version 2.0.0 the shortcuts are in packages below it:
   `aws`, `cache`, `database`, `http` and `messaging`.
 - Do not start containers by hand, and do not set their addresses: the library sets the properties for Spring Boot and Spring Cloud AWS.
