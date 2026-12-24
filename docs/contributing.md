@@ -80,7 +80,8 @@ removed or a kept container that is not stopped. A job is green when the load te
 It runs by itself for a pull request that changes the load test. Start it by hand after a change to the life cycle of the containers.
 
 The faults are in `load-test/Break.java`: a line of the library and what takes its place. When such a line changes, the job stops and says so, and the
-fault has to follow. A new check in the load test deserves a fault that only this check can notice.
+fault has to follow. A new check in the load test deserves a fault that only this check can notice. When only two particular classes together can notice
+a fault, the generator writes them for every seed, as `writeTwins` does, and does not leave it to chance.
 
 ## Adding an AWS service
 
