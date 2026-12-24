@@ -29,6 +29,14 @@ The library is on Maven Central:
 </dependency>
 ```
 
+Or with Gradle:
+
+```kotlin
+dependencies {
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+}
+```
+
 A Spring Boot 3.5 service also has to select Testcontainers 2, see [Adding the dependency](docs/usage.md#adding-the-dependency).
 
 On a Spring Boot test class, the application connects to the containers without further configuration:

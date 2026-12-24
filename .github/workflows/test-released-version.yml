@@ -60,6 +60,12 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
           -Dtest-support-lib.version="$VERSION"
 
+      # Version 1.0.0 has no projects for Gradle
+      - name: Test the Gradle projects with it
+        if: matrix.boot == '4.2' && hashFiles('consumer-tests/gradle/gradlew') != ''
+        working-directory: consumer-tests/gradle
+        run: ./gradlew test --continue --console=plain -PtestSupportLibVersion="$VERSION"
+
       # From Maven Central, or from the copy of it that the builds on GitHub ask first
       - name: Show where the library came from
         run: grep -H "$VERSION" ~/.m2/repository/io/github/mibrahim-iti/test-support-lib-containers/"$VERSION"/_remote.repositories

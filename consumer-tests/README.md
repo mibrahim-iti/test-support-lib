@@ -15,6 +15,18 @@ Two more projects:
   its `application.yaml` sets; one test names another version and one takes it from a profile. Spring Boot 4 moved the slice annotations to other
   packages, so the test classes exist once per Spring Boot version, in `src/test/java-boot-3.5` and `src/test/java-boot-4.2`.
 
+The folder `gradle` has projects that Gradle builds, with a few small tests. They prove the [instructions for Gradle](../docs/usage.md#gradle):
+
+| Project                    | What it shows                                                                            |
+|----------------------------|------------------------------------------------------------------------------------------|
+| `spring-boot-3.5`          | The plugin `io.spring.dependency-management`: one property selects Testcontainers 2      |
+| `spring-boot-3.5-platform` | The platforms of Gradle: Testcontainers 2 and JUnit 6 win by themselves                  |
+| `spring-boot-4.2`          | Nothing to select                                                                        |
+| `plain-junit`              | Without Spring, on the JUnit 6 of the library                                            |
+| `plain-junit-5`            | Without Spring, on JUnit 5. Its build file is in Groovy, the others are in Kotlin        |
+
+The Spring projects share the sources in `spring`, the others those in `plain`.
+
 ## Running them
 
 Install the library first, then run the consumer projects. They need Docker, like the library's own tests.
@@ -23,6 +35,7 @@ Install the library first, then run the consumer projects. They need Docker, lik
 mvn install -DskipTests
 mvn --file consumer-tests/pom.xml verify                              # Spring Boot 3.5
 mvn --file consumer-tests/pom.xml verify --activate-profiles boot-4.2 # Spring Boot 4.2
+(cd consumer-tests/gradle && ./gradlew test)                          # the projects of Gradle, which it downloads itself
 ```
 
 ## Spring Boot versions

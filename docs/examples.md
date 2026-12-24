@@ -44,6 +44,12 @@ You need Java 17 or newer and a running Docker. Then:
 </dependency>
 ```
 
+```kotlin
+dependencies {
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+}
+```
+
 **2. On Spring Boot 3.5, select Testcontainers 2.** With `spring-boot-starter-parent` one property does it; without the parent, see
 [On Spring Boot 3.5](usage.md#on-spring-boot-35). Spring Boot 4 and projects without Spring Boot need nothing here.
 
@@ -51,6 +57,13 @@ You need Java 17 or newer and a running Docker. Then:
 <properties>
   <testcontainers.version>2.0.3</testcontainers.version>
 </properties>
+```
+
+With Gradle and the plugin `io.spring.dependency-management`, it is one line in `build.gradle.kts`. [Gradle](usage.md#gradle) has the rest: the other ways
+to manage versions, the lines that make Gradle run JUnit tests, and the same in Groovy.
+
+```kotlin
+extra["testcontainers.version"] = "2.0.3"
 ```
 
 **3. Run a first test.** It works in every project, with and without Spring. The first run takes longer, because Docker downloads the image.

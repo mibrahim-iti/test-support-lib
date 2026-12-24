@@ -15,9 +15,12 @@
     },
     {
       "customType": "regex",
-      "description": "The Testcontainers version that the consumer project with the Spring Boot parent sets through a property of Spring Boot",
-      "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/"],
-      "matchStrings": ["<testcontainers\\.version>(?<currentValue>[^<]+)</testcontainers\\.version>"],
+      "description": "The Testcontainers version that two consumer projects on Spring Boot 3.5 set through a property of Spring Boot",
+      "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/", "/(^|/)gradle/spring-boot-3\\.5/build\\.gradle\\.kts$/"],
+      "matchStrings": [
+        "<testcontainers\\.version>(?<currentValue>[^<]+)</testcontainers\\.version>",
+        "extra\\[\"testcontainers\\.version\"\\] = \"(?<currentValue>[^\"]+)\""
+      ],
       "depNameTemplate": "org.testcontainers:testcontainers-bom",
       "datasourceTemplate": "maven"
     },
@@ -25,7 +28,10 @@
       "customType": "regex",
       "description": "The released version of the library that the documents tell people to use",
       "managerFilePatterns": ["/^README\\.md$/", "/^docs/(examples|usage)\\.md$/"],
-      "matchStrings": ["<artifactId>test-support-lib-containers</artifactId>\\s*<version>(?<currentValue>[^<]+)</version>"],
+      "matchStrings": [
+        "<artifactId>test-support-lib-containers</artifactId>\\s*<version>(?<currentValue>[^<]+)</version>",
+        "io\\.github\\.mibrahim-iti:test-support-lib-containers:(?<currentValue>[0-9.]+)"
+      ],
       "depNameTemplate": "io.github.mibrahim-iti:test-support-lib-containers",
       "datasourceTemplate": "maven"
     }
@@ -42,8 +48,8 @@
       "enabled": false
     },
     {
-      "description": "The consumer project without Spring proves the lowest JUnit version the library supports, so its JUnit 5.12 stays as it is",
-      "matchFileNames": ["consumer-tests/plain-junit/pom.xml"],
+      "description": "The consumer projects without Spring prove the lowest JUnit version the library supports, so their JUnit 5.12 stays as it is",
+      "matchFileNames": ["consumer-tests/plain-junit/pom.xml", "consumer-tests/gradle/plain-junit-5/build.gradle"],
       "matchPackageNames": ["org.junit:junit-bom"],
       "matchCurrentVersion": "/^5\\.12\\./",
       "enabled": false
@@ -54,6 +60,12 @@
       "matchPackageNames": ["org.junit:junit-bom"],
       "matchCurrentVersion": "/^5\\./",
       "allowedVersions": "/^5\\./"
+    },
+    {
+      "description": "Two Gradle projects are there for Spring Boot 3.5",
+      "matchFileNames": ["consumer-tests/gradle/spring-boot-3.5*/**"],
+      "matchPackageNames": ["org.springframework.boot**"],
+      "allowedVersions": "/^3\\.5\\./"
     },
     {
       "description": "Patch and minor updates merge by themselves once the build is green; major updates and 0.x versions wait for a person",

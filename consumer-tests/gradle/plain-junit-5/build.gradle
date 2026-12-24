@@ -1,0 +1,15 @@
+// A project without Spring that stays on JUnit 5, written in Groovy
+plugins { id 'java' }
+
+dependencies {
+  // Gradle takes the highest version, which would be JUnit 6 from the library. An enforced platform wins over that
+  testImplementation enforcedPlatform('org.junit:junit-bom:5.12.2')
+  testImplementation "io.github.mibrahim-iti:test-support-lib-containers:${testSupportLibVersion}"
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+sourceSets {
+  test { java.srcDir '../plain/src/test/java' }
+}
+
+tasks.named('test') { systemProperty 'expect.junit', '5' }

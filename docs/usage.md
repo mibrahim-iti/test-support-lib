@@ -14,7 +14,7 @@ For a service that wants its tests to run against real containers. The examples 
 
 ## Adding the dependency
 
-The library is on Maven Central, so nothing has to be set up for the download:
+The library is on Maven Central, so nothing has to be set up for the download. This section is about Maven; [Gradle](#gradle) has its own below.
 
 ```xml
 <dependency>
@@ -67,6 +67,90 @@ The build tests both: [`spring-boot-parent-app/pom.xml`](../consumer-tests/sprin
 
 Nothing else is needed. The library brings JUnit 6 when the project has no JUnit version of its own. A project on JUnit 5 imports the `junit-bom` of its
 version, and that version is used.
+
+## Gradle
+
+The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the end](#the-same-in-groovy).
+
+```kotlin
+repositories { mavenCentral() }
+
+dependencies {
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+}
+
+tasks.test {
+  useJUnitPlatform()
+}
+```
+
+The launcher and `useJUnitPlatform()` are what Gradle needs to run JUnit tests. Without the launcher line, Gradle 8 and older run the tests with a
+launcher of their own, which is too old for JUnit 6. Gradle 9 needs the line in any case.
+
+The lowest version is Gradle 7.6.4, on Java 17. Spring Boot 4 needs Gradle 8.14, and running Gradle on Java 25 needs 9.1.
+
+### Gradle with Spring Boot 4
+
+Nothing else is needed.
+
+### Gradle with Spring Boot 3.5
+
+With the plugin `io.spring.dependency-management`, which start.spring.io adds, select Testcontainers 2 through the property of Spring Boot. JUnit stays the
+version 5 that Spring Boot manages.
+
+```kotlin
+extra["testcontainers.version"] = "2.0.3"
+```
+
+With `platform(SpringBootPlugin.BOM_COORDINATES)` instead of that plugin, nothing is needed for Testcontainers: Gradle takes the highest version that any
+dependency asks for. For the same reason the tests run on JUnit 6, which the library brings, and a library that Spring Boot manages can get newer in the
+tests when this library asks for a newer one. That happens to `spring-core` on an older patch version of Spring Boot 3.5, so keep Spring Boot up to date,
+or use the plugin.
+
+### Gradle without Spring Boot
+
+The library brings JUnit 6. A project that stays on JUnit 5 has to enforce its version, because a normal `platform` loses against the higher one:
+
+```kotlin
+testImplementation(enforcedPlatform("org.junit:junit-bom:5.12.2"))
+```
+
+This holds as well for an older project that names a version for each part of JUnit, such as `junit-jupiter-engine:5.6.2`: Gradle raises them to JUnit 6.
+A `sourceCompatibility` below 17 has to go up to 17, or Gradle refuses the library's dependencies.
+
+### Settings on the command line
+
+Gradle does not hand a `-D` of the command line to the tests. To use `./gradlew test -Dtest-support-lib.keep-containers=true`, or to choose an image that
+way, add this:
+
+```kotlin
+tasks.test {
+  systemProperties(providers.systemPropertiesPrefixedBy("test-support-lib.").get())
+}
+```
+
+Settings in `application.yaml` or in `test-support-lib.yml` need nothing.
+
+Gradle also skips tests whose files did not change. `./gradlew test --rerun` runs them again.
+
+### The same in Groovy
+
+```groovy
+ext['testcontainers.version'] = '2.0.3' // only for Spring Boot 3.5 with io.spring.dependency-management
+
+dependencies {
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:1.0.0'
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+  useJUnitPlatform()
+  systemProperties(providers.systemPropertiesPrefixedBy('test-support-lib.').get())
+}
+```
+
+The build tests all of these: [`consumer-tests/gradle`](../consumer-tests/gradle) has one project for each.
 
 ## Enabling containers
 
