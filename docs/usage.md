@@ -27,6 +27,17 @@ DOCKER_HOST="unix://$HOME/.kiri/run/docker.sock" mvn verify
   `Resolved dockerHost=` in the log of the tests. A project without a logger does not print it; `docker --context kiri images` shows which images Kiri has.
 - In an IDE, set the variable in the run configuration of the tests.
 
+Kiri was the faster one there. The consumer projects `plain-junit` and `spring-boot-app` ran five times on each, in turns, with all images downloaded:
+
+|                                        | Docker Desktop | Kiri           |
+|----------------------------------------|----------------|----------------|
+| Both projects, the middle of five runs | 60.6 s         | 47.2 s         |
+| Both projects, fastest and slowest run | 59.9 to 61.3 s | 46.5 to 49.1 s |
+| An empty container, the middle of ten  | 238 ms         | 70 ms          |
+
+Measured on 25 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0)
+2, both with about 8 GB of memory. Another computer can give another result, and memory use was not measured.
+
 ## Adding the dependency
 
 The library is on Maven Central, so nothing has to be set up for the download. This section is about Maven; [Gradle](#gradle) has its own below.
