@@ -41,6 +41,7 @@ The tests take about a minute per run on a fast laptop. `speed` runs them twelve
 | What can go wrong                                      | What the script does                                                          |
 |--------------------------------------------------------|-------------------------------------------------------------------------------|
 | Another container runs on one side, such as a database | It stops before it starts, and names the command that stops the container     |
+| A test run that was stopped halfway left containers    | It waits until Testcontainers has removed them                                |
 | Such a container comes back when its runtime restarts  | It looks again after the restart, and says how to switch that off for a while |
 | Images have to be downloaded                           | One run on each does not count                                                |
 | The computer gets warm and slower                      | The two take turns, and who begins changes every round                        |

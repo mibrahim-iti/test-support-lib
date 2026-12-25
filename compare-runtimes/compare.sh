@@ -127,15 +127,26 @@ wait_until_idle() {
   require_idle
 }
 
+# Tests that were stopped halfway leave containers behind, which Testcontainers itself removes some seconds later
+wait_for_leftovers() {
+  local second label="label=org.testcontainers=true"
+  for ((second = 0; second < 60; second++)); do
+    [ -n "$(on "$FIRST" ps -q --filter "$label")$(on "$SECOND" ps -q --filter "$label")" ] || return 0
+    [ "$second" -gt 0 ] || echo "Waiting for the containers of an earlier test run to go"
+    sleep 1
+  done
+}
+
 describe() {
-  local context
+  local context memory
   if [ "$(uname)" = Darwin ]; then
     echo "- $(sysctl -n machdep.cpu.brand_string), $(($(sysctl -n hw.memsize) / 1073741824)) GB of memory, macOS $(sw_vers -productVersion)"
   else
     echo "- $(uname -sm)"
   fi
   for context in "$FIRST" "$SECOND"; do
-    on "$context" info --format "- $context: engine {{.ServerVersion}}, {{.NCPU}} processors, {{.MemTotal}} bytes of memory"
+    memory="$(on "$context" info --format '{{.MemTotal}}' | awk '{ printf "%.1f", $1 / 1073741824 }')"
+    on "$context" info --format "- $context: engine {{.ServerVersion}}, {{.NCPU}} processors, $memory GB of memory"
   done
   if [ "$(on "$FIRST" info --format '{{.NCPU}}')" != "$(on "$SECOND" info --format '{{.NCPU}}')" ]; then
     echo "- The two may use a different number of processors, so say so when you share the result"
@@ -356,6 +367,7 @@ memory() {
 # ---------------------------------------------------------------- and go
 
 require_reachable
+wait_for_leftovers
 require_idle
 SETUP="$(describe)"
 echo "$SETUP"

@@ -18,9 +18,17 @@ case "$1 ${2:-}" in
   info*) [ "$DOCKER_HOST" != "unix:///sock/${DOWN:-}" ] || exit 1
     case "${3:-}" in
       "{{.NCPU}}") if [[ $DOCKER_HOST == *kiri ]]; then echo 2; else echo 14; fi ;;
-      "- "*) echo "- info of $DOCKER_HOST" ;;
+      "{{.MemTotal}}") echo 8318910464 ;;
+      "- "*) echo "$3" ;;
     esac ;;
   ps*)
+    # Every question takes one of the containers that an earlier test run has left behind
+    if [[ $DOCKER_HOST == *desktop* ]] && [ -s "$WORK/leftovers" ]; then
+      tail -1 "$WORK/leftovers"
+      sed -i.old '$d' "$WORK/leftovers"
+      exit
+    fi
+    [[ "$*" != *testcontainers* ]] || exit 0
     if [[ $DOCKER_HOST == *desktop* ]] && { [ -n "${BUSY:-}" ] || { [ -n "${COMES_BACK:-}" ] && [ -s "$WORK/restarts" ]; }; }; then
       echo docker-mongo-1
     fi ;;
@@ -74,11 +82,15 @@ says() { grep -qF -- "$1" "$WORK/log" || wrong "it should say '$1'"; }
 run check || wrong "a check with nothing in the way passes"
 says "Nothing is in the way"
 says "different number of processors"
+says "7.7 GB of memory"
 [ ! -e "$WORK/out-1" ] || wrong "a check writes nothing"
 
 if BUSY=1 run check; then wrong "a running container stops the check"; fi
 says "docker --context desktop-linux stop docker-mongo-1"
 if BUSY=1 run speed; then wrong "a running container stops the measurement"; fi
+printf 'beautiful_murdock\ntestcontainers-ryuk-1\n' > "$WORK/leftovers"
+run check || wrong "it waits for the containers of a test run that was stopped halfway"
+says "Waiting for the containers of an earlier test run to go"
 if DOWN=kiri run check; then wrong "a runtime that does not answer stops the check"; fi
 says "kiri does not answer"
 if run check kiri nowhere; then wrong "a context that does not exist stops the check"; fi
