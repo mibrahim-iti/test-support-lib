@@ -24,7 +24,7 @@ The library is on Maven Central:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0</version>
+  <version>2.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -33,7 +33,7 @@ Or with Gradle:
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.0.0")
 }
 ```
 
@@ -116,13 +116,13 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.4.0`              |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.4.0`              |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
 this table can be behind the enum.
 
-A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This comes with version 2.0.0 as well.
+A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This needs version 2.0.0 or newer as well.
 
 ## Documentation
 

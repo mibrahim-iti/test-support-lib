@@ -39,14 +39,14 @@ You need Java 17 or newer and a running Docker. Then:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0</version>
+  <version>2.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.0.0")
 }
 ```
 
@@ -96,8 +96,8 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.registry.*;               // ContainerRegistry, WireMockRequests
 ```
 
-In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. The packages below it come with version 2.0.0, which is not released
-yet; see [Upgrading from 1.0.0](usage.md#upgrading-from-100).
+In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. The packages below it came with version 2.0.0; see
+[Upgrading from 1.0.0](usage.md#upgrading-from-100).
 
 ## A database
 
@@ -126,7 +126,7 @@ In the build: [`PostgresIntegrationTest`](../consumer-tests/spring-boot-app/src/
 
 ## MySQL
 
-`@EnableMySql` comes with version 2.0.0, which is not released yet. The properties are the same as for PostgreSQL, so the test looks the same:
+`@EnableMySql` needs version 2.0.0 or newer. The properties are the same as for PostgreSQL, so the test looks the same:
 
 ```java
 @SpringBootTest
@@ -155,7 +155,7 @@ Spring, [`MySqlTest`](../consumer-tests/plain-junit/src/test/java/com/example/co
 
 ## Your own PostgreSQL version
 
-This comes with version 2.0.0, which is not released yet. One setting gives every test of the project its version:
+This needs version 2.0.0 or newer. One setting gives every test of the project its version:
 
 ```yaml
 # src/test/resources/application.yaml, or test-support-lib.yml in a project without Spring
@@ -497,8 +497,8 @@ In the build: [`ArtemisIntegrationTest`](../consumer-tests/spring-boot-app/src/t
 
 ## Kafka
 
-`@EnableKafkaContainer` comes with version 2.0.0, which is not released yet. The library sets `spring.kafka.bootstrap-servers`, so the template and the
-listeners of the application connect to the container:
+`@EnableKafkaContainer` needs version 2.0.0 or newer. The library sets `spring.kafka.bootstrap-servers`, so the template and the listeners of the
+application connect to the container:
 
 ```java
 @SpringBootTest
@@ -661,8 +661,8 @@ In the build: [`AwsIntegrationTest`](../consumer-tests/spring-boot-app/src/test/
 
 Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda, Step Functions and STS, and for SES it configures only the older
 `SesClient`, not `SesV2Client`. The application builds such a client itself and takes the endpoint from the property `<name>.endpoint`. The client
-reads the credentials and the region from the system properties that the library sets. EventBridge, Kinesis, KMS and Step Functions come with version
-2.0.0, which is not released yet.
+reads the credentials and the region from the system properties that the library sets. EventBridge, Kinesis, KMS and Step Functions need version
+2.0.0 or newer.
 
 ```java
 @SpringBootTest
@@ -855,7 +855,7 @@ An application that finds the key by its alias needs no property. The same works
 A plain JUnit test has no application that starts, so it creates what it needs in `@BeforeAll` or in the test itself.
 
 In the build: [`KeyBeforeStartIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/KeyBeforeStartIntegrationTest.java),
-with a KMS key. `@EnableKms` comes with version 2.0.0, which is not released yet.
+with a KMS key. `@EnableKms` needs version 2.0.0 or newer.
 
 ## A remote HTTP service
 

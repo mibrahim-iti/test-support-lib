@@ -20,7 +20,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>1.0.0</version>
+  <version>2.0.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -76,7 +76,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:1.0.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.0.0")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -140,7 +140,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.3' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:1.0.0'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.0.0'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -185,7 +185,7 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` come with version 2.0.0, which is not released yet.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
 
 The annotation for Kafka is not called `@EnableKafka`, because Spring for Apache Kafka has one with that name. Spring's annotation switches on
 `@KafkaListener` and starts no broker.
@@ -388,7 +388,7 @@ are kept after the class like any others.
 
 ## Other image versions
 
-This comes with version 2.0.0, which is not released yet.
+This needs version 2.0.0 or newer.
 
 A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in two places:
 
@@ -439,7 +439,7 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
 
 ## Upgrading from 1.0.0
 
-Version 2.0.0, which is not released yet, moves the shortcut annotations into packages by kind. For most tests only the imports change.
+Version 2.0.0 moves the shortcut annotations into packages by kind. For most tests only the imports change.
 
 | Package below `io.github.mibrahimiti.containers.annotations` | Annotations                                  |
 |--------------------------------------------------------------|----------------------------------------------|
