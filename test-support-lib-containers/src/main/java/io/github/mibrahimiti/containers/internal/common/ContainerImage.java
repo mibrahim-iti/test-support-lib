@@ -13,7 +13,7 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
  */
 public enum ContainerImage {
   ARTEMIS("apache/artemis", "2.58.0"),
-  AWS_EMULATOR("floci/floci", "2.4.0"),
+  AWS_EMULATOR("floci/floci", "2.7.0"),
   KAFKA("apache/kafka-native", "4.4.0"),
   MYSQL("mysql", "9.7.4"),
   POSTGRES("postgres", "18.7-alpine"),

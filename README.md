@@ -101,20 +101,20 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `ARTEMIS`         | `@EnableArtemis`        | `apache/artemis:2.58.0`          |
 | `KAFKA`           | `@EnableKafkaContainer` | `apache/kafka-native:4.4.0`      |
 | `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.3`       |
-| `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.4.0`              |
-| `SQS`             | `@EnableSqs`            | `floci/floci:2.4.0`              |
-| `S3`              | `@EnableS3`             | `floci/floci:2.4.0`              |
-| `SNS`             | `@EnableSns`            | `floci/floci:2.4.0`              |
-| `SECRETS_MANAGER` | `@EnableSecretsManager` | `floci/floci:2.4.0`              |
-| `PARAMETER_STORE` | `@EnableParameterStore` | `floci/floci:2.4.0`              |
-| `STS`             | `@EnableSts`            | `floci/floci:2.4.0`              |
-| `SES`             | `@EnableSes`            | `floci/floci:2.4.0`              |
-| `COGNITO`         | `@EnableCognito`        | `floci/floci:2.4.0`              |
-| `LAMBDA`          | `@EnableLambda`         | `floci/floci:2.4.0`              |
-| `KMS`             | `@EnableKms`            | `floci/floci:2.4.0`              |
-| `KINESIS`         | `@EnableKinesis`        | `floci/floci:2.4.0`              |
-| `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.4.0`              |
-| `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.4.0`              |
+| `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.7.0`              |
+| `SQS`             | `@EnableSqs`            | `floci/floci:2.7.0`              |
+| `S3`              | `@EnableS3`             | `floci/floci:2.7.0`              |
+| `SNS`             | `@EnableSns`            | `floci/floci:2.7.0`              |
+| `SECRETS_MANAGER` | `@EnableSecretsManager` | `floci/floci:2.7.0`              |
+| `PARAMETER_STORE` | `@EnableParameterStore` | `floci/floci:2.7.0`              |
+| `STS`             | `@EnableSts`            | `floci/floci:2.7.0`              |
+| `SES`             | `@EnableSes`            | `floci/floci:2.7.0`              |
+| `COGNITO`         | `@EnableCognito`        | `floci/floci:2.7.0`              |
+| `LAMBDA`          | `@EnableLambda`         | `floci/floci:2.7.0`              |
+| `KMS`             | `@EnableKms`            | `floci/floci:2.7.0`              |
+| `KINESIS`         | `@EnableKinesis`        | `floci/floci:2.7.0`              |
+| `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.7.0`              |
+| `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.7.0`              |
 
 `KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
 
