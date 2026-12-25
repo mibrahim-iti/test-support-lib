@@ -401,7 +401,12 @@ A test is worth more when it runs against the version that production runs. A pr
   test-support-lib:
     images:
       postgres: postgres:15.10-alpine
+      redis: redis:7.4.1
+      kafka: apache/kafka:4.3.2
+      aws-emulator: floci/floci:2.4.0   # for every AWS service
   ```
+
+  Every test of the project runs these versions. A container that is not in the list, such as WireMock, runs the image of the library.
 
 - **For one test class or test method**, on the shortcut annotation: `@EnablePostgres(image = "postgres:17.5-alpine")` or `@EnableRedis(image = "redis:7.4.1")`.
   Every shortcut annotation has it after version 2.0.0; in 2.0.0 only the two databases do. `@EnableTestContainers` lists several types and has no image, but a

@@ -363,6 +363,21 @@ class OrderServiceTest {
 }
 ```
 
+It can also choose the versions of the team, and let a single test choose another one:
+
+```java
+@Retention(RetentionPolicy.RUNTIME)
+@Target(ElementType.TYPE)
+@EnableRedis
+public @interface TeamRedis {
+  @AliasFor(annotation = EnableRedis.class, attribute = "image")
+  String version() default "redis:7.4.1";
+}
+
+@TeamRedis                             // redis:7.4.1
+@TeamRedis(version = "redis:8.0.2")    // redis:8.0.2
+```
+
 In the build:
 [`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/TeamAnnotationIntegrationTest.java), with a
 WireMock container.

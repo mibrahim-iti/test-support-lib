@@ -27,7 +27,7 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
  * they count as one {@link EnableTestContainers} that lists the container types of all of them.
  */
 public final class EnabledContainers {
-  // Every shortcut annotation has it. What an annotation of the project calls image can be something else
+  // Every shortcut annotation has it. What an annotation of the project around @EnableTestContainers calls image can be something else
   private static final String IMAGE = "image";
   private static final String PACKAGE_OF_THE_ANNOTATIONS = EnableTestContainers.class.getPackageName();
   private static final String TEST_CLASS_OR_METHOD_REQUIRED = "testClassOrMethod must not be null";

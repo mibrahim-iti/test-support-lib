@@ -13,6 +13,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.annotation.AliasFor;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
@@ -123,6 +124,12 @@ class EnabledContainersTest {
         new ImageName("wiremock/wiremock:3.13.2"));
 
     assertEquals(images, EnabledContainers.imagesOf(ManyImages.class));
+  }
+
+  @Test
+  void shouldFindTheImageThatAnAnnotationOfTheProjectHandsOn() {
+    assertEquals(Map.of(ContainerType.REDIS, new ImageName("redis:7.4.1")), EnabledContainers.imagesOf(RedisOfTheTeam.class));
+    assertEquals(Map.of(ContainerType.REDIS, new ImageName("redis:8.0.2")), EnabledContainers.imagesOf(NewerRedisOfTheTeam.class));
   }
 
   @Test
@@ -268,7 +275,7 @@ class EnabledContainersTest {
   static class TwoEmulators {
   }
 
-  @EnableRedis
+  @EnableTestContainers({ContainerType.REDIS})
   @Retention(RetentionPolicy.RUNTIME)
   @interface EnableRedisWithAPicture {
     String image();
@@ -276,6 +283,21 @@ class EnabledContainersTest {
 
   @EnableRedisWithAPicture(image = "logo.png")
   static class AnnotationWithAPicture {
+  }
+
+  @EnableRedis
+  @Retention(RetentionPolicy.RUNTIME)
+  @interface EnableRedisOfTheTeam {
+    @AliasFor(annotation = EnableRedis.class, attribute = "image")
+    String version() default "redis:7.4.1";
+  }
+
+  @EnableRedisOfTheTeam
+  static class RedisOfTheTeam {
+  }
+
+  @EnableRedisOfTheTeam(version = "redis:8.0.2")
+  static class NewerRedisOfTheTeam {
   }
 
   @EnableTestContainers({ContainerType.WIREMOCK})

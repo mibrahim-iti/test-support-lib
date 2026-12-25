@@ -15,8 +15,8 @@ Kafka that is a year behind.
 - One emulator serves all AWS services. The image of one AWS annotation counts for the others of the same test, and two different ones fail the test. A
   `@Nested` class cannot name another one than the emulator that runs.
 - One rule reads the image of whichever shortcut annotation there is. A new container type needs no change there.
-- Only the annotations of the library count. What an annotation of a project calls `image` can be something else. An annotation of a project that carries
-  `@EnableRedis(image = "...")` works.
+- The image comes from a shortcut annotation of the library. An annotation of a project can carry `@EnableRedis(image = "...")`, or hand an element of its own
+  on to it with `@AliasFor` of Spring. What an annotation around `@EnableTestContainers` calls `image` can be something else and does not count.
 
 ## Options considered
 
