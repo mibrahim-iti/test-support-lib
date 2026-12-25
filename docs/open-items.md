@@ -53,7 +53,7 @@ cannot be stopped.
 - The AWS SDK can take a per-service endpoint from a system property, so a client would need no endpoint in code. The library does not set it; the
   property names in the two AWS guides differ and were not tried.
 - The emulator does not enforce IAM. An opt-in for AWS Emulator, which does, was considered and not built.
-- The emulator ran on amd64 and arm64 with version 2.4.0. Newer versions arrive through Renovate and are not merged automatically.
+- The emulator ran on amd64 and arm64 with version 2.7.0. Newer versions arrive through Renovate and are not merged automatically.
 
 ## Build
 
