@@ -28,6 +28,7 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  * The image of a container can come from the annotation of the test or from the setting of the project. The setting is a system property here.
  */
 class OwnImageIntegrationTest {
+  private static final String ARTEMIS_SETTING = "test-support-lib.images.artemis";
   private static final String SETTING = "test-support-lib.images.postgres";
 
   private static void assertPostgresRuns(String image) {
@@ -85,6 +86,19 @@ class OwnImageIntegrationTest {
     assertPostgresRuns("postgres:17.5-alpine");
   }
 
+  /**
+   * A project can have set the image from before Artemis got its new name.
+   */
+  @Test
+  void shouldRunAnArtemisWithTheOldNameOfTheImage() {
+    System.setProperty(ARTEMIS_SETTING, "apache/activemq-artemis:2.44.0");
+
+    DockerContainersManager.init(EnumSet.of(ContainerType.ARTEMIS));
+
+    assertTrue(ContainerRegistry.getArtemis().isRunning());
+    assertTrue(ContainerRegistry.getArtemis().getDockerImageName().endsWith("activemq-artemis:2.44.0"), ContainerRegistry.getArtemis().getDockerImageName());
+  }
+
   @Test
   void shouldRunAnotherVersionOfMySql() {
     DockerContainersManager.init(OlderMySql.class);
@@ -108,6 +122,7 @@ class OwnImageIntegrationTest {
 
   @AfterEach
   void stopContainers() {
+    System.clearProperty(ARTEMIS_SETTING);
     System.clearProperty(SETTING);
     RunningContainers.stopAll();
   }

@@ -11,7 +11,7 @@ vulnerable WireMock and old images by hand.
 
 ## Decision
 
-- The workflow "Security scan" runs every Monday, by hand, and on a pull request that changes the poms or the scan.
+- The workflow "Security scan" runs every Monday, by hand, and on a pull request that changes the poms, an image or the scan.
 - It asks for vulnerabilities in what a user of the library gets, with the versions that Maven chooses. When it finds one, the run fails, and GitHub sends an
   e-mail.
 - Optional dependencies are left out. The Spring part of the library is one: a project with Spring has its own version, and a project without gets none.
