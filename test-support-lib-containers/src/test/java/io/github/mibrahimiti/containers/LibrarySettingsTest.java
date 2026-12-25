@@ -1,6 +1,7 @@
 package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -30,6 +31,19 @@ class LibrarySettingsTest {
 
     System.setProperty(LibrarySettings.KEEP_CONTAINERS, "False");
     assertEquals(KeepContainers.NO, LibrarySettings.keepContainers());
+  }
+
+  @Test
+  void shouldCheckAddressesUnlessTheSettingSaysOtherwise() {
+    MockEnvironment environment = new MockEnvironment();
+    assertTrue(LibrarySettings.checksAddresses(environment));
+
+    environment.setProperty(LibrarySettings.CHECK_ADDRESSES, "false");
+    assertFalse(LibrarySettings.checksAddresses(environment));
+
+    environment.setProperty(LibrarySettings.CHECK_ADDRESSES, "no");
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> LibrarySettings.checksAddresses(environment));
+    assertTrue(failure.getMessage().contains(LibrarySettings.CHECK_ADDRESSES), failure.getMessage());
   }
 
   @Test

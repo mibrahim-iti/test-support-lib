@@ -23,6 +23,7 @@ class UtilityClassConstructorTest {
       "io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry",
       "io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry",
       "io.github.mibrahimiti.containers.internal.services.ActiveProfilesAnnotations",
+      "io.github.mibrahimiti.containers.internal.services.ApplicationAddresses",
       "io.github.mibrahimiti.containers.internal.services.ApplicationFiles",
       "io.github.mibrahimiti.containers.internal.services.ContainerProperties",
       "io.github.mibrahimiti.containers.internal.services.DatabaseDrivers",

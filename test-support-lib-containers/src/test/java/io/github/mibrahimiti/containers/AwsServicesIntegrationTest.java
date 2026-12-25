@@ -9,6 +9,7 @@ import java.util.EnumSet;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
@@ -25,7 +26,7 @@ class AwsServicesIntegrationTest {
   @Test
   void shouldAnnounceEachEnabledServiceToSpring() {
     String endpoint = ContainerRegistry.getS3().getEndpoint().toString();
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes());
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes(), new MockEnvironment());
 
     for (String service : new String[] {"parameterstore", "s3", "secretsmanager", "sns"}) {
       assertEquals(endpoint, System.getProperty("spring.cloud.aws." + service + ".endpoint"));
@@ -38,7 +39,7 @@ class AwsServicesIntegrationTest {
 
   @Test
   void shouldAnnounceTheCredentialsAndTheRegion() {
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes());
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes(), new MockEnvironment());
     Map<String, String> expected = Map.of(
         "spring.cloud.aws.credentials.access-key", "test",
         "spring.cloud.aws.credentials.secret-key", "test",
@@ -58,12 +59,12 @@ class AwsServicesIntegrationTest {
   void shouldLeaveOtherServicesDisabled() {
     assertFalse(ContainerRegistry.isEnabled(ContainerType.SQS));
     assertFalse(ContainerRegistry.isEnabled(ContainerType.DYNAMODB));
-    assertFalse(TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes()).containsKey("sqs.endpoint"));
+    assertFalse(TestContainersPropertyBuilder.buildProperties(RunningContainers.enabledTypes(), new MockEnvironment()).containsKey("sqs.endpoint"));
   }
 
   @Test
   void shouldTellAContextOnlyAboutTheContainersItWasBuiltFor() {
-    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(EnumSet.of(ContainerType.S3));
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(EnumSet.of(ContainerType.S3), new MockEnvironment());
 
     assertTrue(properties.containsKey("s3.endpoint"));
     assertFalse(properties.containsKey("sns.endpoint"), "SNS runs for this class, and the context was not built for it");

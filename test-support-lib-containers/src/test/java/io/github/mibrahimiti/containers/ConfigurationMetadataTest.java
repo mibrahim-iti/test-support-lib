@@ -25,6 +25,7 @@ class ConfigurationMetadataTest {
   @Test
   void shouldDescribeEverySetting() throws IOException {
     Set<String> settings = new TreeSet<>(Arrays.stream(ContainerImage.values()).map(image -> ImageSettings.PREFIX + image.getSettingName()).toList());
+    settings.add(LibrarySettings.CHECK_ADDRESSES);
     settings.add(LibrarySettings.KEEP_CONTAINERS);
 
     // Other libraries on the classpath have a file of the same name
