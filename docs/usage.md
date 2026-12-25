@@ -412,6 +412,8 @@ The file of a profile works as well. `application-test.yaml` counts when a test 
 The first of these that exists decides: the annotation, a system property such as `-Dtest-support-lib.images.postgres=postgres:17.5-alpine`, the file of
 the active profile, `application.yaml`, `test-support-lib.yml`, the version of the library. Both files can also end in `.yml`, `.yaml` or `.properties`.
 
+An IDE that knows Spring Boot completes the names of these settings in `application.yaml` and says what they do.
+
 | Setting                                | Containers        |
 |----------------------------------------|-------------------|
 | `test-support-lib.images.postgres`     | `POSTGRES`        |
