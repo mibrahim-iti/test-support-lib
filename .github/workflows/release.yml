@@ -1,7 +1,7 @@
 name: Release
 
 # Builds, tests and signs a release of the library. Started by hand it can send the release to Maven Central; without that, and on a pull request that
-# changes the release itself, it is a trial that signs with a throwaway key and sends nothing.
+# changes the release or the library, it is a trial that signs with a throwaway key and sends nothing.
 on:
   workflow_dispatch:
     inputs:
@@ -21,6 +21,8 @@ on:
       - .github/workflows/release.yml
       - pom.xml
       - test-support-lib-containers/pom.xml
+      # The test of the version rules changes lines of the library, so it has to notice when they move
+      - test-support-lib-containers/src/main/**
 
 permissions:
   contents: read
