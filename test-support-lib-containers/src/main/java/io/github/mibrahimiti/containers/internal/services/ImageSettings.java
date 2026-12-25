@@ -24,6 +24,7 @@ import io.github.mibrahimiti.containers.internal.model.SettingName;
  */
 public final class ImageSettings {
   public static final String PREFIX = "test-support-lib.images.";
+  private static final String IMAGE_REQUIRED = "image must not be null";
 
   private ImageSettings() {
     throw new IllegalStateException("You must not instantiate that class");
@@ -36,7 +37,7 @@ public final class ImageSettings {
    * @throws IllegalStateException when the image of the project has no version
    */
   public static DockerImageName imageOf(ContainerImage image, List<ProfileName> profilesOfTest) {
-    Assert.notNull(image, "image must not be null");
+    Assert.notNull(image, IMAGE_REQUIRED);
     Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
 
     return asDockerImage(imageOfProject(image, profilesOfTest).orElseGet(image::getImageName), image);
@@ -46,7 +47,7 @@ public final class ImageSettings {
    * The image that the annotation of a test names. It wins over the one of the project.
    */
   public static DockerImageName imageOfAnnotation(ContainerImage image, ImageName imageOfAnnotation) {
-    Assert.notNull(image, "image must not be null");
+    Assert.notNull(image, IMAGE_REQUIRED);
     Assert.notNull(imageOfAnnotation, "imageOfAnnotation must not be null");
 
     return asDockerImage(imageOfAnnotation, image);
@@ -58,7 +59,7 @@ public final class ImageSettings {
    * @throws IllegalStateException when that image has no version
    */
   public static Optional<DockerImageName> imageOfApplication(ContainerImage image, Environment environment) {
-    Assert.notNull(image, "image must not be null");
+    Assert.notNull(image, IMAGE_REQUIRED);
     Assert.notNull(environment, "environment must not be null");
 
     SettingName setting = nameOf(image);
@@ -87,7 +88,7 @@ public final class ImageSettings {
   }
 
   static SettingName nameOf(ContainerImage image) {
-    Assert.notNull(image, "image must not be null");
+    Assert.notNull(image, IMAGE_REQUIRED);
 
     return new SettingName(PREFIX + image.getSettingName());
   }

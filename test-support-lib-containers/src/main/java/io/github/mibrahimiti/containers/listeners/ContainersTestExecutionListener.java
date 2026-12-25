@@ -23,6 +23,7 @@ import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
  * of its own that does not merge with the defaults has to name it.
  */
 public class ContainersTestExecutionListener implements TestExecutionListener {
+  private static final String TEST_CONTEXT_REQUIRED = "testContext must not be null";
   // The @Nested classes that have ended while the containers of the class around them still run. Their contexts are discarded when those containers stop.
   private static final List<TestContext> endedNestedClasses = new ArrayList<>();
 
@@ -62,7 +63,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void afterTestClass(TestContext testContext) {
-    Assert.notNull(testContext, "testContext must not be null");
+    Assert.notNull(testContext, TEST_CONTEXT_REQUIRED);
 
     if (!hasContainers(testContext)) {
       return;
@@ -100,7 +101,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void afterTestMethod(TestContext testContext) {
-    Assert.notNull(testContext, "testContext must not be null");
+    Assert.notNull(testContext, TEST_CONTEXT_REQUIRED);
 
     // Only the stubs of the method end here. The containers belong to the class and live until afterTestClass
     if (hasContainers(testContext)) {
@@ -110,7 +111,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void beforeTestClass(TestContext testContext) {
-    Assert.notNull(testContext, "testContext must not be null");
+    Assert.notNull(testContext, TEST_CONTEXT_REQUIRED);
 
     if (hasContainers(testContext)) {
       Class<?> testClass = testContext.getTestClass();
@@ -122,7 +123,7 @@ public class ContainersTestExecutionListener implements TestExecutionListener {
 
   @Override
   public void beforeTestMethod(TestContext testContext) {
-    Assert.notNull(testContext, "testContext must not be null");
+    Assert.notNull(testContext, TEST_CONTEXT_REQUIRED);
 
     // The containers of the class run already: a method can still declare stubs of its own, which last for that method
     if (hasContainers(testContext)) {

@@ -51,9 +51,9 @@ class FreshContainersIntegrationTest {
     return extensionContext;
   }
 
-  private static TestInstanceFactoryContext instanceOf(Class<?> testClass) {
+  private static TestInstanceFactoryContext instanceOfFreshSpringClass() {
     TestInstanceFactoryContext factoryContext = mock(TestInstanceFactoryContext.class);
-    doReturn(testClass).when(factoryContext).getTestClass();
+    doReturn(FreshSpringClass.class).when(factoryContext).getTestClass();
     return factoryContext;
   }
 
@@ -104,7 +104,7 @@ class FreshContainersIntegrationTest {
 
   @Test
   void shouldLeaveTheStartToTheListenerWithOneInstancePerMethod() {
-    new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_METHOD));
+    new JupiterContainersExtension().preConstructTestInstance(instanceOfFreshSpringClass(), lifecycleOf(TestInstance.Lifecycle.PER_METHOD));
 
     assertFalse(ContainerRegistry.isEnabled(ContainerType.WIREMOCK));
   }
@@ -115,7 +115,7 @@ class FreshContainersIntegrationTest {
     WireMockContainer keptContainer = ContainerRegistry.getWireMock();
     DockerContainersManager.endUse(KeepContainers.YES);
 
-    new JupiterContainersExtension().preConstructTestInstance(instanceOf(FreshSpringClass.class), lifecycleOf(TestInstance.Lifecycle.PER_CLASS));
+    new JupiterContainersExtension().preConstructTestInstance(instanceOfFreshSpringClass(), lifecycleOf(TestInstance.Lifecycle.PER_CLASS));
 
     WireMockContainer freshContainer = ContainerRegistry.getWireMock();
     assertNotSame(keptContainer, freshContainer);

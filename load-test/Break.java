@@ -13,11 +13,12 @@ import java.util.regex.Pattern;
  * A fault is one line of the library and what takes its place. When that line changes, the fault stops with a message and has to follow.
  */
 public final class Break {
+  private static final String MANAGER = "internal/services/DockerContainersManager.java";
   private static final Path SOURCES = Path.of("test-support-lib-containers", "src", "main", "java", "io", "github", "mibrahimiti", "containers");
   private static final Map<String, Fault> FAULTS = Map.ofEntries(
       Map.entry("contexts-not-discarded", new Fault("listeners/ContainersTestExecutionListener.java",
           "endedClass.markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "endedClass.getTestClass();")),
-      Map.entry("fresh-ignored", new Fault("internal/services/DockerContainersManager.java",
+      Map.entry("fresh-ignored", new Fault(MANAGER,
           "freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages)", "typesThatRunAnotherImage(chosenImages)")),
       Map.entry("fresh-keeps-contexts", new Fault("internal/services/KeptApplicationContexts.java",
           "testClass.getKey().markApplicationContextDirty(DirtiesContext.HierarchyMode.EXHAUSTIVE);", "testClass.getKey().getTestClass();")),
@@ -28,13 +29,13 @@ public final class Break {
       Map.entry("method-stubs-stay", new Fault("internal/services/WireMockStubManager.java", "WireMock.removeStub(methodMapping);", "methodMapping.getId();")),
       Map.entry("nested-contexts-stay", new Fault("listeners/ContainersTestExecutionListener.java", "endedNestedClasses.add(testContext);",
           "testContext.getTestClass();")),
-      Map.entry("no-shutdown-cleanup", new Fault("internal/services/DockerContainersManager.java", "Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);", "")),
+      Map.entry("no-shutdown-cleanup", new Fault(MANAGER, "Runtime.getRuntime().addShutdownHook(SHUTDOWN_HOOK);", "")),
       Map.entry("properties-stay", new Fault("internal/registry/SystemPropertyRegistry.java", "System.clearProperty(name);", "System.getProperty(name);")),
       Map.entry("redis-not-stopped", new Fault("internal/registry/RunningContainers.java", "if (container.isRunning()) {",
           "if (container.isRunning() && !container.getDockerImageName().contains(\"redis\")) {")),
-      Map.entry("setting-always-on", new Fault("internal/services/DockerContainersManager.java",
+      Map.entry("setting-always-on", new Fault(MANAGER,
           "return RunningContainers.holdsKeptContainers() || keepContainers == KeepContainers.YES;", "return true;")),
-      Map.entry("setting-ignored", new Fault("internal/services/DockerContainersManager.java",
+      Map.entry("setting-ignored", new Fault(MANAGER,
           "return RunningContainers.holdsKeptContainers() || keepContainers == KeepContainers.YES;", "return false;")),
       Map.entry("stubs-stay", new Fault("internal/services/WireMockStubManager.java", "      WireMock.reset();\n", "")));
 

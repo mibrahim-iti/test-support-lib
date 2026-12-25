@@ -22,8 +22,8 @@ public final class AwsEmulatorContainer extends GenericContainer<AwsEmulatorCont
    */
   public AwsEmulatorContainer(DockerImageName dockerImageName) {
     super(requireImage(dockerImageName));
-    withExposedPorts(PORT);
-    waitingFor(Wait.forHttp("/_localstack/health").forPort(PORT).forStatusCode(200));
+    addExposedPort(PORT);
+    setWaitStrategy(Wait.forHttp("/_localstack/health").forPort(PORT).forStatusCode(200));
   }
 
   private static DockerImageName requireImage(DockerImageName dockerImageName) {

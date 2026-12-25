@@ -24,6 +24,8 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.cognitoidentityprovider.CognitoIdentityProviderClient;
 import software.amazon.awssdk.services.cognitoidentityprovider.model.MessageActionType;
 import software.amazon.awssdk.services.eventbridge.EventBridgeClient;
+import software.amazon.awssdk.services.eventbridge.model.PutEventsRequestEntry;
+import software.amazon.awssdk.services.eventbridge.model.Target;
 import software.amazon.awssdk.services.iam.IamClient;
 import software.amazon.awssdk.services.kinesis.KinesisClient;
 import software.amazon.awssdk.services.kinesis.model.ShardIteratorType;
@@ -122,9 +124,10 @@ class AwsEmulatorAnswersIntegrationTest {
           .attributes()
           .get(QueueAttributeName.QUEUE_ARN);
       eventBridge.putRule(request -> request.name("placed-orders").eventPattern("{\"source\": [\"shop\"]}"));
-      eventBridge.putTargets(request -> request.rule("placed-orders").targets(target -> target.id("queue").arn(queueArn)));
+      eventBridge.putTargets(request -> request.rule("placed-orders").targets(Target.builder().id("queue").arn(queueArn).build()));
 
-      eventBridge.putEvents(request -> request.entries(entry -> entry.source("shop").detailType("order placed").detail("{\"order\": \"order 1\"}")));
+      PutEventsRequestEntry event = PutEventsRequestEntry.builder().source("shop").detailType("order placed").detail("{\"order\": \"order 1\"}").build();
+      eventBridge.putEvents(request -> request.entries(event));
 
       List<Message> messages = sqs.receiveMessage(request -> request.queueUrl(queueUrl).waitTimeSeconds(5)).messages();
       assertEquals(1, messages.size());

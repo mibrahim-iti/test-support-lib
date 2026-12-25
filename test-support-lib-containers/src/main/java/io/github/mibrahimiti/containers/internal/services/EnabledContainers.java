@@ -30,6 +30,9 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
  * they count as one {@link EnableTestContainers} that lists the container types of all of them.
  */
 public final class EnabledContainers {
+  private static final String TEST_CLASS_OR_METHOD_REQUIRED = "testClassOrMethod must not be null";
+  private static final String TEST_CLASS_REQUIRED = "testClass must not be null";
+
   private EnabledContainers() {
     throw new IllegalStateException("You must not instantiate that class");
   }
@@ -38,7 +41,7 @@ public final class EnabledContainers {
    * Whether the class or method carries {@link FreshContainers}, directly, through a composed annotation or through a superclass.
    */
   public static boolean asksForFreshContainers(AnnotatedElement testClassOrMethod) {
-    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+    Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     return AnnotatedElementUtils.hasAnnotation(testClassOrMethod, FreshContainers.class);
   }
@@ -47,7 +50,7 @@ public final class EnabledContainers {
    * The classes around a {@code @Nested} class, the nearest one first. For any other class the list is empty, also when it is a member of another class.
    */
   public static List<Class<?>> enclosingClassesOfNested(Class<?> testClass) {
-    Assert.notNull(testClass, "testClass must not be null");
+    Assert.notNull(testClass, TEST_CLASS_REQUIRED);
 
     List<Class<?>> enclosingClasses = new ArrayList<>();
     Class<?> current = testClass;
@@ -66,7 +69,7 @@ public final class EnabledContainers {
    * @throws IllegalStateException when an image has no version
    */
   public static Map<ContainerType, ImageName> imagesOf(AnnotatedElement testClassOrMethod) {
-    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+    Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     Map<ContainerType, ImageName> images = new EnumMap<>(ContainerType.class);
     addImage(images, ContainerType.MYSQL, EnableMySql.class, EnableMySql::image, testClassOrMethod);
@@ -79,7 +82,7 @@ public final class EnabledContainers {
    * around it.
    */
   public static Map<ContainerType, ImageName> imagesOfClassAndEnclosingClasses(Class<?> testClass) {
-    Assert.notNull(testClass, "testClass must not be null");
+    Assert.notNull(testClass, TEST_CLASS_REQUIRED);
 
     Map<ContainerType, ImageName> images = imagesOf(testClass);
     enclosingClassesOfNested(testClass).forEach(enclosing -> imagesOf(enclosing).forEach(images::putIfAbsent));
@@ -90,7 +93,7 @@ public final class EnabledContainers {
    * Whether the class or method carries an enabling annotation, directly, through a shortcut annotation or through a superclass.
    */
   public static boolean isPresent(AnnotatedElement testClassOrMethod) {
-    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+    Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     return !annotationsOf(testClassOrMethod).isEmpty();
   }
@@ -100,7 +103,7 @@ public final class EnabledContainers {
    * stops them after it.
    */
   public static boolean isPresentOnEnclosingClass(Class<?> testClass) {
-    Assert.notNull(testClass, "testClass must not be null");
+    Assert.notNull(testClass, TEST_CLASS_REQUIRED);
 
     return enclosingClassesOfNested(testClass).stream().anyMatch(EnabledContainers::isPresent);
   }
@@ -109,7 +112,7 @@ public final class EnabledContainers {
    * The container types that the class or method asks for. Without an enabling annotation the set is empty.
    */
   public static Set<ContainerType> typesOf(AnnotatedElement testClassOrMethod) {
-    Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
+    Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
     for (EnableTestContainers annotation : annotationsOf(testClassOrMethod)) {
@@ -122,7 +125,7 @@ public final class EnabledContainers {
    * The container types that run while the given class runs: its own and, for a {@code @Nested} class, the ones of the classes around it.
    */
   public static Set<ContainerType> typesOfClassAndEnclosingClasses(Class<?> testClass) {
-    Assert.notNull(testClass, "testClass must not be null");
+    Assert.notNull(testClass, TEST_CLASS_REQUIRED);
 
     Set<ContainerType> types = typesOf(testClass);
     enclosingClassesOfNested(testClass).forEach(enclosing -> types.addAll(typesOf(enclosing)));

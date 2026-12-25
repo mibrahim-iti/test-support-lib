@@ -23,6 +23,7 @@ import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
 
 public class JupiterContainersExtension
     implements TestInstancePreConstructCallback, BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
+  private static final String EXTENSION_CONTEXT_REQUIRED = "extensionContext must not be null";
   private static final String LISTENER_IS_MISSING = """
       %s declares @TestExecutionListeners without the listener of this library, so nothing would start its containers. Without a merge mode the \
       declaration replaces every default listener of Spring. Add mergeMode = MergeMode.MERGE_WITH_DEFAULTS, or ContainersTestExecutionListener.class to the \
@@ -87,7 +88,7 @@ public class JupiterContainersExtension
 
   @Override
   public void afterAll(ExtensionContext extensionContext) {
-    Assert.notNull(extensionContext, "extensionContext must not be null");
+    Assert.notNull(extensionContext, EXTENSION_CONTEXT_REQUIRED);
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // A @Nested class leaves the containers to the class around it: they must still run for the nested classes that follow
@@ -98,7 +99,7 @@ public class JupiterContainersExtension
 
   @Override
   public void afterEach(ExtensionContext extensionContext) {
-    Assert.notNull(extensionContext, "extensionContext must not be null");
+    Assert.notNull(extensionContext, EXTENSION_CONTEXT_REQUIRED);
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
     // Only containers started for this method end here; class-level containers (plain JUnit or Spring) outlive single tests.
@@ -111,7 +112,7 @@ public class JupiterContainersExtension
 
   @Override
   public void beforeAll(ExtensionContext extensionContext) {
-    Assert.notNull(extensionContext, "extensionContext must not be null");
+    Assert.notNull(extensionContext, EXTENSION_CONTEXT_REQUIRED);
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
     rejectUnusableAnnotations(testClass);
@@ -128,7 +129,7 @@ public class JupiterContainersExtension
 
   @Override
   public void beforeEach(ExtensionContext extensionContext) {
-    Assert.notNull(extensionContext, "extensionContext must not be null");
+    Assert.notNull(extensionContext, EXTENSION_CONTEXT_REQUIRED);
 
     Class<?> testClass = extensionContext.getRequiredTestClass();
 
@@ -156,7 +157,7 @@ public class JupiterContainersExtension
   @Override
   public void preConstructTestInstance(TestInstanceFactoryContext factoryContext, ExtensionContext extensionContext) {
     Assert.notNull(factoryContext, "factoryContext must not be null");
-    Assert.notNull(extensionContext, "extensionContext must not be null");
+    Assert.notNull(extensionContext, EXTENSION_CONTEXT_REQUIRED);
 
     Class<?> testClass = factoryContext.getTestClass();
     boolean oneInstancePerClass = extensionContext.getTestInstanceLifecycle().filter(TestInstance.Lifecycle.PER_CLASS::equals).isPresent();

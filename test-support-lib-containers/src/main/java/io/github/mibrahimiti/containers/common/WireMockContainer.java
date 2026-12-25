@@ -16,8 +16,8 @@ public final class WireMockContainer extends GenericContainer<WireMockContainer>
    */
   public WireMockContainer(DockerImageName dockerImageName) {
     super(requireImage(dockerImageName));
-    withExposedPorts(PORT);
-    waitingFor(Wait.forHttp("/__admin/health").forPort(PORT).forStatusCode(200));
+    addExposedPort(PORT);
+    setWaitStrategy(Wait.forHttp("/__admin/health").forPort(PORT).forStatusCode(200));
   }
 
   private static DockerImageName requireImage(DockerImageName dockerImageName) {

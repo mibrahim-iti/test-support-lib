@@ -61,7 +61,8 @@ jobs:
           JAVA
           if mvn --batch-mode --no-transfer-progress compile > null-check.txt 2>&1; then echo "The null was not found"; exit 1; fi
           rm "$mistake"
-          grep 'NullMistake.java.*NullAway' null-check.txt || { cat null-check.txt; exit 1; }
+          # Without printing the error: GitHub would show it at the top of a green job
+          grep --quiet 'NullMistake.java.*NullAway' null-check.txt || { cat null-check.txt; exit 1; }
 
       # Prints the classes that still have uncovered lines and the overall line coverage that the build enforces
       - name: Coverage summary
