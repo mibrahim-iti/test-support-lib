@@ -16,6 +16,11 @@ cannot be stopped.
 | An interrupt while containers start is only reported after every start has ended                                                 | Verified |
 | A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account       | Verified |
 
+## Security
+
+- Suspected: with kept containers the AWS credentials of the tests are taken away between two classes, while the application of the first one can still run.
+  A client that it builds only then would look for real credentials.
+
 ## Performance
 
 - By default containers stop and the Spring context is rebuilt after every test class. `test-support-lib.keep-containers=true` removes both; it is opt-in
