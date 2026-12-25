@@ -13,8 +13,8 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
-import io.github.mibrahimiti.containers.internal.model.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 
 /**
  * Measures how long the library takes to start and to stop each container, and several of them together. Its name does not end in "Test", so the load test
