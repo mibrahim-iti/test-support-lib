@@ -75,6 +75,8 @@
     <semver-check-maven-plugin.version>1.1.3</semver-check-maven-plugin.version>
     <jacoco-maven-plugin.version>0.8.14</jacoco-maven-plugin.version>
 
+    <!-- The default for -DskipTests, which also leaves out the coverage -->
+    <skipTests>false</skipTests>
     <!-- The build fails when less than this share of the lines is covered by tests -->
     <code-coverage.minimum-line-ratio>0.95</code-coverage.minimum-line-ratio>
   </properties>
@@ -217,6 +219,9 @@
             <goals>
               <goal>report</goal>
             </goals>
+            <configuration>
+              <skip>${skipTests}</skip>
+            </configuration>
           </execution>
           <execution>
             <id>check</id>
@@ -225,6 +230,8 @@
               <goal>check</goal>
             </goals>
             <configuration>
+              <!-- Without the tests, target can still hold the result of an earlier run, which says nothing about the classes of today -->
+              <skip>${skipTests}</skip>
               <rules>
                 <rule>
                   <element>BUNDLE</element>
