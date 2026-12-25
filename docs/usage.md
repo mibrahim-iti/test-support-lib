@@ -39,7 +39,7 @@ versions that a parent manages win over an imported BOM.
 
 ```xml
 <properties>
-  <testcontainers.version>2.0.3</testcontainers.version>
+  <testcontainers.version>2.0.5</testcontainers.version>
 </properties>
 ```
 
@@ -52,7 +52,7 @@ version wins:
     <dependency>
       <groupId>org.testcontainers</groupId>
       <artifactId>testcontainers-bom</artifactId>
-      <version>2.0.3</version>
+      <version>2.0.5</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -100,7 +100,7 @@ With the plugin `io.spring.dependency-management`, which start.spring.io adds, s
 version 5 that Spring Boot manages.
 
 ```kotlin
-extra["testcontainers.version"] = "2.0.3"
+extra["testcontainers.version"] = "2.0.5"
 ```
 
 With `platform(SpringBootPlugin.BOM_COORDINATES)` instead of that plugin, nothing is needed for Testcontainers: Gradle takes the highest version that any
@@ -137,7 +137,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ### The same in Groovy
 
 ```groovy
-ext['testcontainers.version'] = '2.0.3' // only for Spring Boot 3.5 with io.spring.dependency-management
+ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
   testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.0.0'
@@ -409,7 +409,7 @@ A test is worth more when it runs against the version that production runs. A pr
   Every test of the project runs these versions. A container that is not in the list, such as WireMock, runs the image of the library.
 
 - **For one test class or test method**, on the shortcut annotation: `@EnablePostgres(image = "postgres:17.5-alpine")` or `@EnableRedis(image = "redis:7.4.1")`.
-  Every shortcut annotation has it after version 2.0.0; in 2.0.0 only the two databases do. `@EnableTestContainers` lists several types and has no image, but a
+  Every shortcut annotation has it from version 2.1.0 on, in 2.0.0 only the two databases. `@EnableTestContainers` lists several types and has no image, but a
   shortcut annotation can stand next to it.
 
 For a single run, a system property does it: `mvn verify -Dtest-support-lib.images.postgres=postgres:17.5-alpine`. That way a build can run the same tests
@@ -468,6 +468,31 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   the test.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
+
+## Upgrading from 2.0.0
+
+Version 2.1.0 is not released yet. No test has to be changed for it, but some can behave differently:
+
+- **A test can fail that used another server without anyone noticing.** Before, an application with `spring.data.redis.url`, or with bootstrap servers for the
+  Kafka consumer only, worked with that server while its container stood idle. Now the test uses the container, or fails and names the property. See
+  [when the application names a server itself](#when-the-application-names-a-server-itself).
+- **The containers run newer versions:**
+
+  | Container        | 2.0.0  | 2.1.0  |
+  |------------------|--------|--------|
+  | PostgreSQL       | 18.3   | 18.7   |
+  | Redis            | 8.12.0 | 8.12.2 |
+  | Valkey           | 9.1.2  | 9.1.5  |
+  | Artemis          | 2.44.0 | 2.58.0 |
+  | WireMock         | 3.13.2 | 3.13.3 |
+  | The AWS emulator | 2.4.0  | 2.7.0  |
+
+  Artemis has a new name for its image, `apache/artemis`. A project that needs one of the old versions can [name it](#other-image-versions).
+- **WireMock is stricter with files.** It no longer reads the body of a response from outside its folder for files. Only stubs that a test registers itself
+  can do that, not `@WireMockStub`.
+- **Testcontainers is 2.0.5 and JUnit 6.1.3**, unless the project has versions of its own.
+
+New: every shortcut annotation can [name an image](#other-image-versions), as in `@EnableRedis(image = "redis:7.4.1")`. In 2.0.0 only the two databases could.
 
 ## Upgrading from 1.0.0
 

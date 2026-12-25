@@ -18,7 +18,7 @@ import io.github.mibrahimiti.containers.common.WireMockContainer;
  * How each container is created. Which image it runs is decided by the caller.
  */
 public final class CommonTestContainers {
-  // Artemis left ActiveMQ with version 2.50, and its image got a new name. Testcontainers checks for the old one
+  // Artemis left ActiveMQ with version 2.50, and its image got a new name. Testcontainers knows only the old one before 2.0.5, which a project can still have
   private static final String ARTEMIS_IMAGE_OF_TESTCONTAINERS = "apache/activemq-artemis";
   private static final String IMAGE_REQUIRED = "image must not be null";
 

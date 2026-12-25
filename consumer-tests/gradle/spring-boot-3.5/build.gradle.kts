@@ -6,7 +6,7 @@ plugins {
 }
 
 // Spring Boot 3.5 manages Testcontainers 1, and the library needs Testcontainers 2
-extra["testcontainers.version"] = "2.0.3"
+extra["testcontainers.version"] = "2.0.5"
 
 dependencies {
   implementation("org.springframework.boot:spring-boot-starter-jdbc")

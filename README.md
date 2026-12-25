@@ -129,8 +129,8 @@ Without a word from you, a test runs the image of this table. You only name one 
 @EnableRedis(image = "redis:7.4.1")   // this version, for this test only
 ```
 
-A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). This needs version 2.0.0
-or newer as well.
+A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). The setting needs version
+2.0.0 or newer. The annotations have an image from version 2.1.0 on, which is not released yet; in 2.0.0 only `@EnablePostgres` and `@EnableMySql` do.
 
 ## Documentation
 

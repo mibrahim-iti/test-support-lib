@@ -28,7 +28,7 @@
       Spring Boot 3.5 manages Testcontainers 1, the library needs Testcontainers 2. With the parent, the version is changed through the property of
       Spring Boot: a BOM that is imported here would not win over the versions that the parent manages. JUnit stays the version 5 of Spring Boot.
     -->
-    <testcontainers.version>2.0.3</testcontainers.version>
+    <testcontainers.version>2.0.5</testcontainers.version>
   </properties>
 
   <dependencyManagement>
