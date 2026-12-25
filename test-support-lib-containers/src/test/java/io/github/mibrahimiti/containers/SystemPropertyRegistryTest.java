@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,19 @@ class SystemPropertyRegistryTest {
     SystemPropertyRegistry.set(Map.of(EXISTING, "first"));
     SystemPropertyRegistry.set(Map.of(EXISTING, "second"));
     assertEquals("second", System.getProperty(EXISTING));
+
+    SystemPropertyRegistry.restore();
+    assertEquals("original", System.getProperty(EXISTING));
+  }
+
+  @Test
+  void shouldKeepAPropertyUntilEverythingIsRestored() {
+    System.setProperty(EXISTING, "original");
+    SystemPropertyRegistry.set(Map.of(EXISTING, "kept", NEW, "value"));
+
+    SystemPropertyRegistry.restoreExcept(Set.of(EXISTING));
+    assertEquals("kept", System.getProperty(EXISTING));
+    assertNull(System.getProperty(NEW));
 
     SystemPropertyRegistry.restore();
     assertEquals("original", System.getProperty(EXISTING));

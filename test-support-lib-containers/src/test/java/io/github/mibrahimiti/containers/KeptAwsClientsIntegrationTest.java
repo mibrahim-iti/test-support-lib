@@ -1,6 +1,7 @@
 package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.net.URI;
 import java.util.EnumSet;
@@ -43,6 +44,17 @@ class KeptAwsClientsIntegrationTest {
     try (SqsClient client = clientFor(endpoint)) {
       client.createQueue(request -> request.queueName(QUEUE));
     }
+  }
+
+  @Test
+  void shouldKeepOnlyWhatAClientNeedsAndNoAddress() {
+    DockerContainersManager.endUse(KeepContainers.YES);
+
+    assertEquals("test", System.getProperty("aws.accessKeyId"));
+    assertNull(System.getProperty("spring.cloud.aws.sqs.endpoint"));
+
+    RunningContainers.stopAll();
+    assertNull(System.getProperty("aws.accessKeyId"));
   }
 
   @Test
