@@ -31,7 +31,6 @@ public final class CommonTestContainers {
         .withStartupTimeout(Duration.ofMinutes(1));
   }
 
-  @SuppressWarnings("resource")
   public static AwsEmulatorContainer awsEmulator(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
@@ -48,37 +47,35 @@ public final class CommonTestContainers {
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
   }
 
-  @SuppressWarnings("resource")
   public static MySQLContainer mysql(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
     return new MySQLContainer(image);
   }
 
-  @SuppressWarnings("resource")
   public static PostgreSQLContainer postgres(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
     return new PostgreSQLContainer(image);
   }
 
-  @SuppressWarnings({"resource", "rawtypes"})
-  public static GenericContainer redis(DockerImageName image) {
-    Assert.notNull(image, IMAGE_REQUIRED);
-
-    return new GenericContainer<>(image)
-        .withExposedPorts(6379);
-  }
-
-  @SuppressWarnings({"resource", "rawtypes"})
-  public static GenericContainer valkey(DockerImageName image) {
-    Assert.notNull(image, IMAGE_REQUIRED);
-
-    return new GenericContainer<>(image)
-        .withExposedPorts(6379);
-  }
-
   @SuppressWarnings("resource")
+  public static GenericContainer<?> redis(DockerImageName image) {
+    Assert.notNull(image, IMAGE_REQUIRED);
+
+    return new GenericContainer<>(image)
+        .withExposedPorts(6379);
+  }
+
+  /**
+   * Valkey is a fork of Redis: it speaks the same protocol on the same port.
+   */
+  public static GenericContainer<?> valkey(DockerImageName image) {
+    Assert.notNull(image, IMAGE_REQUIRED);
+
+    return redis(image);
+  }
+
   public static WireMockContainer wiremock(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 

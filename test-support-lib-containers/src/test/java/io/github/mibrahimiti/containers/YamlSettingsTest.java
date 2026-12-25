@@ -9,6 +9,7 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.stream.Collectors;
 
@@ -58,7 +59,7 @@ class YamlSettingsTest {
     YamlPropertiesFactoryBean spring = new YamlPropertiesFactoryBean();
     spring.setResources(new UrlResource(location));
 
-    assertEquals(asStrings(spring.getObject()), asStrings(YamlSettings.read(location)));
+    assertEquals(asStrings(Objects.requireNonNull(spring.getObject())), asStrings(YamlSettings.read(location)));
   }
 
   @ParameterizedTest

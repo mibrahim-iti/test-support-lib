@@ -221,6 +221,8 @@ public final class DockerContainersManager {
     register(containerType, container);
   }
 
+  // Nothing closes the container here: it has to outlive this method and stops when its test class ends, or when the JVM exits
+  @SuppressWarnings("resource")
   private static void initAwsEmulator(Map<ContainerType, DockerImageName> chosenImages) {
     List<Map.Entry<ContainerType, DockerImageName>> awsServices = chosenImages.entrySet().stream()
         .filter(chosen -> chosen.getKey().isAwsService() && !ContainerRegistry.isEnabled(chosen.getKey()))

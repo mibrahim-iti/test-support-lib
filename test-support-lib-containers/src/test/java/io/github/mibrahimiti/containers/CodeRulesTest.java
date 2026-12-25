@@ -45,7 +45,7 @@ class CodeRulesTest {
   }
 
   private static Stream<Executable> executables() throws IOException, URISyntaxException {
-    return classes().flatMap(type -> Stream.<Executable>concat(Arrays.stream(type.getDeclaredMethods()), Arrays.stream(type.getDeclaredConstructors())))
+    return classes().flatMap(type -> Stream.concat(Arrays.stream(type.getDeclaredMethods()), Arrays.stream(type.getDeclaredConstructors())))
         .filter(executable -> !executable.isSynthetic());
   }
 

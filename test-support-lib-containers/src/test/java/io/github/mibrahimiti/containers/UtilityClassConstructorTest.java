@@ -39,7 +39,7 @@ class UtilityClassConstructorTest {
     Constructor<?> constructor = Class.forName(className).getDeclaredConstructor();
     constructor.setAccessible(true);
 
-    InvocationTargetException exception = assertThrowsExactly(InvocationTargetException.class, () -> constructor.newInstance());
+    InvocationTargetException exception = assertThrowsExactly(InvocationTargetException.class, constructor::newInstance);
 
     assertInstanceOf(IllegalStateException.class, exception.getCause());
   }
