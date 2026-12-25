@@ -6,11 +6,26 @@ For a service that wants its tests to run against real containers. The examples 
 ## Requirements
 
 - Java 17 or newer
-- Docker, on amd64 or arm64
+- Docker, on amd64 or arm64, or [a runtime that speaks its API](#another-runtime-than-docker)
 - JUnit 5.12 or newer, or JUnit 6
 - Testcontainers 2
 - Spring is optional. A Spring project needs `spring-boot-starter-test`, or `spring-test` without Spring Boot, as a dependency of its own: the library
   does not bring it.
+
+### Another runtime than Docker
+
+The library asks Testcontainers for its containers, and Testcontainers needs the API of Docker, not Docker itself. The variable `DOCKER_HOST` says where that
+API is. With [Kiri](https://github.com/libracoder/kiri) on a Mac:
+
+```bash
+DOCKER_HOST="unix://$HOME/.kiri/run/docker.sock" mvn verify
+```
+
+- The consumer projects of version 2.1.1 passed that way on 25 December 2026, on a Mac with Docker Desktop next to it. The build of the library runs on Docker
+  only, so nothing checks another runtime with every change.
+- When Testcontainers cannot reach that address, it goes on to look for another Docker and uses what it finds. To be sure, look for
+  `Resolved dockerHost=` in the log of the tests. A project without a logger does not print it; `docker --context kiri images` shows which images Kiri has.
+- In an IDE, set the variable in the run configuration of the tests.
 
 ## Adding the dependency
 
