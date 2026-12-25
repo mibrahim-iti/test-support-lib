@@ -20,8 +20,15 @@ exit "$(cat "$WORK/status")"
 END
 chmod +x "$work/scanner"
 list="$work/library.cdx.json"
-echo '{"components": [{"name": "client", "scope": "required"}, {"name": "spring-beans", "scope": "optional"}, {"name": "old"}]}' > "$list"
-echo '{"components": []}' > "$work/empty.cdx.json"
+# Only the optional spring-context brings spring-beans. It also needs both, which comes with the library through client
+cat > "$list" << 'END'
+{"metadata": {"component": {"bom-ref": "library"}},
+ "components": [{"name": "client", "bom-ref": "client", "scope": "required"}, {"name": "both", "bom-ref": "both"},
+                {"name": "spring-context", "bom-ref": "context", "scope": "optional"}, {"name": "spring-beans", "bom-ref": "beans", "scope": "required"}],
+ "dependencies": [{"ref": "library", "dependsOn": ["client", "context"]}, {"ref": "client", "dependsOn": ["both"]}, {"ref": "both", "dependsOn": ["client"]},
+                  {"ref": "context", "dependsOn": ["beans", "both"]}, {"ref": "beans"}]}
+END
+echo '{"metadata": {"component": {"bom-ref": "library"}}, "components": [], "dependencies": []}' > "$work/empty.cdx.json"
 cat > "$work/found" << 'END'
 {"results": [{"source": {"path": "library.cdx.json", "type": "sbom"}, "packages": [
   {"package": {"name": "org.example:client", "version": "1.0.0", "ecosystem": "Maven"},
@@ -43,7 +50,7 @@ fail() { echo "FAILED: $1"; cat "$work/log"; exit 1; }
 echo '{"results": []}' > "$work/answer"
 run 0 dependencies "$list" || fail "nothing found is a success"
 grep -q "Nothing known" "$work/summary" || fail "the summary says that nothing is known"
-[ "$(jq --raw-output '[.components[].name] | join(" ")' "$work/asked")" = "client old" ] || fail "an optional dependency is left out, and nothing else"
+[ "$(jq --raw-output '[.components[].name] | join(" ")' "$work/asked")" = "client both" ] || fail "an optional dependency is left out with what only it brings"
 if run 0 dependencies "$work/empty.cdx.json"; then fail "an empty list is an error"; fi
 if run 0 dependencies "$work/missing.cdx.json"; then fail "a missing list is an error"; fi
 run 0 images || fail "images without vulnerabilities are a success"

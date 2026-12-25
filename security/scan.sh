@@ -21,7 +21,9 @@ scan() {
 
 dependencies() {
   # An optional dependency, such as the Spring part, does not come with the library: a project that needs it has its own version
-  jq 'if .components == [] then error("The list is empty") else .components |= map(select(.scope != "optional")) end' "$1" > "$work/library.cdx.json"
+  jq --from-file "$root/security/required.jq" "$1" > "$work/library.cdx.json"
+  echo "Left out, because only an optional dependency brings them:" >&2
+  jq --raw-output --slurpfile kept "$work/library.cdx.json" '[.components[].name] - [$kept[0].components[].name] | join(", ")' "$1" >&2
   scan source --lockfile "$work/library.cdx.json"
   say "## Dependencies of the library" ""
   if [ "$(jq '[.results[]?.packages[]?.groups[]?] | length' "$result")" = 0 ]; then say "Nothing known."; return; fi
