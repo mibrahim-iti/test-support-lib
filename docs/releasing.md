@@ -8,7 +8,8 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
    `trial`, and look at the version in its summary.
 2. Is a change in there that no comparison of the API can see, such as another behaviour or a new major version of Testcontainers? Choose the least to raise
    with `at-least`.
-3. Run it again with the mode `release`. It builds, tests and signs the library and sends it to Maven Central, which checks it and holds it.
+3. Run it again with the mode `release`. The job `bundle` builds and tests the library, and the job `sign` signs it and sends it to Maven Central, which
+   checks it and holds it.
 4. Publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published version can never be changed or
    removed.**
 5. The workflow waits up to five and a half hours for the version to appear on Maven Central. Then it makes the
@@ -28,6 +29,14 @@ It can take some time before a published version can be downloaded everywhere.
 - **The version in the trial is not the one you expect.** The log of "Find the next version" lists what was removed, changed or added since the last release.
 - **A step after "Send the bundle to Maven Central" fails.** Look on [central.sonatype.com](https://central.sonatype.com/publishing/deployments) before you
   run anything again: the bundle may be there already.
+
+## Where the secrets are
+
+Only the job `sign` can see the key and the token. It runs the scripts of this repository, `gpg` and `curl`, and no Maven: every plugin, test and test
+dependency of a build could read what its job can read. So do not add a build, a cache or an action that is not from GitHub to that job, and do not move
+a secret to the job `bundle`. See [decision 29](adr/0029-the-build-of-a-release-has-no-secrets.md).
+
+A release downloads everything it needs and does not use the Maven cache, so `bundle` takes some minutes longer than the other builds.
 
 ## How the version is found
 
@@ -57,6 +66,7 @@ A trial does everything except sending the release: it finds the version, runs t
 needs no account and no secrets. It also runs on a pull request that changes the release workflow, its scripts or the poms of the library, together with
 the tests of the scripts:
 
+- `release/test-sign-bundle.sh` signs a small bundle and checks it, also with a wrong passphrase and with a file that does not belong there.
 - `release/test-next-version.sh` changes the library in known ways and looks at the version that comes out.
 - `release/test-github-release.sh` tests the last step with stand-ins for Central and GitHub.
 - `release/test-expiry.sh` tests the reminder below with a stand-in for GitHub.
@@ -81,7 +91,8 @@ Only the owner of the account can do this. Never put one of these values in an i
    refuses the release with "Could not find a public key by the key fingerprint". Then send it again and re-run the failed job.
 
    Keep a copy of the key and its passphrase in a password manager.
-4. **Secrets.** In the settings of the repository, under Environments, create `maven-central`. Allow it for the branch `main` only, and add four secrets:
+4. **Secrets.** In the settings of the repository, under Environments, create `maven-central`. Allow it for the branch `main` only, and add four secrets there,
+   not under the secrets of the repository, which every workflow on a branch could read:
 
    | Secret             | Value                                                                                |
    |--------------------|--------------------------------------------------------------------------------------|

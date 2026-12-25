@@ -4,6 +4,8 @@
 #   release/upload.sh <version> <bundle>
 set -euo pipefail
 
+"$(dirname "$0")/require-version.sh" "$1"
+
 api="${CENTRAL_URL:-https://central.sonatype.com}/api/v1/publisher"
 token=$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 --wrap=0)
 # The token goes in through a file descriptor, because the arguments of a program can be seen by others on the machine

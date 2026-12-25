@@ -1,6 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver"],
   "timezone": "Europe/Amsterdam",
   "schedule": ["before 9am on monday"],
   "minimumReleaseAge": "3 days",
@@ -38,7 +38,7 @@
   ],
   "packageRules": [
     {
-      "description": "Maven Central refuses many requests of the servers that all users of the Renovate app share, so versions are looked up in Google's mirror. It is some hours behind. The build itself still downloads from Maven Central",
+      "description": "Maven Central refuses many requests of the servers that all users of the Renovate app share, so versions are looked up in Google's mirror. It is some hours behind",
       "matchDatasources": ["maven"],
       "registryUrls": ["https://maven-central.storage-download.googleapis.com/maven2/"]
     },
