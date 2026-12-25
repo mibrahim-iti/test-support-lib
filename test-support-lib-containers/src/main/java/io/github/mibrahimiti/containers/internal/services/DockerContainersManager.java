@@ -6,6 +6,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
@@ -117,11 +118,8 @@ public final class DockerContainersManager {
       replaceKeptContainers(freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages));
 
       List<Runnable> starts = new ArrayList<>();
-      for (ContainerType containerType : containerTypes) {
-        if (NEW_CONTAINERS.containsKey(containerType)) {
-          starts.add(() -> init(containerType, chosenImages.get(containerType)));
-        }
-      }
+      chosenImages.forEach((containerType, image) -> Optional.ofNullable(NEW_CONTAINERS.get(containerType))
+          .ifPresent(newContainer -> starts.add(() -> init(containerType, newContainer, image))));
       starts.add(() -> initAwsEmulator(chosenImages));
 
       // The containers start side by side, so the wait is as long as the slowest start and not as long as all starts together
@@ -208,7 +206,7 @@ public final class DockerContainersManager {
     return images.containsKey(containerType) ? ImageSettings.imageOfAnnotation(image, images.get(containerType)) : ImageSettings.imageOf(image, profilesOfTest);
   }
 
-  private static void init(ContainerType containerType, DockerImageName image) {
+  private static void init(ContainerType containerType, Function<DockerImageName, GenericContainer<?>> newContainer, DockerImageName image) {
     if (ContainerRegistry.isEnabled(containerType)) {
       return;
     }
@@ -216,24 +214,22 @@ public final class DockerContainersManager {
     // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
     GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> {
       startedImages.put(ContainerImage.of(containerType), image);
-      return start(NEW_CONTAINERS.get(containerType).apply(image));
+      return start(newContainer.apply(image));
     });
     register(containerType, container);
   }
 
   private static void initAwsEmulator(Map<ContainerType, DockerImageName> chosenImages) {
-    List<ContainerType> awsServices = chosenImages.keySet().stream()
-        .filter(ContainerType::isAwsService)
-        .filter(awsService -> !ContainerRegistry.isEnabled(awsService))
+    List<Map.Entry<ContainerType, DockerImageName>> awsServices = chosenImages.entrySet().stream()
+        .filter(chosen -> chosen.getKey().isAwsService() && !ContainerRegistry.isEnabled(chosen.getKey()))
         .toList();
     if (awsServices.isEmpty()) {
       return;
     }
 
-    AwsEmulatorContainer container = runningOrNewAwsEmulator(chosenImages.get(awsServices.get(0)));
-    for (ContainerType awsService : awsServices) {
-      register(awsService, container);
-    }
+    // Every AWS service has the same image, the one of the emulator
+    AwsEmulatorContainer container = runningOrNewAwsEmulator(awsServices.get(0).getValue());
+    awsServices.forEach(awsService -> register(awsService.getKey(), container));
   }
 
   private static void replaceKeptContainers(Set<ContainerType> containerTypes) {
