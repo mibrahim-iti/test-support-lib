@@ -58,6 +58,7 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
 - A text that a class uses three times or more is a constant, also the message of a check: `IMAGE_REQUIRED = "image must not be null"`.
 - A value with a rule of its own is not passed around as a `String` or an `int`. It gets a record in `internal/model` that checks it when it is created, such
   as `ImageName` or `ProfileName`. Annotations can only hold plain values, so the class that reads an annotation makes the record.
+- A class that only holds values and compares them is a record, not a class with fields, `equals` and `hashCode` written by hand.
 - Comments and messages are plain English and say why, not what.
 - Design follows SOLID. A class has one reason to change; adding a container or a service should not mean editing code that is unrelated to it.
 - Only dependencies and images under a free licence.
