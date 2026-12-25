@@ -3,6 +3,7 @@
 | Document                          | For whom                             | What it holds                                                                                             |
 |-----------------------------------|--------------------------------------|-----------------------------------------------------------------------------------------------------------|
 | [Using the library](usage.md)     | A team that adopts the library       | Setup per Spring Boot version, every container, properties, WireMock                                      |
+| [When to use it](when-to-use.md)  | Anyone who compares it with others   | What Spring Boot, Spring Cloud AWS and Floci do better, and what this library adds                        |
 | [Examples](examples.md)           | Anyone who writes a test with it     | One test class to copy per situation, and the messages you may see                                        |
 | [Flows](flows.md)                 | Anyone who needs to see how it works | The life of a test class, properties, WireMock stubs and the build                                        |
 | [Decision records](adr/README.md) | Anyone who asks "why is it so"       | The decisions with their options and consequences                                                         |

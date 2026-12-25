@@ -16,6 +16,8 @@ PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and fourteen AWS serv
 - **Optional sharing**: with one setting, containers and Spring contexts are kept between test classes; `@FreshContainers` gets a class new ones
 - **Pinned images**: every image has a fixed version, kept up to date by Renovate, and a project can choose its own
 
+Spring Boot has `@ServiceConnection` for a similar job. [When to use this library, and when not](docs/when-to-use.md) compares them.
+
 ## Quick start
 
 The library is on Maven Central:
