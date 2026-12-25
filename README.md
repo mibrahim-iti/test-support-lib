@@ -24,7 +24,7 @@ The library is on Maven Central:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.0.0</version>
+  <version>2.1.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -33,7 +33,7 @@ Or with Gradle:
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.0.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.0")
 }
 ```
 
@@ -130,7 +130,7 @@ Without a word from you, a test runs the image of this table. You only name one 
 ```
 
 A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). The setting needs version
-2.0.0 or newer. The annotations have an image from version 2.1.0 on, which is not released yet; in 2.0.0 only `@EnablePostgres` and `@EnableMySql` do.
+2.0.0 or newer. The annotations have an image from version 2.1.0 on; in 2.0.0 only `@EnablePostgres` and `@EnableMySql` do.
 
 ## Documentation
 
