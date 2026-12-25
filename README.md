@@ -98,7 +98,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `MYSQL`           | `@EnableMySql`          | `mysql:9.7.4`                    |
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.0`                   |
 | `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.2`            |
-| `ARTEMIS`         | `@EnableArtemis`        | `apache/activemq-artemis:2.44.0` |
+| `ARTEMIS`         | `@EnableArtemis`        | `apache/artemis:2.58.0`          |
 | `KAFKA`           | `@EnableKafkaContainer` | `apache/kafka-native:4.4.0`      |
 | `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.2`       |
 | `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.4.0`              |

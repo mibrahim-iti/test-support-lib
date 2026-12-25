@@ -167,7 +167,7 @@ class OrderServiceTest {
 | `MYSQL`           | `@EnableMySql`          | MySQL            |
 | `REDIS`           | `@EnableRedis`          | Redis            |
 | `VALKEY`          | `@EnableValkey`         | Valkey           |
-| `ARTEMIS`         | `@EnableArtemis`        | ActiveMQ Artemis |
+| `ARTEMIS`         | `@EnableArtemis`        | Apache Artemis   |
 | `KAFKA`           | `@EnableKafkaContainer` | Apache Kafka     |
 | `WIREMOCK`        | `@EnableWireMock`       | WireMock         |
 | `DYNAMODB`        | `@EnableDynamoDb`       | The AWS emulator |
@@ -432,7 +432,8 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   An image without a version is refused, because Docker would take the newest one.
 - The library is tested with the versions in the README. Another version usually works, and whether it does is up to the project that chooses it. For
   `aws-emulator` that means another version of Floci; other emulators are not supported. For `kafka` it means `apache/kafka-native` or `apache/kafka`;
-  the image of Confluent starts in another way. For `mysql` it does not mean MariaDB.
+  the image of Confluent starts in another way. For `mysql` it does not mean MariaDB. For `artemis`, versions up to 2.44.0 are in the image
+  `apache/activemq-artemis` and newer ones in `apache/artemis`; both work.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.

@@ -12,7 +12,7 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
  * break the tests of the services that use this library. This is the only place to change when an image is upgraded.
  */
 public enum ContainerImage {
-  ARTEMIS("apache/activemq-artemis", "2.44.0"),
+  ARTEMIS("apache/artemis", "2.58.0"),
   AWS_EMULATOR("floci/floci", "2.4.0"),
   KAFKA("apache/kafka-native", "4.4.0"),
   MYSQL("mysql", "9.7.4"),

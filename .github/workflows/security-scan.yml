@@ -12,6 +12,7 @@ on:
       - .github/workflows/security-scan.yml
       - pom.xml
       - test-support-lib-containers/pom.xml
+      - test-support-lib-containers/src/main/java/io/github/mibrahimiti/containers/internal/common/ContainerImage.java
 
 permissions:
   contents: read

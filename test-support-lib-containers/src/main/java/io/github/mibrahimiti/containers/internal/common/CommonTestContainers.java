@@ -18,6 +18,8 @@ import io.github.mibrahimiti.containers.common.WireMockContainer;
  * How each container is created. Which image it runs is decided by the caller.
  */
 public final class CommonTestContainers {
+  // Artemis left ActiveMQ with version 2.50, and its image got a new name. Testcontainers checks for the old one
+  private static final String ARTEMIS_IMAGE_OF_TESTCONTAINERS = "apache/activemq-artemis";
   private static final String IMAGE_REQUIRED = "image must not be null";
 
   private CommonTestContainers() {
@@ -27,7 +29,7 @@ public final class CommonTestContainers {
   public static ArtemisContainer artemis(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
-    return new ArtemisContainer(image)
+    return new ArtemisContainer(image.asCompatibleSubstituteFor(ARTEMIS_IMAGE_OF_TESTCONTAINERS))
         .withEnv("ANONYMOUS_LOGIN", "true")
         // "Server is now active". Testcontainers waits for the web console, which starts after the broker has opened its ports
         .waitingFor(Wait.forLogMessage(".*AMQ221007.*", 1).withStartupTimeout(Duration.ofMinutes(1)));
