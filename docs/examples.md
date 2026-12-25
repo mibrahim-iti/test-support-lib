@@ -55,7 +55,7 @@ dependencies {
 
 ```xml
 <properties>
-  <testcontainers.version>2.0.3</testcontainers.version>
+  <testcontainers.version>2.0.5</testcontainers.version>
 </properties>
 ```
 
@@ -63,7 +63,7 @@ With Gradle and the plugin `io.spring.dependency-management`, it is one line in 
 to manage versions, the lines that make Gradle run JUnit tests, and the same in Groovy.
 
 ```kotlin
-extra["testcontainers.version"] = "2.0.3"
+extra["testcontainers.version"] = "2.0.5"
 ```
 
 **3. Run a first test.** It works in every project, with and without Spring. The first run takes longer, because Docker downloads the image.
@@ -201,7 +201,7 @@ class OwnPostgresVersionTest {
 A test that names no image runs the one of the project, and without that the one of the library, so `@EnablePostgres` alone is enough for most tests.
 
 It works the same with Spring, and in [an annotation of your own](#an-annotation-of-your-own). Every container can do the same, in the
-file with `redis: redis:7.4.1` or for one test with `@EnableRedis(image = "redis:7.4.1")`. Version 2.0.0 has the element `image` for the two databases only. The
+file with `redis: redis:7.4.1` or for one test with `@EnableRedis(image = "redis:7.4.1")`. In version 2.0.0 only the two databases have the element `image`. The
 names for the file are in [Using the library](usage.md#other-image-versions).
 
 The AWS services share one emulator, so the image of one annotation counts for all of them:
