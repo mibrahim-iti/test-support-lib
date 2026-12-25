@@ -1,0 +1,60 @@
+{
+  "groups": [
+    {
+      "name": "test-support-lib",
+      "description": "Containers for integration tests."
+    },
+    {
+      "name": "test-support-lib.images",
+      "description": "Images of the containers."
+    }
+  ],
+  "properties": [
+    {
+      "name": "test-support-lib.keep-containers",
+      "type": "java.lang.Boolean",
+      "description": "Whether containers keep running when a test class ends, so that the next class uses them again. They stop when the JVM exits.",
+      "defaultValue": false
+    },
+    {
+      "name": "test-support-lib.images.artemis",
+      "type": "java.lang.String",
+      "description": "Image of Artemis with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.aws-emulator",
+      "type": "java.lang.String",
+      "description": "Image of the emulator of every AWS service with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.kafka",
+      "type": "java.lang.String",
+      "description": "Image of Kafka with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.mysql",
+      "type": "java.lang.String",
+      "description": "Image of MySQL with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.postgres",
+      "type": "java.lang.String",
+      "description": "Image of PostgreSQL with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.redis",
+      "type": "java.lang.String",
+      "description": "Image of Redis with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.valkey",
+      "type": "java.lang.String",
+      "description": "Image of Valkey with its version, instead of the one that the library has tested."
+    },
+    {
+      "name": "test-support-lib.images.wiremock",
+      "type": "java.lang.String",
+      "description": "Image of WireMock with its version, instead of the one that the library has tested."
+    }
+  ]
+}

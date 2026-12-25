@@ -140,6 +140,7 @@ updates as pull requests. The arm64 job shows whether the new image exists for b
   `consumer-boot-4.2` must pass. The rule names the jobs, so a job that gets another name, for example for a new Spring Boot version, has to be renamed
   in the rule as well. The load test is not required, because it runs only for some changes and a pull request without it could never be merged.
   `consumer-gradle` is not in the rule either, so look at it before you merge.
+- A new setting also gets an entry in `META-INF/spring-configuration-metadata.json`, which IDEs read. `ConfigurationMetadataTest` fails without it.
 - A new element of a public annotation gets a default value; without one it breaks every use of the annotation.
 - The description has the sections Summary, Changes, Behaviour changes and Tests. A change in behaviour is always named, also a small one.
 - A new feature gets a test in the library, a case in the consumer projects, with and without Spring, and an example in [`docs/examples.md`](examples.md).
