@@ -1172,6 +1172,8 @@ spring:
       maximum-pool-size: 2
 ```
 
+Another library can also [close the contexts early](usage.md#fewer-application-contexts-at-the-same-time).
+
 What changes for the tests is that data stays: a row, a queue message or a cache key of one class is there for the next one. So tests clean up after
 themselves, use names of their own, or ask for fresh containers. The WireMock container is the exception: the library empties it when a class ends.
 

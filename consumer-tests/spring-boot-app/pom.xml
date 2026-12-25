@@ -193,5 +193,21 @@
         </dependency>
       </dependencies>
     </profile>
+
+    <!--
+      The same tests together with a library that sorts the test classes by their configuration and closes an application context after the last class that
+      uses it. Add it to one of the profiles above: boot-4.2,smart-context
+    -->
+    <profile>
+      <id>smart-context</id>
+      <dependencies>
+        <dependency>
+          <groupId>com.github.seregamorph</groupId>
+          <artifactId>spring-test-smart-context</artifactId>
+          <version>1.5</version>
+          <scope>test</scope>
+        </dependency>
+      </dependencies>
+    </profile>
   </profiles>
 </project>

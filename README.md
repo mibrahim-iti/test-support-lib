@@ -151,6 +151,11 @@ containers and versions into [an annotation of its own](docs/examples.md#an-anno
 
 The projects in [`consumer-tests`](consumer-tests) use the library the way a service does and are the examples that the build runs.
 
+## Questions and ideas
+
+Ask, suggest or show something in the [discussions](https://github.com/mibrahim-iti/test-support-lib/discussions). Report a bug as an
+[issue](https://github.com/mibrahim-iti/test-support-lib/issues). An issue with the label "good first issue" is a good way to start contributing.
+
 ## Requirements
 
 - Java 17 or newer

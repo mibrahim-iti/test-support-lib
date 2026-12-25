@@ -217,6 +217,21 @@ jobs:
           mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --activate-profiles boot-${{ matrix.boot }}
           --projects spring-boot-app -Dspring.profiles.active=kept -Dexpect.kept=true
 
+      # The same tests with spring-test-smart-context, which sorts the classes and closes application contexts early. The usage guide says that no more than
+      # one is open at a time then. The step before this one has left the number for the library alone
+      - name: Test the Spring consumer project together with spring-test-smart-context
+        run: |
+          contexts=consumer-tests/spring-boot-app/target/open-contexts.txt
+          test_together() {
+            mvn --batch-mode --no-transfer-progress --file consumer-tests/pom.xml verify --projects spring-boot-app \
+              --activate-profiles boot-${{ matrix.boot }},smart-context "$@"
+            if [ "$(cat "$contexts")" != 1 ]; then echo "$(cat "$contexts") application contexts were open at once, expected 1"; exit 1; fi
+          }
+          alone=$(cat "$contexts")
+          echo "Most application contexts at once with kept containers: $alone, with spring-test-smart-context: 1" >> "$GITHUB_STEP_SUMMARY"
+          test_together
+          test_together -Dtest-support-lib.keep-containers=true -Dexpect.kept=true
+
       # The runs above have the lowest JUnit 5 the library supports; this one has the latest
       - name: Test the project without Spring with the latest JUnit 5
         if: matrix.boot == '3.5'

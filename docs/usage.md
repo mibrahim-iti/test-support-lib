@@ -388,7 +388,30 @@ What the tests of the service have to take care of:
 - `REDIS` and `VALKEY` can both stay alive, and so can `POSTGRES` and `MYSQL`; a single class can still use only one of the two.
 - Spring keeps up to 32 application contexts, and each has a connection pool of its own on the same kept database. A service whose test classes ask
   for many different sets of containers can run out of database connections; a small pool for tests, such as
-  `spring.datasource.hikari.maximum-pool-size: 2`, avoids that.
+  `spring.datasource.hikari.maximum-pool-size: 2`, avoids that, or [fewer contexts at the same time](#fewer-application-contexts-at-the-same-time).
+
+### Fewer application contexts at the same time
+
+With kept containers Spring keeps the application contexts as well, up to 32 of them.
+[spring-test-smart-context](https://github.com/seregamorph/spring-test-smart-context) by Sergey Chernov closes them early: it runs the classes with the same
+configuration one after another and closes their context after the last one. The containers of this library keep running. Add version 1.5 or newer next to this
+library, there is nothing to configure:
+
+```xml
+<dependency>
+  <groupId>com.github.seregamorph</groupId>
+  <artifactId>spring-test-smart-context</artifactId>
+  <version>1.5</version>
+  <scope>test</scope>
+</dependency>
+```
+
+In the 44 tests of our consumer project `spring-boot-app`, up to 12 contexts were open at once with kept containers, and with that library never more than one.
+The build checks this on Spring Boot 3.5 and 4.2. Without kept containers the two work together as well, but there is little to gain: a class with containers
+closes its context at its end anyway.
+
+It decides the order of the test classes, so it does not fit a project that has set an order of its own. Its
+[documentation](https://github.com/seregamorph/spring-test-smart-context#readme) says more.
 
 ### Fresh containers for one class
 
