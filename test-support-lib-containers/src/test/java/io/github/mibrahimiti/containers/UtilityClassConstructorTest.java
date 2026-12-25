@@ -15,6 +15,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UtilityClassConstructorTest {
   @ParameterizedTest
   @ValueSource(strings = {
+      "io.github.mibrahimiti.containers.internal.common.HealthEndpoint",
+      "io.github.mibrahimiti.containers.internal.common.ParallelRunner",
       "io.github.mibrahimiti.containers.internal.customizers.TestContainersPropertyBuilder",
       "io.github.mibrahimiti.containers.internal.extensions.SpringTestClasses",
       "io.github.mibrahimiti.containers.internal.registry.RunningContainers",
@@ -29,11 +31,10 @@ class UtilityClassConstructorTest {
       "io.github.mibrahimiti.containers.internal.services.ImageSettings",
       "io.github.mibrahimiti.containers.internal.services.KeptApplicationContexts",
       "io.github.mibrahimiti.containers.internal.services.LibrarySettings",
-      "io.github.mibrahimiti.containers.internal.services.ParallelRunner",
       "io.github.mibrahimiti.containers.internal.services.WireMockStubManager",
       "io.github.mibrahimiti.containers.internal.services.YamlSettings",
-      "io.github.mibrahimiti.containers.registry.WireMockRequests",
-      "io.github.mibrahimiti.containers.registry.ContainerRegistry"
+      "io.github.mibrahimiti.containers.registry.ContainerRegistry",
+      "io.github.mibrahimiti.containers.registry.WireMockRequests"
   })
   void shouldRefuseToBeInstantiated(String className) throws ReflectiveOperationException {
     Constructor<?> constructor = Class.forName(className).getDeclaredConstructor();

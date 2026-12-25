@@ -5,6 +5,7 @@ import java.time.Duration;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -28,7 +29,8 @@ public final class CommonTestContainers {
 
     return new ArtemisContainer(image)
         .withEnv("ANONYMOUS_LOGIN", "true")
-        .withStartupTimeout(Duration.ofMinutes(1));
+        // "Server is now active". Testcontainers waits for the web console, which starts after the broker has opened its ports
+        .waitingFor(Wait.forLogMessage(".*AMQ221007.*", 1).withStartupTimeout(Duration.ofMinutes(1)));
   }
 
   public static AwsEmulatorContainer awsEmulator(DockerImageName image) {
@@ -63,8 +65,10 @@ public final class CommonTestContainers {
   public static GenericContainer<?> redis(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
+    // Without this, Testcontainers runs a shell in the container to see whether the port is open, which takes longer than the start of Redis
     return new GenericContainer<>(image)
-        .withExposedPorts(6379);
+        .withExposedPorts(6379)
+        .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
   }
 
   /**
@@ -76,9 +80,12 @@ public final class CommonTestContainers {
     return redis(image);
   }
 
+  @SuppressWarnings("resource")
   public static WireMockContainer wiremock(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
-    return new WireMockContainer(image);
+    // WireMock answers a few requests and ends, so its JVM is set up for a quick start and not for a long life
+    return new WireMockContainer(image)
+        .withEnv("JAVA_OPTS", "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC");
   }
 }

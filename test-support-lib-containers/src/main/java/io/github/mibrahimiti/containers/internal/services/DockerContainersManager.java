@@ -22,6 +22,7 @@ import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.CommonTestContainers;
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
+import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;

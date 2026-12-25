@@ -2,8 +2,10 @@ package io.github.mibrahimiti.containers.common;
 
 import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
+
+import io.github.mibrahimiti.containers.internal.common.HealthEndpoint;
+import io.github.mibrahimiti.containers.internal.model.UrlPath;
 
 /**
  * A WireMock server in a container. It counts as started once the health endpoint of WireMock answers, so stubs can be registered right after the start.
@@ -17,7 +19,7 @@ public final class WireMockContainer extends GenericContainer<WireMockContainer>
   public WireMockContainer(DockerImageName dockerImageName) {
     super(requireImage(dockerImageName));
     addExposedPort(PORT);
-    setWaitStrategy(Wait.forHttp("/__admin/health").forPort(PORT).forStatusCode(200));
+    setWaitStrategy(HealthEndpoint.answers(new UrlPath("/__admin/health"), PORT));
   }
 
   private static DockerImageName requireImage(DockerImageName dockerImageName) {

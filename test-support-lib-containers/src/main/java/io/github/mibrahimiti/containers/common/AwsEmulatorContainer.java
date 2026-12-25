@@ -4,8 +4,10 @@ import java.net.URI;
 
 import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.utility.DockerImageName;
+
+import io.github.mibrahimiti.containers.internal.common.HealthEndpoint;
+import io.github.mibrahimiti.containers.internal.model.UrlPath;
 
 /**
  * An emulator of the AWS services in a container. One container serves every AWS service on the same port, and it counts as started once its health endpoint
@@ -23,7 +25,7 @@ public final class AwsEmulatorContainer extends GenericContainer<AwsEmulatorCont
   public AwsEmulatorContainer(DockerImageName dockerImageName) {
     super(requireImage(dockerImageName));
     addExposedPort(PORT);
-    setWaitStrategy(Wait.forHttp("/_localstack/health").forPort(PORT).forStatusCode(200));
+    setWaitStrategy(HealthEndpoint.answers(new UrlPath("/_localstack/health"), PORT));
   }
 
   private static DockerImageName requireImage(DockerImageName dockerImageName) {
