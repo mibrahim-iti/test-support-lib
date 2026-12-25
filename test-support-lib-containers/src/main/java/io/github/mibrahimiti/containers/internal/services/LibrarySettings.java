@@ -29,6 +29,10 @@ public final class LibrarySettings {
   // When more than one file exists, a later one wins for a setting that both have
   private static final String[] FILES = {"/test-support-lib.yaml", "/test-support-lib.yml", "/test-support-lib.properties"};
   /**
+   * {@code false} allows the application of a test to connect to another server than the container, see {@link ApplicationAddresses}.
+   */
+  public static final String CHECK_ADDRESSES = "test-support-lib.check-addresses";
+  /**
    * {@code true} keeps the containers when a test class ends, so the next test class that asks for the same container type gets the one that runs already.
    * They stop when the JVM exits. Without the setting, containers stop when the test class or test method that started them ends.
    */
@@ -38,6 +42,17 @@ public final class LibrarySettings {
 
   private LibrarySettings() {
     throw new IllegalStateException("You must not instantiate that class");
+  }
+
+  /**
+   * Whether the application may connect to nothing but the container. That is so unless a system property, the application context or a file says otherwise.
+   *
+   * @throws IllegalStateException when the value is neither {@code true} nor {@code false}, or when a file of the library cannot be read
+   */
+  public static boolean checksAddresses(Environment environment) {
+    Assert.notNull(environment, "environment must not be null");
+
+    return valueWithSpring(CHECK_ADDRESSES, environment).map(value -> isTrue(CHECK_ADDRESSES, value)).orElse(true);
   }
 
   /**
@@ -57,11 +72,7 @@ public final class LibrarySettings {
   public static KeepContainers keepContainers(Environment environment) {
     Assert.notNull(environment, "environment must not be null");
 
-    return Optional.ofNullable(System.getProperty(KEEP_CONTAINERS))
-        .or(() -> Optional.ofNullable(environment.getProperty(KEEP_CONTAINERS)))
-        .or(() -> Optional.ofNullable(fromFiles().getProperty(KEEP_CONTAINERS)))
-        .map(LibrarySettings::yesOrNo)
-        .orElse(KeepContainers.NOT_SET);
+    return valueWithSpring(KEEP_CONTAINERS, environment).map(LibrarySettings::yesOrNo).orElse(KeepContainers.NOT_SET);
   }
 
   /**
@@ -70,8 +81,8 @@ public final class LibrarySettings {
    * @throws IllegalStateException with the reason
    */
   public static void requireReadable() {
-    Optional.ofNullable(System.getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::requireTrueOrFalse);
-    Optional.ofNullable(fromFiles().getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::requireTrueOrFalse);
+    Optional.ofNullable(System.getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::yesOrNo);
+    Optional.ofNullable(fromFiles().getProperty(KEEP_CONTAINERS)).ifPresent(LibrarySettings::yesOrNo);
   }
 
   /**
@@ -111,6 +122,17 @@ public final class LibrarySettings {
     return fromFiles;
   }
 
+  /**
+   * A value such as "yes" or "1" is a mistake to report: read as false, it would stop containers that the author meant to keep.
+   */
+  private static boolean isTrue(String name, String value) {
+    String trimmed = value.trim();
+    if (!trimmed.equalsIgnoreCase("true") && !trimmed.equalsIgnoreCase("false")) {
+      throw new IllegalStateException("%s must be true or false, and it is \"%s\"".formatted(name, value));
+    }
+    return Boolean.parseBoolean(trimmed);
+  }
+
   private static Properties load() {
     Properties settings = new Properties();
     for (String file : FILES) {
@@ -123,18 +145,13 @@ public final class LibrarySettings {
     return settings;
   }
 
-  /**
-   * A value such as "yes" or "1" is a mistake to report: read as false, it would stop containers that the author meant to keep.
-   */
-  private static void requireTrueOrFalse(String value) {
-    String trimmed = value.trim();
-    if (!trimmed.equalsIgnoreCase("true") && !trimmed.equalsIgnoreCase("false")) {
-      throw new IllegalStateException("%s must be true or false, and it is \"%s\"".formatted(KEEP_CONTAINERS, value));
-    }
+  private static Optional<String> valueWithSpring(String name, Environment environment) {
+    return Optional.ofNullable(System.getProperty(name))
+        .or(() -> Optional.ofNullable(environment.getProperty(name)))
+        .or(() -> Optional.ofNullable(fromFiles().getProperty(name)));
   }
 
   private static KeepContainers yesOrNo(String value) {
-    requireTrueOrFalse(value);
-    return Boolean.parseBoolean(value.trim()) ? KeepContainers.YES : KeepContainers.NO;
+    return isTrue(KEEP_CONTAINERS, value) ? KeepContainers.YES : KeepContainers.NO;
   }
 }

@@ -488,6 +488,44 @@ back to what they were before.
 
 `<service>` is `dynamodb`, `sqs`, `s3`, `sns`, `secretsmanager` or `parameterstore`.
 
+### When the application names a server itself
+
+Spring Boot prefers some properties to the ones above. Without help, a test would use the server they name and not its container, so the library looks at
+them in a Spring test class:
+
+- `spring.data.redis.url` is replaced by a URL that leads to the container. The number of the database stays.
+- These fail the test when they name another server than the container:
+
+  | Container        | Properties                                                                                                                 |
+  |------------------|----------------------------------------------------------------------------------------------------------------------------|
+  | The databases    | `spring.datasource.hikari.jdbc-url`, `spring.flyway.url`, `spring.liquibase.url`, `spring.r2dbc.url`                       |
+  | Kafka            | `spring.kafka.consumer.bootstrap-servers`, `spring.kafka.producer.bootstrap-servers`, `spring.kafka.streams.bootstrap-servers` |
+  | Redis and Valkey | `spring.data.redis.cluster.nodes`, `spring.data.redis.masterreplica.nodes`, `spring.data.redis.sentinel.nodes`             |
+
+Let the property lead to the container, for example in `src/test/resources/application.yaml`:
+
+```yaml
+spring:
+  kafka:
+    consumer:
+      bootstrap-servers: ${spring.kafka.bootstrap-servers}
+```
+
+An address that is not a copy of another property comes from the container itself:
+
+```java
+@DynamicPropertySource
+static void addresses(DynamicPropertyRegistry registry) {
+  PostgreSQLContainer postgres = ContainerRegistry.getPostgres();
+  registry.add("spring.r2dbc.url",
+      () -> "r2dbc:postgresql://%s:%d/%s".formatted(postgres.getHost(), postgres.getFirstMappedPort(), postgres.getDatabaseName()));
+}
+```
+
+Flyway and Liquibase are not checked when they are switched off, as with `spring.flyway.enabled=false`. If a test really needs a second server, set
+`test-support-lib.check-addresses=false` for it, for example with `@TestPropertySource`. Clients that the application configures under names of its own are
+not checked.
+
 ## What you can rely on
 
 The annotations and the classes that this guide and the [examples](examples.md) name are the public API. Everything in

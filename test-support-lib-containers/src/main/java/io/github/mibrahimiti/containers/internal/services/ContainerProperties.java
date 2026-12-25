@@ -2,7 +2,10 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
+import org.springframework.core.env.Environment;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
@@ -20,7 +23,10 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  */
 public final class ContainerProperties {
   private static final int ARTEMIS_PORT = 61616;
+  // The number of the database in a URL such as redis://user:password@server:6379/2
+  private static final Pattern REDIS_DATABASE = Pattern.compile("[^/]+//[^/]+(/\\d+)");
   private static final int REDIS_PORT = 6379;
+  static final String REDIS_URL = "spring.data.redis.url";
 
   private ContainerProperties() {
     throw new IllegalStateException("You must not instantiate that class");
@@ -47,6 +53,28 @@ public final class ContainerProperties {
       case REDIS, VALKEY -> addRedis(properties, ContainerRegistry.get(containerType));
       case WIREMOCK -> addWireMock(properties, ContainerRegistry.getWireMock());
       default -> throw new IllegalArgumentException("No properties are known for " + containerType);
+    }
+    return properties;
+  }
+
+  /**
+   * The properties for an application context. An application that has a URL for Redis gets one that leads to the container, because Spring Boot does not look
+   * at host and port then. Without a URL of its own it gets none: Spring Boot would no longer look at {@code spring.data.redis.database} either.
+   *
+   * @param containerType a type whose container is registered and running
+   * @param environment   the configuration of the application
+   * @return the property names and their values, in a stable order
+   */
+  public static Map<String, String> of(ContainerType containerType, Environment environment) {
+    Assert.notNull(containerType, "containerType must not be null");
+    Assert.notNull(environment, "environment must not be null");
+
+    Map<String, String> properties = of(containerType);
+    boolean isRedis = containerType == ContainerType.REDIS || containerType == ContainerType.VALKEY;
+    if (isRedis && environment.containsProperty(REDIS_URL)) {
+      GenericContainer<?> container = ContainerRegistry.get(containerType);
+      String database = ApplicationAddresses.valueOf(REDIS_URL, environment).map(ContainerProperties::databaseOf).orElse("");
+      properties.put(REDIS_URL, "redis://%s:%d%s".formatted(container.getHost(), container.getMappedPort(REDIS_PORT), database));
     }
     return properties;
   }
@@ -102,5 +130,10 @@ public final class ContainerProperties {
   private static void addWireMock(Map<String, String> properties, WireMockContainer container) {
     properties.put("wiremock.server.port", String.valueOf(container.getPort()));
     properties.put("wiremock.server.base-url", container.getBaseUrl());
+  }
+
+  private static String databaseOf(String redisUrl) {
+    Matcher matcher = REDIS_DATABASE.matcher(redisUrl);
+    return matcher.lookingAt() ? matcher.group(1) : "";
   }
 }

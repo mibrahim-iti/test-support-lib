@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.MergedContextConfiguration;
@@ -14,6 +15,7 @@ import org.springframework.util.Assert;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
+import io.github.mibrahimiti.containers.internal.services.ApplicationAddresses;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 
 /**
@@ -36,10 +38,12 @@ record TestContainersContextCustomizer(Set<ContainerType> containerTypes, Map<Co
 
     List<ProfileName> profiles = Arrays.stream(mergedConfig.getActiveProfiles()).map(ProfileName::new).toList();
     DockerContainersManager.init(containerTypes, images, profiles, false);
-    DockerContainersManager.rejectOtherImagesOf(context.getEnvironment(), containerTypes, images.keySet());
+    ConfigurableEnvironment environment = context.getEnvironment();
+    DockerContainersManager.rejectOtherImagesOf(environment, containerTypes, images.keySet());
 
-    context.getEnvironment()
-        .getPropertySources()
-        .addFirst(new MapPropertySource(TestContainersPropertyBuilder.PROPERTY_SOURCE_NAME, TestContainersPropertyBuilder.buildProperties(containerTypes)));
+    Map<String, Object> properties = TestContainersPropertyBuilder.buildProperties(containerTypes, environment);
+    environment.getPropertySources().addFirst(new MapPropertySource(TestContainersPropertyBuilder.PROPERTY_SOURCE_NAME, properties));
+    // Later than here, because @DynamicPropertySource and @PropertySource can still lead a property to the container, and before any bean connects
+    context.addBeanFactoryPostProcessor(beanFactory -> ApplicationAddresses.rejectOtherServers(environment, containerTypes));
   }
 }

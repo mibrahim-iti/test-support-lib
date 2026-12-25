@@ -11,6 +11,12 @@
   ],
   "properties": [
     {
+      "name": "test-support-lib.check-addresses",
+      "type": "java.lang.Boolean",
+      "description": "Whether a test fails when its application would connect to another server than the container.",
+      "defaultValue": true
+    },
+    {
       "name": "test-support-lib.keep-containers",
       "type": "java.lang.Boolean",
       "description": "Whether containers keep running when a test class ends, so that the next class uses them again. They stop when the JVM exits.",

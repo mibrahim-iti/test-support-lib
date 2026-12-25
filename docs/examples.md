@@ -1176,4 +1176,5 @@ load test runs it on test methods.
 | The setting is `false` after an earlier class kept its containers        | Fails the class with an `IllegalStateException`    | Put it where every class sees it   |
 | An image in `test-support-lib.images` or on an annotation has no version | Fails the test and names the setting               | Add the version                    |
 | Spring finds another image than the container runs                       | Fails the test and names both images               | Move it to `application.yaml`      |
+| The application would use another server than the container              | Fails the test and names the property              | Let it lead to the container       |
 | A `@Nested` class names another image than the class around it           | Fails the class with an `IllegalStateException`    | Name it on the outermost class     |
