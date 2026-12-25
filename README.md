@@ -84,6 +84,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
   `aws`, `cache`, `database`, `http` and `messaging`.
 - Do not start containers by hand, and do not set their addresses: the library sets the properties for Spring Boot and Spring Cloud AWS.
 - Without Spring, take the address from `ContainerRegistry`, such as `ContainerRegistry.getPostgres().getJdbcUrl()`.
+- Another version of a container: `test-support-lib.images.redis: redis:7.4.1` in `src/test/resources/application.yaml` for every test, or
+  `@EnableRedis(image = "redis:7.4.1")` for one test.
 - Stub remote HTTP services with `@WireMockStub`.
 - Do not run test classes in parallel in one JVM.
 - Look for a matching example before you write a test:
@@ -129,7 +131,8 @@ Without a word from you, a test runs the image of this table. You only name one 
 @EnableRedis(image = "redis:7.4.1")   // this version, for this test only
 ```
 
-A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). The setting needs version
+A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). A team can also put its
+containers and versions into [an annotation of its own](docs/examples.md#an-annotation-of-your-own). The setting needs version
 2.0.0 or newer. The annotations have an image from version 2.1.0 on; in 2.0.0 only `@EnablePostgres` and `@EnableMySql` do.
 
 ## Documentation

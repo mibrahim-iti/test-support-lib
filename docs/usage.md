@@ -393,7 +393,7 @@ This needs version 2.0.0 or newer.
 You do not have to choose an image. A test that names none runs the one of the library, which is in the [table of the README](../README.md#containers) and is
 the one the library is tested with. A new version of the library can bring a newer one.
 
-A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in two places:
+A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in three places:
 
 - **For the whole project**, in `src/test/resources/application.yaml`, or in a file `test-support-lib.yml` next to it for a project without Spring:
 
@@ -411,6 +411,8 @@ A test is worth more when it runs against the version that production runs. A pr
 - **For one test class or test method**, on the shortcut annotation: `@EnablePostgres(image = "postgres:17.5-alpine")` or `@EnableRedis(image = "redis:7.4.1")`.
   Every shortcut annotation has it from version 2.1.0 on, in 2.0.0 only the two databases. `@EnableTestContainers` lists several types and has no image, but a
   shortcut annotation can stand next to it.
+
+- **In an annotation of your own**, which holds the containers and versions of a team, see [the example](examples.md#an-annotation-of-your-own).
 
 For a single run, a system property does it: `mvn verify -Dtest-support-lib.images.postgres=postgres:17.5-alpine`. That way a build can run the same tests
 against several versions.

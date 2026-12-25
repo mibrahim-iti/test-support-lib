@@ -9,11 +9,11 @@ Every example says where the build runs it. An example that the build does not r
 |----------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 | Set the library up and see it work                             | [Before you start](#before-you-start)                                                      |
 | Test a Spring Boot service against a real database             | [A database](#a-database), [MySQL](#mysql)                                                 |
-| Run another version of PostgreSQL                              | [Your own PostgreSQL version](#your-own-postgresql-version)                                |
+| Run another version of a container                             | [Your own image versions](#your-own-image-versions)                                        |
 | Start more than one container                                  | [Several containers](#several-containers)                                                  |
 | Start only what one test needs in a service with many backends | [Only some of the backends](#only-some-of-the-backends)                                    |
 | Use a slice test such as `@DataJpaTest`                        | [A slice test](#a-slice-test)                                                              |
-| Put the annotations into one annotation of my team             | [An annotation of your own](#an-annotation-of-your-own)                                    |
+| Put the containers and versions of my team into one annotation | [An annotation of your own](#an-annotation-of-your-own)                                    |
 | Share the annotations through a base class                     | [A base class](#a-base-class)                                                              |
 | Use a `TestExecutionListener` of my own                        | [A listener of your own](#a-listener-of-your-own)                                          |
 | Group tests in nested classes                                  | [Nested classes](#nested-classes)                                                          |
@@ -148,21 +148,27 @@ class MySqlIntegrationTest {
 - The project needs the JDBC driver, `com.mysql:mysql-connector-j`. An application on MySQL has it already.
 - One test class can use PostgreSQL or MySQL, not both: they are announced through the same properties.
 - The user `test` may work in the database `test` and nowhere else. A test that creates another database connects as `root`, whose password is also `test`.
-- `@EnableMySql(image = "mysql:8.4.13")` runs another version, the way the next section shows for PostgreSQL. MariaDB is another product and does not start here.
+- `@EnableMySql(image = "mysql:8.4.13")` runs another version, the way the next section shows for PostgreSQL. MariaDB is another product and does not start
+  here.
 
 In the build: [`MySqlIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/MySqlIntegrationTest.java) and, without
 Spring, [`MySqlTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/MySqlTest.java).
 
-## Your own PostgreSQL version
+## Your own image versions
 
-This needs version 2.0.0 or newer. One setting gives every test of the project its version:
+A test that names no image runs the one of the library. To run the version that production runs, set it once for every test of the project. This needs
+version 2.0.0 or newer:
 
 ```yaml
 # src/test/resources/application.yaml, or test-support-lib.yml in a project without Spring
 test-support-lib:
   images:
     postgres: postgres:17.5-alpine
+    redis: redis:7.4.1
+    kafka: apache/kafka:4.3.2
 ```
+
+Only the containers in the list change. The names for all of them are in [Using the library](usage.md#profiles-and-settings).
 
 The file of a profile can set another version for the tests that run with that profile:
 
@@ -198,11 +204,18 @@ class OwnPostgresVersionTest {
 }
 ```
 
-A test that names no image runs the one of the project, and without that the one of the library, so `@EnablePostgres` alone is enough for most tests.
+It works the same with Spring. From version 2.1.0 on every shortcut annotation can do it, in 2.0.0 only the two databases:
 
-It works the same with Spring, and in [an annotation of your own](#an-annotation-of-your-own). Every container can do the same, in the
-file with `redis: redis:7.4.1` or for one test with `@EnableRedis(image = "redis:7.4.1")`. In version 2.0.0 only the two databases have the element `image`. The
-names for the file are in [Using the library](usage.md#other-image-versions).
+```java
+@SpringBootTest
+@EnablePostgres                                      // the version of the project, or of the library
+@EnableRedis(image = "redis:7.4.1")
+@EnableKafkaContainer(image = "apache/kafka:4.3.2")
+class OrderServiceTest {
+}
+```
+
+The same version on many test classes belongs into the file above or into [an annotation of your own](#an-annotation-of-your-own).
 
 The AWS services share one emulator, so the image of one annotation counts for all of them:
 
@@ -363,11 +376,23 @@ class OrderServiceTest {
 }
 ```
 
-It can also choose the versions of the team, and let a single test choose another one:
+It can also fix the versions of the team. For the databases that works from version 2.0.0 on, for the other containers from 2.1.0:
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
+@SpringBootTest
+@EnablePostgres(image = "postgres:17.5-alpine")
+@EnableRedis(image = "redis:7.4.1")
+public @interface IntegrationTest {
+}
+```
+
+With `@AliasFor` a single test can still choose another version than the team:
+
+```java
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE, ElementType.METHOD})
 @EnableRedis
 public @interface TeamRedis {
   @AliasFor(annotation = EnableRedis.class, attribute = "image")
@@ -378,9 +403,13 @@ public @interface TeamRedis {
 @TeamRedis(version = "redis:8.0.2")    // redis:8.0.2
 ```
 
+`@AliasFor` is `org.springframework.core.annotation.AliasFor`. It comes with the library, so this works in a project without Spring as well. The element can
+have any name, `version` is only an example.
+
 In the build:
-[`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/TeamAnnotationIntegrationTest.java), with a
-WireMock container.
+[`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/TeamAnnotationIntegrationTest.java) with Spring
+and a WireMock container, and [`TeamRedisTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/TeamRedisTest.java) with
+[`TeamRedis`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/TeamRedis.java), both without Spring.
 
 ## A base class
 
