@@ -53,8 +53,8 @@ cannot be stopped.
 
 - Emulators for Azure and Google Cloud. The makers of Floci have one for each, `floci-az` and `floci-gcp`, under the same licence. Each would need container
   types, properties and tests of its own.
-- Another container runtime than Docker, such as [Kiri](https://github.com/libracoder/kiri). It speaks the API of Docker, so the library may work with it as it
-  is. Nobody has tried that yet.
+- Another container runtime than Docker. [Kiri](https://github.com/libracoder/kiri) works on a Mac, see
+  [the usage guide](usage.md#another-runtime-than-docker). That was tried by hand; no build does it, and speed and memory were not measured.
 
 ## Build
 
