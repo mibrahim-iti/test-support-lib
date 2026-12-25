@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.common.ContainerImage;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
@@ -91,7 +92,7 @@ class RunningContainersTest {
     private int stops;
 
     StubContainer(boolean failsToStop) {
-      super("postgres:18.3-alpine");
+      super(ContainerImage.POSTGRES.getImageName().value());
       this.failsToStop = failsToStop;
     }
 
@@ -116,7 +117,7 @@ class RunningContainersTest {
     private final CyclicBarrier othersAreStopping;
 
     WaitingContainer(CyclicBarrier othersAreStopping) {
-      super("postgres:18.3-alpine");
+      super(ContainerImage.POSTGRES.getImageName().value());
       this.othersAreStopping = othersAreStopping;
     }
 
