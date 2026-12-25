@@ -55,6 +55,7 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
 - With `@NullMarked` everything is meant to be there. What can be missing, such as a field that is filled later, is marked with `@Nullable` of JSpecify.
   [NullAway](https://github.com/uber/NullAway) checks that when the library is compiled, see [decision 26](adr/0026-nullaway.md). When it reports a value
   that a map or a library may not have, handle the missing value; do not silence the check.
+- A text that a class uses three times or more is a constant, also the message of a check: `IMAGE_REQUIRED = "image must not be null"`.
 - A value with a rule of its own is not passed around as a `String` or an `int`. It gets a record in `internal/model` that checks it when it is created, such
   as `ImageName` or `ProfileName`. Annotations can only hold plain values, so the class that reads an annotation makes the record.
 - Comments and messages are plain English and say why, not what.

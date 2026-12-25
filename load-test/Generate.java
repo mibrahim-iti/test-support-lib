@@ -94,6 +94,7 @@ public final class Generate {
         }
       }
       """;
+  private static final String MYSQL = "MYSQL";
   private static final String NESTED_CLASSES = """
 
         @Nested
@@ -132,24 +133,28 @@ public final class Generate {
       }
       """;
   private static final Path OUTPUT = Path.of("load-test", "src", "test", "java", "io", "github", "mibrahimiti", "loadtest", "generated");
+  private static final String POSTGRES = "POSTGRES";
+  private static final String REDIS = "REDIS";
+  private static final String VALKEY = "VALKEY";
+  private static final String WIREMOCK = "WIREMOCK";
   private static final Map<String, String> SHORTCUTS = Map.ofEntries(
       Map.entry("ARTEMIS", "EnableArtemis"),
       Map.entry("EVENTBRIDGE", "EnableEventBridge"),
       Map.entry("KAFKA", "EnableKafkaContainer"),
       Map.entry("KINESIS", "EnableKinesis"),
       Map.entry("KMS", "EnableKms"),
-      Map.entry("MYSQL", "EnableMySql"),
-      Map.entry("POSTGRES", "EnablePostgres"),
-      Map.entry("REDIS", "EnableRedis"),
+      Map.entry(MYSQL, "EnableMySql"),
+      Map.entry(POSTGRES, "EnablePostgres"),
+      Map.entry(REDIS, "EnableRedis"),
       Map.entry("S3", "EnableS3"),
       Map.entry("SQS", "EnableSqs"),
       Map.entry("STEP_FUNCTIONS", "EnableStepFunctions"),
       Map.entry("STS", "EnableSts"),
-      Map.entry("VALKEY", "EnableValkey"),
-      Map.entry("WIREMOCK", "EnableWireMock"));
+      Map.entry(VALKEY, "EnableValkey"),
+      Map.entry(WIREMOCK, "EnableWireMock"));
   // The containers that take longest to start or need the most memory appear once, and so do most AWS services, which share one container; the others twice
-  private static final List<String> TYPES = List.of("POSTGRES", "POSTGRES", "REDIS", "REDIS", "VALKEY", "VALKEY", "WIREMOCK", "WIREMOCK", "SQS", "SQS",
-      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", "MYSQL");
+  private static final List<String> TYPES = List.of(POSTGRES, POSTGRES, REDIS, REDIS, VALKEY, VALKEY, WIREMOCK, WIREMOCK, "SQS", "SQS",
+      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", MYSQL);
   private static final String WIREMOCK_TESTS = """
 
         @Test
@@ -192,7 +197,7 @@ public final class Generate {
   }
 
   private static String classLevel(String name, boolean spring, boolean oneInstance, List<String> types, List<String> added, boolean shortcuts, boolean fresh) {
-    boolean wireMock = types.contains("WIREMOCK");
+    boolean wireMock = types.contains(WIREMOCK);
     List<String> withAdded = Stream.concat(types.stream(), added.stream()).toList();
 
     Map<String, String> common = Map.of(
@@ -248,7 +253,7 @@ public final class Generate {
 
   private static boolean fits(String type, List<String> types) {
     // The types of a group are announced through the same properties and cannot run for the same test
-    boolean sameProperties = Stream.of(Set.of("REDIS", "VALKEY"), Set.of("MYSQL", "POSTGRES"))
+    boolean sameProperties = Stream.of(Set.of(REDIS, VALKEY), Set.of(MYSQL, POSTGRES))
         .anyMatch(group -> group.contains(type) && types.stream().anyMatch(group::contains));
     return !types.contains(type) && !sameProperties;
   }
@@ -264,7 +269,7 @@ public final class Generate {
   private static void writeTwins(int classes) throws IOException {
     for (int number = classes + 1; number <= classes + 2; number++) {
       String name = "Scenario%04dSpringClassTest".formatted(number);
-      Files.writeString(OUTPUT.resolve("%s.java".formatted(name)), classLevel(name, true, false, List.of("POSTGRES"), List.of("REDIS"), true, false));
+      Files.writeString(OUTPUT.resolve("%s.java".formatted(name)), classLevel(name, true, false, List.of(POSTGRES), List.of(REDIS), true, false));
     }
   }
 

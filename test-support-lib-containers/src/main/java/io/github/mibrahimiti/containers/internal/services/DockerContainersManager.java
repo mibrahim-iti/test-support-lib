@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.lang.reflect.AnnotatedElement;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
@@ -28,6 +29,7 @@ import io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 public final class DockerContainersManager {
+  private static final String CONTAINER_TYPES_REQUIRED = "containerTypes must not be null";
   private static final String IMAGE_FOUND_TOO_LATE = """
       %s is %s for the application, and the container runs %s. The containers start before Spring does, so the library finds an image only in \
       application.yaml, in the file of a profile that @ActiveProfiles or spring.profiles names, in test-support-lib.yml or in a system property. \
@@ -81,7 +83,7 @@ public final class DockerContainersManager {
    * Starts the given containers with the images of the project or the library, see {@link #init(Set, Map, List, boolean)}.
    */
   public static void init(Set<ContainerType> containerTypes) {
-    Assert.notNull(containerTypes, "containerTypes must not be null");
+    Assert.notNull(containerTypes, CONTAINER_TYPES_REQUIRED);
 
     init(containerTypes, Map.of(), List.of(), false);
   }
@@ -99,7 +101,7 @@ public final class DockerContainersManager {
    *                               annotation names another image for a container that is in use, or when a replaced container could not be stopped
    */
   public static void init(Set<ContainerType> containerTypes, Map<ContainerType, ImageName> images, List<ProfileName> profilesOfTest, boolean freshContainers) {
-    Assert.notNull(containerTypes, "containerTypes must not be null");
+    Assert.notNull(containerTypes, CONTAINER_TYPES_REQUIRED);
     Assert.notNull(images, "images must not be null");
     Assert.notNull(profilesOfTest, "profilesOfTest must not be null");
 
@@ -184,7 +186,7 @@ public final class DockerContainersManager {
    */
   public static void rejectOtherImagesOf(Environment environment, Set<ContainerType> containerTypes, Set<ContainerType> typesWithAnImage) {
     Assert.notNull(environment, "environment must not be null");
-    Assert.notNull(containerTypes, "containerTypes must not be null");
+    Assert.notNull(containerTypes, CONTAINER_TYPES_REQUIRED);
     Assert.notNull(typesWithAnImage, "typesWithAnImage must not be null");
 
     for (ContainerType containerType : containerTypes) {
@@ -245,16 +247,16 @@ public final class DockerContainersManager {
    * earlier test class.
    */
   private static AwsEmulatorContainer runningOrNewAwsEmulator(DockerImageName image) {
-    for (ContainerType containerType : ContainerType.values()) {
-      if (containerType.isAwsService() && RunningContainers.findRunning(containerType).orElse(null) instanceof AwsEmulatorContainer emulator) {
-        return emulator;
-      }
-    }
-
-    AwsEmulatorContainer container = CommonTestContainers.awsEmulator(image);
-    startedImages.put(ContainerImage.AWS_EMULATOR, image);
-    container.start();
-    return container;
+    return Arrays.stream(ContainerType.values())
+        .filter(ContainerType::isAwsService)
+        .flatMap(awsService -> RunningContainers.findRunning(awsService).stream())
+        .filter(AwsEmulatorContainer.class::isInstance)
+        .map(AwsEmulatorContainer.class::cast)
+        .findFirst()
+        .orElseGet(() -> {
+          startedImages.put(ContainerImage.AWS_EMULATOR, image);
+          return start(CommonTestContainers.awsEmulator(image));
+        });
   }
 
   private static void register(ContainerType containerType, GenericContainer<?> container) {
@@ -301,7 +303,7 @@ public final class DockerContainersManager {
     return types;
   }
 
-  private static GenericContainer<?> start(GenericContainer<?> container) {
+  private static <C extends GenericContainer<?>> C start(C container) {
     container.start();
     return container;
   }
