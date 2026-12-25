@@ -237,6 +237,13 @@ public final class DockerContainersManager {
     awsServices.forEach(awsService -> register(awsService.getKey(), container));
   }
 
+  /**
+   * Whether the test class uses a container of that image. The AWS services share one, so it can be in use for another service than the one a class adds.
+   */
+  private static boolean isInUse(ContainerImage image) {
+    return Arrays.stream(ContainerType.values()).filter(containerType -> ContainerImage.of(containerType) == image).anyMatch(ContainerRegistry::isEnabled);
+  }
+
   private static void replaceKeptContainers(Set<ContainerType> containerTypes) {
     Set<ContainerType> replacedTypes = RunningContainers.keptTypesServedWith(containerTypes);
 
@@ -272,7 +279,7 @@ public final class DockerContainersManager {
    */
   private static void rejectAnotherImageForAContainerInUse(Set<ContainerType> typesWithAnImage, Map<ContainerType, DockerImageName> chosenImages) {
     for (ContainerType containerType : typesThatRunAnotherImage(chosenImages)) {
-      if (typesWithAnImage.contains(containerType) && ContainerRegistry.isEnabled(containerType)) {
+      if (typesWithAnImage.contains(containerType) && isInUse(ContainerImage.of(containerType))) {
         throw new IllegalStateException(
             IMAGE_OF_A_CONTAINER_IN_USE.formatted(containerType, startedImages.get(ContainerImage.of(containerType)), chosenImages.get(containerType)));
       }

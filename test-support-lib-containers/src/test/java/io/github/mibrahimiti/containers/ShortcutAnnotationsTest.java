@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import java.lang.annotation.Annotation;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Target;
+import java.lang.reflect.Method;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.params.ParameterizedTest;
@@ -77,6 +78,16 @@ class ShortcutAnnotationsTest {
     assertArrayEquals(new ContainerType[] {containerType}, enableTestContainers.value());
     assertNotNull(target);
     assertArrayEquals(new ElementType[] {ElementType.TYPE, ElementType.METHOD}, target.value());
+  }
+
+  @ParameterizedTest
+  @MethodSource("shortcutAnnotations")
+  void shouldLetATestNameAnImage(Class<? extends Annotation> shortcutAnnotation) throws NoSuchMethodException {
+    Method image = shortcutAnnotation.getDeclaredMethod("image");
+
+    assertEquals(String.class, image.getReturnType());
+    // Without a default, every use of the annotation would have to name an image
+    assertEquals("", image.getDefaultValue());
   }
 
   @ParameterizedTest

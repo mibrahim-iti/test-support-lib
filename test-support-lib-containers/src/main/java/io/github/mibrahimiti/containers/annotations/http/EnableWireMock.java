@@ -20,4 +20,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.WIREMOCK})
 public @interface EnableWireMock {
+  /**
+   * The image with its version, such as {@code wiremock/wiremock:3.13.2}. It wins over the setting {@code test-support-lib.images.wiremock}, which
+   * counts for the whole project. Without either, the version of the library runs.
+   */
+  String image() default "";
 }

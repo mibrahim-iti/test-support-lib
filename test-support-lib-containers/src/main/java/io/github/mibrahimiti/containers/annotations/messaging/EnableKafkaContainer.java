@@ -23,4 +23,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.KAFKA})
 public @interface EnableKafkaContainer {
+  /**
+   * The image with its version, such as {@code apache/kafka:4.3.2}. It wins over the setting {@code test-support-lib.images.kafka}, which counts for the
+   * whole project. Without either, the version of the library runs.
+   */
+  String image() default "";
 }

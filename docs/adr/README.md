@@ -34,6 +34,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 28  | [A test does not reach another server unnoticed](0028-a-test-does-not-reach-another-server.md)            |
 | 29  | [The build of a release has no secrets](0029-the-build-of-a-release-has-no-secrets.md)                    |
 | 30  | [A scan looks for known vulnerabilities every week](0030-a-weekly-security-scan.md)                       |
+| 31  | [Every shortcut annotation can name an image](0031-every-annotation-can-name-an-image.md)                 |
 
 ## Adding a record
 

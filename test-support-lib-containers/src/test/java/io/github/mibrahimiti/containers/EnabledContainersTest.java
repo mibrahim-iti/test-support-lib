@@ -13,14 +13,19 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.annotation.AliasFor;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
+import io.github.mibrahimiti.containers.annotations.aws.EnableKms;
 import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSqs;
 import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableArtemis;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableKafkaContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
@@ -113,6 +118,45 @@ class EnabledContainersTest {
   }
 
   @Test
+  void shouldFindTheImageOfEveryShortcutAnnotation() {
+    Map<ContainerType, ImageName> images = Map.of(ContainerType.ARTEMIS, new ImageName("apache/artemis:2.57.0"), ContainerType.KAFKA,
+        new ImageName("apache/kafka:4.3.2"), ContainerType.REDIS, new ImageName("redis:7.4.1"), ContainerType.WIREMOCK,
+        new ImageName("wiremock/wiremock:3.13.2"));
+
+    assertEquals(images, EnabledContainers.imagesOf(ManyImages.class));
+  }
+
+  @Test
+  void shouldFindTheImageThatAnAnnotationOfTheProjectHandsOn() {
+    assertEquals(Map.of(ContainerType.REDIS, new ImageName("redis:7.4.1")), EnabledContainers.imagesOf(RedisOfTheTeam.class));
+    assertEquals(Map.of(ContainerType.REDIS, new ImageName("redis:8.0.2")), EnabledContainers.imagesOf(NewerRedisOfTheTeam.class));
+  }
+
+  @Test
+  void shouldIgnoreAnImageThatIsNotOneOfTheLibrary() {
+    assertEquals(EnumSet.of(ContainerType.REDIS), EnabledContainers.typesOf(AnnotationWithAPicture.class));
+    assertEquals(Map.of(), EnabledContainers.imagesOf(AnnotationWithAPicture.class));
+  }
+
+  @Test
+  void shouldRejectTwoImagesForTheOneEmulator() {
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> EnabledContainers.imagesOf(TwoEmulators.class));
+    assertTrue(failure.getMessage().contains("floci/floci:2.4.0"), failure.getMessage());
+    assertTrue(failure.getMessage().contains("floci/floci:2.7.0"), failure.getMessage());
+
+    assertThrowsExactly(IllegalStateException.class, () -> EnabledContainers.imagesOfClassAndEnclosingClasses(OlderEmulator.NestedWithNewer.class));
+  }
+
+  @Test
+  void shouldUseTheImageOfOneAwsServiceForAllOfThem() {
+    ImageName emulator = new ImageName("floci/floci:2.4.0");
+
+    assertEquals(Map.of(ContainerType.S3, emulator, ContainerType.SQS, emulator), EnabledContainers.imagesOf(OlderEmulator.class));
+    assertEquals(Map.of(ContainerType.KMS, emulator, ContainerType.S3, emulator, ContainerType.SQS, emulator),
+        EnabledContainers.imagesOfClassAndEnclosingClasses(OlderEmulator.NestedWithout.class));
+  }
+
+  @Test
   void shouldRejectAnImageWithoutAVersion() {
     IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> EnabledContainers.imagesOf(PostgresWithoutVersion.class));
 
@@ -202,6 +246,58 @@ class EnabledContainersTest {
   @EnableContainersOfTheTeam
   @EnablePostgres(image = "postgres:17.5-alpine")
   static class TeamAnnotationAndOwnImage {
+  }
+
+  @EnableArtemis(image = "apache/artemis:2.57.0")
+  @EnableKafkaContainer(image = "apache/kafka:4.3.2")
+  @EnablePostgres
+  @EnableRedis(image = "redis:7.4.1")
+  @EnableWireMock(image = "wiremock/wiremock:3.13.2")
+  static class ManyImages {
+  }
+
+  @EnableS3
+  @EnableSqs(image = "floci/floci:2.4.0")
+  static class OlderEmulator {
+    @Nested
+    @EnableKms
+    class NestedWithout {
+    }
+
+    @Nested
+    @EnableKms(image = "floci/floci:2.7.0")
+    class NestedWithNewer {
+    }
+  }
+
+  @EnableS3(image = "floci/floci:2.7.0")
+  @EnableSqs(image = "floci/floci:2.4.0")
+  static class TwoEmulators {
+  }
+
+  @EnableTestContainers({ContainerType.REDIS})
+  @Retention(RetentionPolicy.RUNTIME)
+  @interface EnableRedisWithAPicture {
+    String image();
+  }
+
+  @EnableRedisWithAPicture(image = "logo.png")
+  static class AnnotationWithAPicture {
+  }
+
+  @EnableRedis
+  @Retention(RetentionPolicy.RUNTIME)
+  @interface EnableRedisOfTheTeam {
+    @AliasFor(annotation = EnableRedis.class, attribute = "image")
+    String version() default "redis:7.4.1";
+  }
+
+  @EnableRedisOfTheTeam
+  static class RedisOfTheTeam {
+  }
+
+  @EnableRedisOfTheTeam(version = "redis:8.0.2")
+  static class NewerRedisOfTheTeam {
   }
 
   @EnableTestContainers({ContainerType.WIREMOCK})

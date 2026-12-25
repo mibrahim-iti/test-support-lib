@@ -10,7 +10,7 @@ import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
- * Starts an ActiveMQ Artemis container, the same as {@code @EnableTestContainers(ContainerType.ARTEMIS)}.
+ * Starts an Apache Artemis container, the same as {@code @EnableTestContainers(ContainerType.ARTEMIS)}.
  * Next to other enabling annotations it adds its container to theirs.
  *
  * @see EnableTestContainers
@@ -20,4 +20,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.ARTEMIS})
 public @interface EnableArtemis {
+  /**
+   * The image with its version, such as {@code apache/artemis:2.57.0}. It wins over the setting {@code test-support-lib.images.artemis}, which counts for the
+   * whole project. Without either, the version of the library runs.
+   */
+  String image() default "";
 }

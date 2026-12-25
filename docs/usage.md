@@ -390,6 +390,9 @@ are kept after the class like any others.
 
 This needs version 2.0.0 or newer.
 
+You do not have to choose an image. A test that names none runs the one of the library, which is in the [table of the README](../README.md#containers) and is
+the one the library is tested with. A new version of the library can bring a newer one.
+
 A test is worth more when it runs against the version that production runs. A project can choose the image of every container, in two places:
 
 - **For the whole project**, in `src/test/resources/application.yaml`, or in a file `test-support-lib.yml` next to it for a project without Spring:
@@ -398,10 +401,37 @@ A test is worth more when it runs against the version that production runs. A pr
   test-support-lib:
     images:
       postgres: postgres:15.10-alpine
+      redis: redis:7.4.1
+      kafka: apache/kafka:4.3.2
+      aws-emulator: floci/floci:2.4.0   # for every AWS service
   ```
 
-- **For one test class or test method**, on the annotation. The databases have this so far:
-  `@EnablePostgres(image = "postgres:17.5-alpine")` and `@EnableMySql(image = "mysql:8.4.13")`.
+  Every test of the project runs these versions. A container that is not in the list, such as WireMock, runs the image of the library.
+
+- **For one test class or test method**, on the shortcut annotation: `@EnablePostgres(image = "postgres:17.5-alpine")` or `@EnableRedis(image = "redis:7.4.1")`.
+  Every shortcut annotation has it after version 2.0.0; in 2.0.0 only the two databases do. `@EnableTestContainers` lists several types and has no image, but a
+  shortcut annotation can stand next to it.
+
+For a single run, a system property does it: `mvn verify -Dtest-support-lib.images.postgres=postgres:17.5-alpine`. That way a build can run the same tests
+against several versions.
+
+### Which image a test runs
+
+The first of these that names an image decides. Most projects need only the last one, or the fourth:
+
+| Order | Place                                          | Counts for                             | Example                                                  |
+|-------|------------------------------------------------|----------------------------------------|----------------------------------------------------------|
+| 1     | The annotation                                 | One test class or test method          | `@EnableRedis(image = "redis:7.4.1")`                    |
+| 2     | A system property                              | One run                                | `mvn verify -Dtest-support-lib.images.redis=redis:7.4.1` |
+| 3     | The file of the active profile                 | Tests with that profile                | `application-test.yaml`                                  |
+| 4     | `application.yaml`                             | The whole project                      | `test-support-lib.images.redis: redis:7.4.1`             |
+| 5     | `test-support-lib.yml`                         | The whole project, also without Spring | `test-support-lib.images.redis: redis:7.4.1`             |
+| 6     | Nothing of these: **the image of the library** | Every test that names no image         | `@EnableRedis`                                           |
+
+Each container is looked up for itself. A test with `@EnablePostgres(image = "postgres:15.10-alpine")` and `@EnableRedis` runs that PostgreSQL and the Redis of
+the library.
+
+### Profiles and settings
 
 The file of a profile works as well. `application-test.yaml` counts when a test runs with the profile `test`, wherever that comes from:
 
@@ -409,8 +439,7 @@ The file of a profile works as well. `application-test.yaml` counts when a test 
 - `spring.profiles.active` or `spring.profiles.include`, as a system property, as an environment variable or in `application.yaml`,
 - `spring.profiles.group` or `spring.profiles.default` in `application.yaml`.
 
-The first of these that exists decides: the annotation, a system property such as `-Dtest-support-lib.images.postgres=postgres:17.5-alpine`, the file of
-the active profile, `application.yaml`, `test-support-lib.yml`, the version of the library. Both files can also end in `.yml`, `.yaml` or `.properties`.
+Both files can also end in `.yml`, `.yaml` or `.properties`.
 
 An IDE that knows Spring Boot completes the names of these settings in `application.yaml` and says what they do.
 
@@ -435,6 +464,8 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   the image of Confluent starts in another way. For `mysql` it does not mean MariaDB. For `artemis`, versions up to 2.44.0 are in the image
   `apache/activemq-artemis` and newer ones in `apache/artemis`; both work.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
+- One emulator serves every AWS service. `@EnableSqs(image = "floci/floci:2.4.0")` next to `@EnableS3` runs that version for both, and two different ones fail
+  the test.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
 

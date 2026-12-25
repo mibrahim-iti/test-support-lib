@@ -122,7 +122,15 @@ The AWS services are served by one [Floci](https://github.com/floci-io/floci) co
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
 this table can be behind the enum.
 
-A project can run [other versions](docs/usage.md#other-image-versions), for all its tests or for one of them. This needs version 2.0.0 or newer as well.
+Without a word from you, a test runs the image of this table. You only name one when you need another version, for one test or for the whole project:
+
+```java
+@EnableRedis                          // the version of the table
+@EnableRedis(image = "redis:7.4.1")   // this version, for this test only
+```
+
+A setting such as `test-support-lib.images.redis` does it for all tests, see [other versions](docs/usage.md#other-image-versions). This needs version 2.0.0
+or newer as well.
 
 ## Documentation
 
