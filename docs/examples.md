@@ -39,14 +39,14 @@ You need Java 17 or newer and a running Docker. Then:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.0</version>
+  <version>2.1.1</version>
   <scope>test</scope>
 </dependency>
 ```
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.1")
 }
 ```
 
