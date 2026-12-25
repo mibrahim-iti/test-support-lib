@@ -20,7 +20,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.0</version>
+  <version>2.1.1</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -76,7 +76,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.1")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -140,7 +140,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.0'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.1'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
