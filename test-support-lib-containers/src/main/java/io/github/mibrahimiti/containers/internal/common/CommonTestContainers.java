@@ -5,6 +5,7 @@ import java.time.Duration;
 import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -63,8 +64,10 @@ public final class CommonTestContainers {
   public static GenericContainer<?> redis(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
+    // Without this, Testcontainers runs a shell in the container to see whether the port is open, which takes longer than the start of Redis
     return new GenericContainer<>(image)
-        .withExposedPorts(6379);
+        .withExposedPorts(6379)
+        .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1));
   }
 
   /**

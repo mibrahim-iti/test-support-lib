@@ -1,5 +1,6 @@
 package io.github.mibrahimiti.containers;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -7,6 +8,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 
 import java.util.Map;
+import java.util.concurrent.BrokenBarrierException;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -51,6 +56,16 @@ class RunningContainersTest {
   }
 
   @Test
+  void shouldStopTheContainersSideBySide() {
+    CyclicBarrier bothAreStopping = new CyclicBarrier(2);
+    RunningContainers.register(ContainerType.POSTGRES, new WaitingContainer(bothAreStopping));
+    RunningContainers.register(ContainerType.REDIS, new WaitingContainer(bothAreStopping));
+
+    // One after the other, the first stop would wait for the second one until it gives up
+    assertDoesNotThrow(RunningContainers::stopAll);
+  }
+
+  @Test
   void shouldStopAndForgetEveryContainerWhenOneCannotBeStopped() {
     StubContainer broken = new StubContainer(true);
     StubContainer healthy = new StubContainer(false);
@@ -90,6 +105,32 @@ class RunningContainersTest {
       stops++;
       if (failsToStop) {
         throw failure;
+      }
+    }
+  }
+
+  /**
+   * Stops only when another container stops at the same time.
+   */
+  static class WaitingContainer extends GenericContainer<WaitingContainer> {
+    private final CyclicBarrier othersAreStopping;
+
+    WaitingContainer(CyclicBarrier othersAreStopping) {
+      super("postgres:18.3-alpine");
+      this.othersAreStopping = othersAreStopping;
+    }
+
+    @Override
+    public boolean isRunning() {
+      return true;
+    }
+
+    @Override
+    public void stop() {
+      try {
+        othersAreStopping.await(30, TimeUnit.SECONDS);
+      } catch (InterruptedException | BrokenBarrierException | TimeoutException e) {
+        throw new IllegalStateException("No other container was stopping", e);
       }
     }
   }

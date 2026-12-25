@@ -15,7 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 
 import org.junit.jupiter.api.Test;
 
-import io.github.mibrahimiti.containers.internal.services.ParallelRunner;
+import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 
 class ParallelRunnerTest {
   @Test

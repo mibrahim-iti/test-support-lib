@@ -1,0 +1,69 @@
+name: Start times
+
+# Measures how long the containers take to start and to stop, with the library of main and with the one of the pull request, one after the other on the same
+# machine. It only reports: a machine of GitHub is too uneven for a limit.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - test-support-lib-containers/src/main/**
+      - load-test/src/test/java/io/github/mibrahimiti/loadtest/Start*.java
+      - .github/workflows/start-times.yml
+
+permissions:
+  contents: read
+
+jobs:
+  start-times:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: before
+
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
+        with:
+          java-version: "25"
+          cache: consumer-boot-4.2
+
+      - name: Pull the images
+        run: |
+          sed -n 's/^ *[A-Z_]*("\([^"]*\)", "\([^"]*\)").*/\1:\2/p' \
+            test-support-lib-containers/src/main/java/io/github/mibrahimiti/containers/internal/common/ContainerImage.java | xargs -n 1 docker pull --quiet
+
+      # The measurement is the one of the pull request both times; only the library is another one
+      - name: Measure the library of main
+        run: |
+          mvn --batch-mode --no-transfer-progress --file before/pom.xml install -DskipTests -Dspotbugs.skip=true
+          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartTimes
+          mv load-test/target/start-times.txt before.txt
+
+      - name: Measure the library of the pull request
+        run: |
+          mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartTimes
+
+      - name: Compare
+        run: |
+          {
+            echo "Milliseconds, the middle one of seven"
+            echo
+            echo "| Containers | Start before | Start now | Stop before | Stop now |"
+            echo "|---|---|---|---|---|"
+            paste -d '|' before.txt load-test/target/start-times.txt | awk -F '|' '{ printf "| %s | %s | %s | %s | %s |\n", $1, $2, $5, $3, $6 }'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Compare settings of the containers
+        run: |
+          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartVariants
+          {
+            echo
+            echo "| Variant | Middle | All |"
+            echo "|---|---|---|"
+            cat load-test/target/start-variants.txt
+          } | tee -a "$GITHUB_STEP_SUMMARY"

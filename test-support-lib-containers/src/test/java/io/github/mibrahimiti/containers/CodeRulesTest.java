@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Executable;
 import java.lang.reflect.InvocationTargetException;
@@ -72,6 +73,13 @@ class CodeRulesTest {
     }
   }
 
+  /**
+   * {@code null}, or for a primitive type, which cannot be {@code null}, its zero.
+   */
+  private static @Nullable Object nothing(Class<?> type) {
+    return type.isPrimitive() ? Array.get(Array.newInstance(type, 1), 0) : null;
+  }
+
   private static Stream<Method> methods() throws IOException, URISyntaxException {
     return executables().filter(Method.class::isInstance).map(Method.class::cast);
   }
@@ -115,7 +123,7 @@ class CodeRulesTest {
   @ParameterizedTest
   @MethodSource("executablesWithInput")
   void shouldRefuseNull(Executable executable) {
-    Object[] arguments = Arrays.stream(executable.getParameterTypes()).map(type -> type == boolean.class ? Boolean.FALSE : null).toArray();
+    Object[] arguments = Arrays.stream(executable.getParameterTypes()).map(CodeRulesTest::nothing).toArray();
 
     InvocationTargetException failure = assertThrowsExactly(InvocationTargetException.class, () -> invoke(executable, arguments));
 

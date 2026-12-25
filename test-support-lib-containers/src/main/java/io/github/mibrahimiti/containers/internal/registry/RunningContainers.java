@@ -17,6 +17,7 @@ import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 
 /**
  * The containers that run at the moment and the ones among them that a test class uses. Tests ask {@code ContainerRegistry}, which only reads from here.
@@ -136,7 +137,7 @@ public final class RunningContainers {
    * @throws IllegalStateException when a container could not be stopped
    */
   public static void stopAll() {
-    List<RuntimeException> failures = stopEach(containers.values());
+    List<Throwable> failures = stopEach(containers.values());
 
     containers.clear();
     enabled.clear();
@@ -160,7 +161,7 @@ public final class RunningContainers {
     return Arrays.stream(ContainerType.values()).filter(ContainerType::isAwsService).flatMap(awsService -> find(awsService).stream()).findFirst();
   }
 
-  private static void report(List<RuntimeException> failures) {
+  private static void report(List<Throwable> failures) {
     if (!failures.isEmpty()) {
       String message = "%d container(s) could not be stopped: %s".formatted(failures.size(), failures.get(0));
       IllegalStateException failure = new IllegalStateException(message, failures.get(0));
@@ -170,23 +171,21 @@ public final class RunningContainers {
   }
 
   /**
-   * Stops every given container, also when one of them cannot be stopped, and returns what went wrong.
+   * Stops every given container side by side, also when one of them cannot be stopped, and returns what went wrong.
    */
-  private static List<RuntimeException> stopEach(Collection<GenericContainer<?>> toStop) {
+  private static List<Throwable> stopEach(Collection<GenericContainer<?>> toStop) {
     // The AWS emulator is registered once per AWS service and must be stopped once
     Set<GenericContainer<?>> distinctContainers = Collections.newSetFromMap(new IdentityHashMap<>());
     distinctContainers.addAll(toStop);
 
-    List<RuntimeException> failures = new ArrayList<>();
+    List<Runnable> stops = new ArrayList<>();
     for (GenericContainer<?> container : distinctContainers) {
-      try {
+      stops.add(() -> {
         if (container.isRunning()) {
           container.stop();
         }
-      } catch (RuntimeException failure) {
-        failures.add(failure);
-      }
+      });
     }
-    return failures;
+    return ParallelRunner.failuresOf(stops);
   }
 }
