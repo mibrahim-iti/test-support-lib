@@ -133,11 +133,13 @@ flowchart LR
   P --> J["verify-java-17"]
   P --> C1["consumer-boot-3.5"]
   P --> C2["consumer-boot-4.2"]
+  P --> C3["consumer-gradle"]
   V --> G["Compile with failOnWarning<br/>tests with real containers<br/>95 percent line coverage<br/>SpotBugs"]
   A --> G
   J --> G
   C1 --> I["Install the library<br/>build consumer-tests against it"]
   C2 --> I
+  C3 --> I
 ```
 
 | Job                 | What it proves                                                                                                              |
@@ -147,3 +149,4 @@ flowchart LR
 | `verify-java-17`    | The same on Java 17 with JUnit 5.12, the lowest versions the library supports                                               |
 | `consumer-boot-3.5` | Spring Boot 3.5 services with and without the Boot parent, and a plain project, can use the library. On Java 17 and JUnit 5 |
 | `consumer-boot-4.2` | A Spring Boot 4.2 service and a plain project can use the library. On Java 25 and JUnit 6                                   |
+| `consumer-gradle`   | Projects that Gradle builds can use the library, also with the lowest version of Gradle that the guide names                |

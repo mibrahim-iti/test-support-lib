@@ -1,0 +1,6 @@
+# Vulnerabilities that cannot affect the library. Each needs a reason and a date after which it is looked at again:
+#
+# [[IgnoredVulns]]
+# id = "GHSA-xxxx-xxxx-xxxx"
+# ignoreUntil = 2027-03-31
+# reason = "Only the server part is affected, and the library starts no server"

@@ -26,6 +26,12 @@
     },
     {
       "customType": "regex",
+      "description": "Tools of the workflows, whose versions have a comment with their source",
+      "managerFilePatterns": ["/^\\.github/workflows/security-scan\\.yml$/"],
+      "matchStrings": ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+[A-Z_]+: (?<currentValue>\\S+)"]
+    },
+    {
+      "customType": "regex",
       "description": "The released version of the library that the documents tell people to use",
       "managerFilePatterns": ["/^README\\.md$/", "/^docs/(examples|usage)\\.md$/"],
       "matchStrings": [

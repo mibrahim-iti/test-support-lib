@@ -1,0 +1,58 @@
+name: Security scan
+
+# Looks every Monday for known vulnerabilities in what a user of the library gets, and in the images that it starts. New ones become known without a change
+# here, so the builds do not notice them. When the run fails, GitHub sends an e-mail.
+on:
+  schedule:
+    - cron: "41 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - security/**
+      - .github/workflows/security-scan.yml
+      - pom.xml
+      - test-support-lib-containers/pom.xml
+
+permissions:
+  contents: read
+
+env:
+  # renovate: datasource=github-releases depName=google/osv-scanner
+  OSV_SCANNER_VERSION: v2.8.1
+  # renovate: datasource=maven depName=org.cyclonedx:cyclonedx-maven-plugin
+  CYCLONEDX_VERSION: 2.9.3
+
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Test the script
+        run: security/test-scan.sh
+
+      - name: Set up Java and Maven
+        uses: ./.github/actions/set-up-maven
+        with:
+          java-version: "25"
+          cache: library
+
+      # Go builds it from the source and compares the download with its public list of checksums
+      - name: Install the scanner
+        run: |
+          go install "github.com/google/osv-scanner/v2/cmd/osv-scanner@$OSV_SCANNER_VERSION"
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      # With the versions that Maven really chooses, and without what only the tests of the library need
+      - name: List what a user of the library gets
+        run: >-
+          mvn --batch-mode --no-transfer-progress --projects test-support-lib-containers
+          "org.cyclonedx:cyclonedx-maven-plugin:$CYCLONEDX_VERSION:makeBom" -DincludeTestScope=false -DoutputFormat=json -DoutputName=library.cdx
+
+      - name: Look at the dependencies
+        run: security/scan.sh dependencies test-support-lib-containers/target/library.cdx.json
+
+      - name: Look at the images
+        if: ${{ !cancelled() }}
+        run: security/scan.sh images

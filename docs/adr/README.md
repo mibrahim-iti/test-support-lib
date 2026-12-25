@@ -33,6 +33,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 27  | [A container counts as started as soon as it is ready](0027-start-as-soon-as-ready.md)                  |
 | 28  | [A test does not reach another server unnoticed](0028-a-test-does-not-reach-another-server.md)            |
 | 29  | [The build of a release has no secrets](0029-the-build-of-a-release-has-no-secrets.md)                    |
+| 30  | [A scan looks for known vulnerabilities every week](0030-a-weekly-security-scan.md)                       |
 
 ## Adding a record
 

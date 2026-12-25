@@ -532,6 +532,18 @@ The annotations and the classes that this guide and the [examples](examples.md) 
 `io.github.mibrahimiti.containers.internal` belongs to the library itself: it can change or disappear in any version, so do not import it. If something you need
 is only there, open an issue. See [decision 16](adr/0016-public-api-and-internal-classes.md).
 
+## Security
+
+The library is for tests, with test data. Three things to know:
+
+- **Others on the network can reach the containers.** Docker opens their ports on all addresses of the machine unless it is set up in another way, and most
+  containers have no password or a known one. On a network with strangers, use a firewall, and never put real data into a container.
+- **Version 1 of the AWS SDK can use real credentials.** It looks at the environment variables `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` first and at the
+  system properties of the library after that. When a build has real ones, give the client the credentials and the endpoint of
+  `ContainerRegistry.getSqs()`, or whichever service it is, or take the variables away for the tests. Version 2 looks at the system properties first.
+- **Use a current Java.** The library runs on the JDK of your project. Java 17, 21 and 25 had a critical vulnerability, CVE-2026-114938, that is fixed in
+  17.0.21.1, 21.0.13.1 and 25.0.5.1.
+
 ## What the AWS emulator does not check
 
 The emulator accepts requests that AWS would reject for missing permissions. A missing queue policy for an SNS subscription, or a role whose trust
