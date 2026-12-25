@@ -1,7 +1,7 @@
 // Spring Boot 3.5 with the plugin for dependency management, the way start.spring.io sets a project up
 plugins {
   java
-  id("org.springframework.boot") version "3.5.8"
+  id("org.springframework.boot") version "3.5.16"
   id("io.spring.dependency-management") version "1.1.7"
 }
 

@@ -3,7 +3,7 @@ import org.springframework.boot.gradle.plugin.SpringBootPlugin
 // Spring Boot 3.5 with the platforms of Gradle. Gradle takes the highest version, so Testcontainers 2 and JUnit 6 of the library win by themselves
 plugins {
   java
-  id("org.springframework.boot") version "3.5.8"
+  id("org.springframework.boot") version "3.5.16"
 }
 
 dependencies {

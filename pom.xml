@@ -54,7 +54,7 @@
 
     <aws-sdk.version>2.44.8</aws-sdk.version>
 
-    <spring-boot.version>3.5.8</spring-boot.version>
+    <spring-boot.version>3.5.16</spring-boot.version>
     <!-- The library works with JUnit 5.12 and newer as well: CI builds it a second time with -Djunit.version=5.12.2 -->
     <junit.version>6.0.1</junit.version>
     <testcontainers.version>2.0.3</testcontainers.version>

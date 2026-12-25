@@ -439,7 +439,7 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
 
 ## Upgrading from 1.0.0
 
-Version 2.0.0, which is not released yet, moves the shortcut annotations into packages by kind. Nothing else changes in a test: only its imports.
+Version 2.0.0, which is not released yet, moves the shortcut annotations into packages by kind. For most tests only the imports change.
 
 | Package below `io.github.mibrahimiti.containers.annotations` | Annotations                                  |
 |--------------------------------------------------------------|----------------------------------------------|
@@ -463,7 +463,11 @@ find src -name '*.java' -exec perl -pi -e '
 ' {} +
 ```
 
-A stub whose path has no slash at the start, or whose status does not exist, now fails the test. Such a path never matched a request.
+Two more things can matter to a test:
+
+- A stub whose path has no slash at the start, or whose status does not exist, now fails the test. Such a path never matched a request.
+- Artemis counts as started when the broker accepts connections, and no longer when its web console runs as well. Only a test that opens the console right
+  after the start has to wait for it.
 
 ## Properties
 
