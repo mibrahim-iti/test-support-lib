@@ -118,6 +118,16 @@ Everything above, with the shortcut annotation in the package of its kind, such 
 The shortcut is called `@Enable` and the name of the technology. Only when Spring has an annotation with that name it ends in `Container`, as
 `@EnableKafkaContainer` does, see [decision 24](adr/0024-kafka-and-its-name.md).
 
+## Start times
+
+The workflow "Start times" measures how long each container takes to start and to stop, with the library of `main` and with the one of the pull request, on
+the same machine. It runs when the code of the library changes and writes a table into its summary. It has no limit that a change could break, because the
+machines of GitHub are too uneven, so look at the table when a change touches how containers start. By hand, for the installed library:
+
+```bash
+mvn --file load-test/pom.xml test -Dtest=StartTimes   # writes load-test/target/start-times.txt: name, start and stop in milliseconds
+```
+
 ## Changing an image version
 
 Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does the first for you: it reads the enum and proposes

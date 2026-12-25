@@ -30,6 +30,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 24  | [Kafka runs from the native image, and its annotation has a longer name](0024-kafka-and-its-name.md)      |
 | 25  | [MySQL runs its long-term version, and the project brings the driver](0025-mysql-and-its-driver.md)       |
 | 26  | [NullAway checks null at compile time](0026-nullaway.md)                                                  |
+| 27  | [A container counts as started as soon as it is ready](0027-start-as-soon-as-ready.md)                  |
 
 ## Adding a record
 

@@ -7,7 +7,7 @@ on:
   pull_request:
     paths:
       - test-support-lib-containers/src/main/**
-      - load-test/src/test/java/io/github/mibrahimiti/loadtest/Start*.java
+      - load-test/src/test/java/io/github/mibrahimiti/loadtest/StartTimes.java
       - .github/workflows/start-times.yml
 
 permissions:
@@ -16,7 +16,7 @@ permissions:
 jobs:
   start-times:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
 
@@ -56,14 +56,4 @@ jobs:
             echo "| Containers | Start before | Start now | Stop before | Stop now |"
             echo "|---|---|---|---|---|"
             paste -d '|' before.txt load-test/target/start-times.txt | awk -F '|' '{ printf "| %s | %s | %s | %s | %s |\n", $1, $2, $5, $3, $6 }'
-          } | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: Compare settings of the containers
-        run: |
-          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartVariants
-          {
-            echo
-            echo "| Variant | Middle | All |"
-            echo "|---|---|---|"
-            cat load-test/target/start-variants.txt
           } | tee -a "$GITHUB_STEP_SUMMARY"

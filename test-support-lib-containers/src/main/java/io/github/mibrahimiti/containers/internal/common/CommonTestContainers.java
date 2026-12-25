@@ -29,7 +29,8 @@ public final class CommonTestContainers {
 
     return new ArtemisContainer(image)
         .withEnv("ANONYMOUS_LOGIN", "true")
-        .withStartupTimeout(Duration.ofMinutes(1));
+        // "Server is now active". Testcontainers waits for the web console, which starts after the broker has opened its ports
+        .waitingFor(Wait.forLogMessage(".*AMQ221007.*", 1).withStartupTimeout(Duration.ofMinutes(1)));
   }
 
   public static AwsEmulatorContainer awsEmulator(DockerImageName image) {
@@ -79,9 +80,12 @@ public final class CommonTestContainers {
     return redis(image);
   }
 
+  @SuppressWarnings("resource")
   public static WireMockContainer wiremock(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
-    return new WireMockContainer(image);
+    // WireMock answers a few requests and ends, so its JVM is set up for a quick start and not for a long life
+    return new WireMockContainer(image)
+        .withEnv("JAVA_OPTS", "-XX:TieredStopAtLevel=1 -XX:+UseSerialGC");
   }
 }
