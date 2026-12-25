@@ -35,6 +35,8 @@ Kiri was the faster one there. The consumer projects `plain-junit` and `spring-b
 | Both projects, fastest and slowest run | 59.9 to 61.3 s | 46.5 to 49.1 s |
 | An empty container, the middle of ten  | 238 ms         | 70 ms          |
 
+To measure it on your own computer, or to compare two other runtimes, see [Comparing container runtimes](../compare-runtimes/README.md).
+
 Measured on 25 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0)
 2, both with about 8 GB of memory. Another computer can give another result, and memory use was not measured.
 
