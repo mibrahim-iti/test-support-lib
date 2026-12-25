@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Set up Java and Maven
         uses: ./.github/actions/set-up-maven
@@ -48,24 +48,26 @@ jobs:
       - name: Test the rules for the next version
         run: release/test-next-version.sh
 
+      - name: Test how a bundle is signed
+        run: release/test-sign-bundle.sh
+
       - name: Test how the release on GitHub is made
         run: release/test-github-release.sh
 
       - name: Test the reminder for the token and the key
         run: release/test-expiry.sh
 
+  # Builds and tests. Plugins and tests of others run here, so this job has no secrets
   bundle:
     runs-on: ubuntu-latest
     timeout-minutes: 45
-    # The secrets are in this environment, so a trial and a pull request do not get them
-    environment: ${{ inputs.mode == 'release' && 'maven-central' || '' }}
     permissions:
       contents: read
       checks: read
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Check that main is released and that its build is green
         if: inputs.mode == 'release'
@@ -85,11 +87,11 @@ jobs:
           GPG_KEY_EXPIRES: ${{ vars.GPG_KEY_EXPIRES }}
         run: release/expiry.sh release
 
+      # Without the downloads of earlier builds, in a trial as well, so a trial shows what a release does
       - name: Set up Java and Maven
         uses: ./.github/actions/set-up-maven
         with:
           java-version: "25"
-          cache: library
 
       - name: Find the next version
         id: version
@@ -97,10 +99,44 @@ jobs:
           AT_LEAST: ${{ inputs.at-least || 'patch' }}
         run: |
           version=$(release/next-version.sh "$AT_LEAST")
+          release/set-version.sh "$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Version **$version**, ${{ inputs.mode == 'release' && 'a release' || 'a trial, nothing is sent' }}" >> "$GITHUB_STEP_SUMMARY"
-          release/set-version.sh "$version"
           git diff
+
+      # The whole build with all tests, so what is released is what was tested
+      - name: Build, test and pack
+        run: mvn --batch-mode --no-transfer-progress deploy --activate-profiles release
+
+      - name: Hand over the bundle
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: bundle-without-signatures
+          path: target/central-publishing/central-bundle.zip
+          if-no-files-found: error
+
+  # Signs and sends. Only this repository, gpg and curl run here, no Maven and nothing that Maven downloads
+  sign:
+    needs: bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The secrets are in this environment, so a trial and a pull request do not get them
+    environment: ${{ inputs.mode == 'release' && 'maven-central' || '' }}
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.bundle.outputs.version }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Check the version
+        run: release/require-version.sh "$VERSION"
+
+      - name: Take over the bundle
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: bundle-without-signatures
+          path: target/unsigned
 
       - name: Make a throwaway key
         if: inputs.mode != 'release'
@@ -112,24 +148,19 @@ jobs:
             echo END_OF_KEY
           } >> "$GITHUB_ENV"
 
-      # The whole build with all tests, so what is released is what was tested
-      - name: Build, test, sign and pack
+      - name: Sign and check the bundle
         env:
           MAVEN_GPG_KEY: ${{ inputs.mode == 'release' && secrets.GPG_PRIVATE_KEY || env.TRIAL_KEY }}
           MAVEN_GPG_PASSPHRASE: ${{ inputs.mode == 'release' && secrets.GPG_PASSPHRASE || 'trial' }}
-        run: mvn --batch-mode --no-transfer-progress deploy --activate-profiles release
-
-      - name: Check the bundle
-        env:
-          MAVEN_GPG_KEY: ${{ inputs.mode == 'release' && secrets.GPG_PRIVATE_KEY || env.TRIAL_KEY }}
-          MAVEN_GPG_PASSPHRASE: ${{ inputs.mode == 'release' && secrets.GPG_PASSPHRASE || 'trial' }}
-        run: release/check-bundle.sh "${{ steps.version.outputs.version }}" target/central-publishing/central-bundle.zip
+        run: |
+          release/sign-bundle.sh target/unsigned/central-bundle.zip target/central-bundle.zip
+          release/check-bundle.sh "$VERSION" target/central-bundle.zip
 
       - name: Keep the bundle
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: bundle-${{ steps.version.outputs.version }}
-          path: target/central-publishing/central-bundle.zip
+          name: bundle-${{ needs.bundle.outputs.version }}
+          path: target/central-bundle.zip
 
       - name: Send the bundle to Maven Central
         if: inputs.mode == 'release'
@@ -137,26 +168,22 @@ jobs:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
         run: |
-          release/upload.sh "${{ steps.version.outputs.version }}" target/central-publishing/central-bundle.zip
+          release/upload.sh "$VERSION" target/central-bundle.zip
           echo "Next: publish it on https://central.sonatype.com/publishing/deployments. The release on GitHub follows by itself" >> "$GITHUB_STEP_SUMMARY"
-
-      # The build installs the version it makes. In the Maven cache it would look like a version that was released
-      - name: Remove the library from the local Maven repository
-        if: always()
-        run: rm -rf ~/.m2/repository/io/github/mibrahim-iti
 
   # Waits for the button on Central, so there is no release and no tag for a version that is dropped there
   github-release:
     if: inputs.mode == 'release'
-    needs: bundle
+    needs: [bundle, sign]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Make the release on GitHub once the version is on Maven Central
         env:
           GH_TOKEN: ${{ github.token }}
-        run: release/github-release.sh "${{ needs.bundle.outputs.version }}"
+          VERSION: ${{ needs.bundle.outputs.version }}
+        run: release/github-release.sh "$VERSION"

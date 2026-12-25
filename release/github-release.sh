@@ -5,6 +5,7 @@
 set -euo pipefail
 
 version="$1"
+"$(dirname "$0")/require-version.sh" "$version"
 pom="https://repo.maven.apache.org/maven2/io/github/mibrahim-iti/test-support-lib-containers/$version/test-support-lib-containers-$version.pom"
 
 on_central() {

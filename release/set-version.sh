@@ -3,6 +3,8 @@
 #   release/set-version.sh 1.2.3
 set -euo pipefail
 
+"$(dirname "$0")/require-version.sh" "$1"
+
 poms="pom.xml test-support-lib-containers/pom.xml"
 for pom in $poms; do
   # Only the version of the library ends in -SNAPSHOT

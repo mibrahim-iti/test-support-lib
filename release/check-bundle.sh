@@ -5,6 +5,7 @@
 set -euo pipefail
 
 version="$1"
+"$(dirname "$0")/require-version.sh" "$version"
 files=$(mktemp -d)
 unzip -q "$2" -d "$files"
 GNUPGHOME=$(mktemp -d)
