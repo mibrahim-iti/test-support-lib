@@ -1,6 +1,5 @@
 package io.github.mibrahimiti.containers.internal.services;
 
-import java.lang.annotation.Annotation;
 import java.lang.reflect.AnnotatedElement;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -8,8 +7,8 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Nested;
@@ -20,8 +19,6 @@ import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
-import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
-import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 
@@ -30,6 +27,9 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
  * they count as one {@link EnableTestContainers} that lists the container types of all of them.
  */
 public final class EnabledContainers {
+  // Every shortcut annotation has it. What an annotation of the project calls image can be something else
+  private static final String IMAGE = "image";
+  private static final String PACKAGE_OF_THE_ANNOTATIONS = EnableTestContainers.class.getPackageName();
   private static final String TEST_CLASS_OR_METHOD_REQUIRED = "testClassOrMethod must not be null";
   private static final String TEST_CLASS_REQUIRED = "testClass must not be null";
 
@@ -64,28 +64,33 @@ public final class EnabledContainers {
 
   /**
    * The images that the enabling annotations of the class or method name themselves, as in {@code @EnablePostgres(image = "postgres:15.10-alpine")}. A type
-   * without an image is left out.
+   * without an image is left out. The image of one AWS service counts for all of them, because one emulator serves them.
    *
-   * @throws IllegalStateException when an image has no version
+   * @throws IllegalStateException when an image has no version, or when two AWS services name different images
    */
   public static Map<ContainerType, ImageName> imagesOf(AnnotatedElement testClassOrMethod) {
     Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     Map<ContainerType, ImageName> images = new EnumMap<>(ContainerType.class);
-    addImage(images, ContainerType.MYSQL, EnableMySql.class, EnableMySql::image, testClassOrMethod);
-    addImage(images, ContainerType.POSTGRES, EnablePostgres.class, EnablePostgres::image, testClassOrMethod);
+    // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
+    nearestOf(testClassOrMethod).forEach(enabling -> imageOf(enabling).map(image -> imageName(image, testClassOrMethod))
+        .ifPresent(image -> Arrays.stream(enabling.synthesize().value()).forEach(type -> images.putIfAbsent(type, image))));
+    shareTheImageOfTheEmulator(images, typesOf(testClassOrMethod), testClassOrMethod);
     return images;
   }
 
   /**
    * The images named for the containers that run while the given class runs. For a {@code @Nested} class its own come first, then the ones of the classes
    * around it.
+   *
+   * @throws IllegalStateException when an image has no version, or when two AWS services name different images
    */
   public static Map<ContainerType, ImageName> imagesOfClassAndEnclosingClasses(Class<?> testClass) {
     Assert.notNull(testClass, TEST_CLASS_REQUIRED);
 
     Map<ContainerType, ImageName> images = imagesOf(testClass);
     enclosingClassesOfNested(testClass).forEach(enclosing -> imagesOf(enclosing).forEach(images::putIfAbsent));
+    shareTheImageOfTheEmulator(images, typesOfClassAndEnclosingClasses(testClass), testClass);
     return images;
   }
 
@@ -132,22 +137,12 @@ public final class EnabledContainers {
     return types;
   }
 
-  private static <A extends Annotation> void addImage(Map<ContainerType, ImageName> images, ContainerType containerType, Class<A> annotationType,
-      Function<A, String> imageOf, AnnotatedElement testClassOrMethod) {
-    // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
-    nearestOf(annotationType, testClassOrMethod)
-        .map(imageOf)
-        .filter(image -> !image.isEmpty())
-        .findFirst()
-        .ifPresent(image -> images.put(containerType, imageName(image, testClassOrMethod)));
-  }
-
   /**
    * Every enabling annotation at the nearest place that has one: the class or method itself, otherwise the nearest superclass, interface or overridden method.
    * An annotation further away is not added, so a subclass that declares its own containers replaces the ones of its superclass.
    */
   private static List<EnableTestContainers> annotationsOf(AnnotatedElement testClassOrMethod) {
-    return nearestOf(EnableTestContainers.class, testClassOrMethod).toList();
+    return nearestOf(testClassOrMethod).map(MergedAnnotation::synthesize).toList();
   }
 
   private static ImageName imageName(String image, AnnotatedElement testClassOrMethod) {
@@ -159,12 +154,32 @@ public final class EnabledContainers {
   }
 
   /**
-   * The annotations of the given type at the place that {@link #annotationsOf(AnnotatedElement)} describes.
+   * The image that the shortcut annotation around {@code @EnableTestContainers} names, such as {@code @EnableRedis(image = "redis:7.4.1")}. Empty without a
+   * shortcut annotation, because {@code @EnableTestContainers} can list several types.
    */
-  private static <A extends Annotation> Stream<A> nearestOf(Class<A> annotationType, AnnotatedElement testClassOrMethod) {
+  private static Optional<String> imageOf(MergedAnnotation<EnableTestContainers> enabling) {
+    return Optional.<MergedAnnotation<?>>ofNullable(enabling.getMetaSource())
+        .filter(shortcut -> shortcut.getType().getPackageName().startsWith(PACKAGE_OF_THE_ANNOTATIONS))
+        .flatMap(shortcut -> shortcut.getValue(IMAGE, String.class))
+        .filter(image -> !image.isEmpty());
+  }
+
+  /**
+   * The enabling annotations at the place that {@link #annotationsOf(AnnotatedElement)} describes. The ones on the class or method itself come first.
+   */
+  private static Stream<MergedAnnotation<EnableTestContainers>> nearestOf(AnnotatedElement testClassOrMethod) {
     MergedAnnotations annotations = MergedAnnotations.from(testClassOrMethod, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY);
     int nearest = annotations.stream(EnableTestContainers.class).mapToInt(MergedAnnotation::getAggregateIndex).min().orElse(0);
 
-    return annotations.stream(annotationType).filter(annotation -> annotation.getAggregateIndex() == nearest).map(MergedAnnotation::synthesize);
+    return annotations.stream(EnableTestContainers.class).filter(annotation -> annotation.getAggregateIndex() == nearest);
+  }
+
+  private static void shareTheImageOfTheEmulator(Map<ContainerType, ImageName> images, Set<ContainerType> types, AnnotatedElement testClassOrMethod) {
+    List<ImageName> emulators = images.entrySet().stream().filter(image -> image.getKey().isAwsService()).map(Map.Entry::getValue).distinct().toList();
+    if (emulators.size() > 1) {
+      throw new IllegalStateException("One emulator serves every AWS service, so %s cannot ask for %s and %s".formatted(
+          testClassOrMethod, emulators.get(0), emulators.get(1)));
+    }
+    emulators.forEach(emulator -> types.stream().filter(ContainerType::isAwsService).forEach(awsService -> images.put(awsService, emulator)));
   }
 }

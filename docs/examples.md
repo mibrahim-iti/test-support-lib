@@ -198,8 +198,19 @@ class OwnPostgresVersionTest {
 }
 ```
 
-It works the same with Spring, and in [an annotation of your own](#an-annotation-of-your-own). The file does it for the other containers as well, such as
-`redis: redis:7.4.1`; the names are in [Using the library](usage.md#other-image-versions).
+It works the same with Spring, and in [an annotation of your own](#an-annotation-of-your-own). Every container can do the same, in the
+file with `redis: redis:7.4.1` or for one test with `@EnableRedis(image = "redis:7.4.1")`. Version 2.0.0 has the element `image` for the two databases only. The
+names for the file are in [Using the library](usage.md#other-image-versions).
+
+The AWS services share one emulator, so the image of one annotation counts for all of them:
+
+```java
+@EnableS3
+@EnableSqs(image = "floci/floci:2.4.0")
+class OwnEmulatorVersionTest {
+  // S3 and SQS both run in floci/floci:2.4.0
+}
+```
 
 In the build: [`OwnPostgresVersionTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/OwnPostgresVersionTest.java) and
 [`ProjectPostgresVersionTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/ProjectPostgresVersionTest.java) without
@@ -208,7 +219,9 @@ Spring. With Spring, `spring-boot-jpa-app` sets it in
 [`OlderPostgresIntegrationTest`](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/example/consumer/jpa/OlderPostgresIntegrationTest.java)
 names another version and
 [`ProfilePostgresIntegrationTest`](../consumer-tests/spring-boot-jpa-app/src/test/java-boot-4.2/com/example/consumer/jpa/ProfilePostgresIntegrationTest.java)
-takes one from a profile. The settings for the other containers are not run by the build.
+takes one from a profile.
+[`OlderRedisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/OlderRedisIntegrationTest.java) names a Redis and
+[`OwnEmulatorVersionTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/OwnEmulatorVersionTest.java) an emulator.
 
 ## Several containers
 

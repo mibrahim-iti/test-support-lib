@@ -20,4 +20,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.VALKEY})
 public @interface EnableValkey {
+  /**
+   * The image with its version, such as {@code valkey/valkey:8.1.1}. It wins over the setting {@code test-support-lib.images.valkey}, which counts for the
+   * whole project. Without either, the version of the library runs.
+   */
+  String image() default "";
 }

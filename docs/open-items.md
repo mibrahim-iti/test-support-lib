@@ -37,7 +37,6 @@ cannot be stopped.
 ## For services that use the library
 
 - A service cannot add environment variables or a container type of its own without changing the library.
-- Only `@EnablePostgres` and `@EnableMySql` can name an image for one test. The other containers take theirs from the setting of the project.
 - A test class cannot use PostgreSQL and MySQL together, because both are announced as the one data source of the application. An application with two databases
   would need names of its own for the second one.
 - With kept containers, test classes that alternate between two versions of an image restart the container each time. Keeping one per version would avoid that.

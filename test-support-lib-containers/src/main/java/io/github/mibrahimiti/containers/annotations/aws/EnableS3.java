@@ -20,4 +20,9 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 @Documented
 @EnableTestContainers({ContainerType.S3})
 public @interface EnableS3 {
+  /**
+   * The image of the emulator with its version, such as {@code floci/floci:2.4.0}. It wins over the setting {@code test-support-lib.images.aws-emulator}, which
+   * counts for the whole project. One emulator serves every AWS service of a test, so naming the image once is enough, and two different ones are refused.
+   */
+  String image() default "";
 }

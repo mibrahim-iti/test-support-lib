@@ -14,10 +14,17 @@ import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+import io.github.mibrahimiti.containers.annotations.aws.EnableKms;
+import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
+import io.github.mibrahimiti.containers.annotations.aws.EnableSqs;
+import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
+import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
+import io.github.mibrahimiti.containers.annotations.messaging.EnableKafkaContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
@@ -32,7 +39,12 @@ class OwnImageIntegrationTest {
   private static final String SETTING = "test-support-lib.images.postgres";
 
   private static void assertPostgresRuns(String image) {
-    assertTrue(ContainerRegistry.getPostgres().getDockerImageName().endsWith(image), ContainerRegistry.getPostgres().getDockerImageName());
+    assertRuns(image, ContainerRegistry.getPostgres());
+  }
+
+  private static void assertRuns(String image, GenericContainer<?> container) {
+    assertTrue(container.isRunning());
+    assertTrue(container.getDockerImageName().endsWith(image), container.getDockerImageName());
   }
 
   @Test
@@ -71,6 +83,16 @@ class OwnImageIntegrationTest {
   }
 
   @Test
+  void shouldRejectAnotherImageForTheEmulatorInUse() {
+    DockerContainersManager.init(ManyImages.class);
+
+    IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> DockerContainersManager.init(NewerEmulator.class));
+
+    assertTrue(failure.getMessage().contains("floci/floci:2.4.0"), failure.getMessage());
+    assertFalse(ContainerRegistry.isEnabled(ContainerType.KMS));
+  }
+
+  @Test
   void shouldReplaceAKeptContainerThatRunsAnotherImage() {
     DockerContainersManager.init(Older.class);
     PostgreSQLContainer older = ContainerRegistry.getPostgres();
@@ -95,16 +117,26 @@ class OwnImageIntegrationTest {
 
     DockerContainersManager.init(EnumSet.of(ContainerType.ARTEMIS));
 
-    assertTrue(ContainerRegistry.getArtemis().isRunning());
-    assertTrue(ContainerRegistry.getArtemis().getDockerImageName().endsWith("activemq-artemis:2.44.0"), ContainerRegistry.getArtemis().getDockerImageName());
+    assertRuns("activemq-artemis:2.44.0", ContainerRegistry.getArtemis());
   }
 
   @Test
   void shouldRunAnotherVersionOfMySql() {
     DockerContainersManager.init(OlderMySql.class);
 
-    assertTrue(ContainerRegistry.getMySql().isRunning());
-    assertTrue(ContainerRegistry.getMySql().getDockerImageName().endsWith("mysql:8.4.13"), ContainerRegistry.getMySql().getDockerImageName());
+    assertRuns("mysql:8.4.13", ContainerRegistry.getMySql());
+  }
+
+  @Test
+  void shouldRunTheImagesOfTheAnnotations() {
+    DockerContainersManager.init(ManyImages.class);
+
+    assertRuns("apache/kafka:4.3.2", ContainerRegistry.getKafka());
+    assertRuns("redis:7.4.1", ContainerRegistry.getRedis());
+    assertRuns("wiremock/wiremock:3.13.2", ContainerRegistry.getWireMock());
+    // The annotation of S3 names no image, and the emulator is the same one
+    assertRuns("floci/floci:2.4.0", ContainerRegistry.getS3());
+    assertSame(ContainerRegistry.getS3(), ContainerRegistry.getSqs());
   }
 
   @Test
@@ -125,6 +157,18 @@ class OwnImageIntegrationTest {
     System.clearProperty(ARTEMIS_SETTING);
     System.clearProperty(SETTING);
     RunningContainers.stopAll();
+  }
+
+  @EnableKafkaContainer(image = "apache/kafka:4.3.2")
+  @EnableRedis(image = "redis:7.4.1")
+  @EnableS3
+  @EnableSqs(image = "floci/floci:2.4.0")
+  @EnableWireMock(image = "wiremock/wiremock:3.13.2")
+  static class ManyImages {
+  }
+
+  @EnableKms(image = "floci/floci:2.7.0")
+  static class NewerEmulator {
   }
 
   @EnableMySql(image = "mysql:8.4.13")

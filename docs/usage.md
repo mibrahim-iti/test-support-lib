@@ -400,8 +400,12 @@ A test is worth more when it runs against the version that production runs. A pr
       postgres: postgres:15.10-alpine
   ```
 
-- **For one test class or test method**, on the annotation. The databases have this so far:
-  `@EnablePostgres(image = "postgres:17.5-alpine")` and `@EnableMySql(image = "mysql:8.4.13")`.
+- **For one test class or test method**, on the shortcut annotation: `@EnablePostgres(image = "postgres:17.5-alpine")` or `@EnableRedis(image = "redis:7.4.1")`.
+  Every shortcut annotation has it after version 2.0.0; in 2.0.0 only the two databases do. `@EnableTestContainers` lists several types and has no image, but a
+  shortcut annotation can stand next to it.
+
+For a single run, a system property does it: `mvn verify -Dtest-support-lib.images.postgres=postgres:17.5-alpine`. That way a build can run the same tests
+against several versions.
 
 The file of a profile works as well. `application-test.yaml` counts when a test runs with the profile `test`, wherever that comes from:
 
@@ -435,6 +439,8 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   the image of Confluent starts in another way. For `mysql` it does not mean MariaDB. For `artemis`, versions up to 2.44.0 are in the image
   `apache/activemq-artemis` and newer ones in `apache/artemis`; both work.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
+- One emulator serves every AWS service. `@EnableSqs(image = "floci/floci:2.4.0")` next to `@EnableS3` runs that version for both, and two different ones fail
+  the test.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
 
