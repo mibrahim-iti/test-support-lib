@@ -10,11 +10,12 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
    with `at-least`.
 3. Run it again with the mode `release`. The job `bundle` builds and tests the library, and the job `sign` signs it and sends it to Maven Central, which
    checks it and holds it.
-4. Publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published version can never be changed or
-   removed.**
+4. When it is "Validated", publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published
+   version can never be changed or removed.**
 5. The workflow waits up to five and a half hours for the version to appear on Maven Central. Then it makes the
    [release on GitHub](https://github.com/mibrahim-iti/test-support-lib/releases) and its tag by itself. If the version appears later, re-run the job
-   `github-release`. If you dropped the version on Central, cancel the run. The notes list every pull request; you can shorten them afterwards.
+   `github-release`. If you dropped the version on Central, cancel the run. The notes list every pull request; write above them what a user has to know, with
+   a link to "Upgrading from" in the usage guide. The title and the notes can still be changed, the tag and the files cannot.
 6. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
    library from Maven Central.
 7. The documents say which version a feature comes with, and that it "is not released yet". Find these sentences with
