@@ -94,13 +94,13 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 
 | Container type    | Shortcut annotation     | Image                            |
 |-------------------|-------------------------|----------------------------------|
-| `POSTGRES`        | `@EnablePostgres`       | `postgres:18.3-alpine`           |
+| `POSTGRES`        | `@EnablePostgres`       | `postgres:18.7-alpine`           |
 | `MYSQL`           | `@EnableMySql`          | `mysql:9.7.4`                    |
-| `REDIS`           | `@EnableRedis`          | `redis:8.12.0`                   |
-| `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.2`            |
+| `REDIS`           | `@EnableRedis`          | `redis:8.12.2`                   |
+| `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.5`            |
 | `ARTEMIS`         | `@EnableArtemis`        | `apache/artemis:2.58.0`          |
 | `KAFKA`           | `@EnableKafkaContainer` | `apache/kafka-native:4.4.0`      |
-| `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.2`       |
+| `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.3`       |
 | `DYNAMODB`        | `@EnableDynamoDb`       | `floci/floci:2.4.0`              |
 | `SQS`             | `@EnableSqs`            | `floci/floci:2.4.0`              |
 | `S3`              | `@EnableS3`             | `floci/floci:2.4.0`              |

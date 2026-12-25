@@ -16,11 +16,11 @@ public enum ContainerImage {
   AWS_EMULATOR("floci/floci", "2.4.0"),
   KAFKA("apache/kafka-native", "4.4.0"),
   MYSQL("mysql", "9.7.4"),
-  POSTGRES("postgres", "18.3-alpine"),
-  REDIS("redis", "8.12.0"),
-  VALKEY("valkey/valkey", "9.1.2"),
+  POSTGRES("postgres", "18.7-alpine"),
+  REDIS("redis", "8.12.2"),
+  VALKEY("valkey/valkey", "9.1.5"),
   // Not the alpine variant: it exists for amd64 only and does not start on arm64, which is what Apple Silicon needs
-  WIREMOCK("wiremock/wiremock", "3.13.2");
+  WIREMOCK("wiremock/wiremock", "3.13.3");
 
   private final String repository;
   private final String tag;
