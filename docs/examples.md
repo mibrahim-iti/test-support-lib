@@ -495,6 +495,30 @@ class ArtemisIntegrationTest {
 
 In the build: [`ArtemisIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/ArtemisIntegrationTest.java).
 
+A test with a real broker can also show what a mock cannot: which messages come back when a service dies. This one reads messages in a transacted session in a
+second JVM, kills that JVM before the commit, and reads the same messages again:
+
+```java
+@Test
+void shouldDeliverTheMessagesAgainWhenTheServiceDiesBeforeTheCommit() throws IOException, InterruptedException, JMSException {
+  MESSAGES.forEach(message -> jmsTemplate.convertAndSend("crash", message));
+
+  Process archiver = startArchiver("crash");
+  try (BufferedReader output = archiver.inputReader()) {
+    assertTrue(output.lines().anyMatch(ArchiverThatDies.BATCH_IS_READ::equals), "The archiver did not read the messages");
+  } finally {
+    archiver.destroyForcibly().waitFor();
+  }
+
+  assertEquals(MESSAGES, readAndCommit("crash"));
+}
+```
+
+Artemis waits for a silent client before it gives the messages to another one, by default for one minute. The test sets `connectionTTL` to five seconds.
+
+In the build:
+[`MessagesSurviveACrashIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/MessagesSurviveACrashIntegrationTest.java).
+
 ## Kafka
 
 `@EnableKafkaContainer` needs version 2.0.0 or newer. The library sets `spring.kafka.bootstrap-servers`, so the template and the listeners of the
