@@ -6,8 +6,9 @@ set -euo pipefail
 
 scanner="${OSV_SCANNER:-osv-scanner}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-result=$(mktemp)
-trap 'rm -f "$result"' EXIT
+work=$(mktemp -d)
+result="$work/result.json"
+trap 'rm -rf "$work"' EXIT
 
 say() { printf '%s\n' "$@" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 
@@ -19,7 +20,9 @@ scan() {
 }
 
 dependencies() {
-  scan source --lockfile "$1"
+  # An optional dependency, such as the Spring part, does not come with the library: a project that needs it has its own version
+  jq 'if .components == [] then error("The list is empty") else .components |= map(select(.scope != "optional")) end' "$1" > "$work/library.cdx.json"
+  scan source --lockfile "$work/library.cdx.json"
   say "## Dependencies of the library" ""
   if [ "$(jq '[.results[]?.packages[]?.groups[]?] | length' "$result")" = 0 ]; then say "Nothing known."; return; fi
   say "| Package | Version | Vulnerability | Severity | Fixed in |" "|---|---|---|---|---|"

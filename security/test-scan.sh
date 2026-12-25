@@ -11,10 +11,17 @@ export WORK="$work" OSV_SCANNER="$work/scanner" GITHUB_STEP_SUMMARY="$work/summa
 cat > "$work/scanner" << 'END'
 #!/usr/bin/env bash
 echo "$*" >> "$WORK/calls"
-while [ $# -gt 0 ]; do if [ "$1" = --output-file ]; then cp "$WORK/answer" "$2"; fi; shift; done
+while [ $# -gt 0 ]; do
+  if [ "$1" = --output-file ]; then cp "$WORK/answer" "$2"; fi
+  if [ "$1" = --lockfile ]; then cp "$2" "$WORK/asked"; fi
+  shift
+done
 exit "$(cat "$WORK/status")"
 END
 chmod +x "$work/scanner"
+list="$work/library.cdx.json"
+echo '{"components": [{"name": "client", "scope": "required"}, {"name": "spring-beans", "scope": "optional"}, {"name": "old"}]}' > "$list"
+echo '{"components": []}' > "$work/empty.cdx.json"
 cat > "$work/found" << 'END'
 {"results": [{"source": {"path": "library.cdx.json", "type": "sbom"}, "packages": [
   {"package": {"name": "org.example:client", "version": "1.0.0", "ecosystem": "Maven"},
@@ -34,21 +41,24 @@ run() {
 fail() { echo "FAILED: $1"; cat "$work/log"; exit 1; }
 
 echo '{"results": []}' > "$work/answer"
-run 0 dependencies library.cdx.json || fail "nothing found is a success"
+run 0 dependencies "$list" || fail "nothing found is a success"
 grep -q "Nothing known" "$work/summary" || fail "the summary says that nothing is known"
+[ "$(jq --raw-output '[.components[].name] | join(" ")' "$work/asked")" = "client old" ] || fail "an optional dependency is left out, and nothing else"
+if run 0 dependencies "$work/empty.cdx.json"; then fail "an empty list is an error"; fi
+if run 0 dependencies "$work/missing.cdx.json"; then fail "a missing list is an error"; fi
 run 0 images || fail "images without vulnerabilities are a success"
 [ "$(wc -l < "$work/calls")" -ge 8 ] || fail "every image of the library is scanned"
 grep -q "| postgres:.* | 0 | 0 | 0 |" "$work/summary" || fail "an image without vulnerabilities has zeros"
 
 cp "$work/found" "$work/answer"
-if run 1 dependencies library.cdx.json; then fail "a vulnerable dependency is an error"; fi
+if run 1 dependencies "$list"; then fail "a vulnerable dependency is an error"; fi
 grep -qF "| org.example:client | 1.0.0 | CVE-2026-1, GHSA-aaaa | 9.8 | 1.0.1 |" "$work/summary" || fail "the table names the version with the fix"
 grep -qF "| org.example:client | 1.0.0 | GHSA-bbbb | 7.5 |  |" "$work/summary" || fail "the fix of another package is not named"
 run 1 images || fail "a vulnerable image is reported and is no error"
 grep -q "| postgres:.* | 3 | 1 | 1 |" "$work/summary" || fail "the vulnerabilities of an image are counted by severity"
 
 for status in 127 128; do
-  if run "$status" dependencies library.cdx.json; then fail "a scanner that ends with $status is an error"; fi
+  if run "$status" dependencies "$list"; then fail "a scanner that ends with $status is an error"; fi
   if run "$status" images; then fail "a scanner that ends with $status is an error for images"; fi
 done
 if run 0; then fail "a call without an argument is an error"; fi

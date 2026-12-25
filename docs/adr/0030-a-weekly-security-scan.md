@@ -14,6 +14,7 @@ vulnerable WireMock and old images by hand.
 - The workflow "Security scan" runs every Monday, by hand, and on a pull request that changes the poms or the scan.
 - It asks for vulnerabilities in what a user of the library gets, with the versions that Maven chooses. When it finds one, the run fails, and GitHub sends an
   e-mail.
+- Optional dependencies are left out. The Spring part of the library is one: a project with Spring has its own version, and a project without gets none.
 - For the images it only writes a table. Their systems always have some vulnerabilities, most of them out of reach of a test, and Renovate proposes newer
   versions anyway.
 - [OSV-Scanner](https://github.com/google/osv-scanner) does the search. Its licence is Apache 2.0, it needs no account, and Go builds it from the source and
