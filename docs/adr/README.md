@@ -35,6 +35,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 29  | [The build of a release has no secrets](0029-the-build-of-a-release-has-no-secrets.md)                    |
 | 30  | [A scan looks for known vulnerabilities every week](0030-a-weekly-security-scan.md)                       |
 | 31  | [Every shortcut annotation can name an image](0031-every-annotation-can-name-an-image.md)                 |
+| 32  | [Kept containers keep the AWS credentials](0032-kept-containers-keep-the-aws-credentials.md)              |
 
 ## Adding a record
 

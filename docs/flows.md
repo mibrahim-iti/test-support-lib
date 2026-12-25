@@ -96,8 +96,9 @@ The library reads these files itself, because the containers start before Spring
 
 With `test-support-lib.keep-containers=true` the last two steps change: `DockerContainersManager.endUse()` does not stop the containers.
 `LibrarySettings` finds the setting in a system property, in the `Environment` of a Spring test class or in a file of the library. It empties the
-WireMock container, marks every container as not in use and puts the system properties back. `init()` of the next test class finds a kept container
-through `RunningContainers.findRunning()` and sets its properties again. The Spring listener then does not discard the application context; it
+WireMock container, marks every container as not in use and puts the system properties back, except the AWS credentials and region, see
+[decision 32](adr/0032-kept-containers-keep-the-aws-credentials.md). `init()` of the next test class finds a kept container through
+`RunningContainers.findRunning()` and sets its properties again. The Spring listener then does not discard the application context; it
 remembers the test class in `KeptApplicationContexts`.
 
 For a class with `@FreshContainers`, `init()` first replaces the kept containers of the types the class asks for: `KeptApplicationContexts.discard()`

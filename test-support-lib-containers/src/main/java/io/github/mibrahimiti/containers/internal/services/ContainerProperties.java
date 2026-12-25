@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -23,6 +24,10 @@ import io.github.mibrahimiti.containers.registry.ContainerRegistry;
  */
 public final class ContainerProperties {
   private static final int ARTEMIS_PORT = 61616;
+  private static final String AWS_ACCESS_KEY = "aws.accessKeyId";
+  private static final String AWS_REGION = "aws.region";
+  private static final String AWS_SECRET_KEY = "aws.secretAccessKey";
+  private static final String AWS_SECRET_KEY_OF_VERSION_1 = "aws.secretKey";
   // The number of the database in a URL such as redis://user:password@server:6379/2
   private static final Pattern REDIS_DATABASE = Pattern.compile("[^/]+//[^/]+(/\\d+)");
   private static final int REDIS_PORT = 6379;
@@ -30,6 +35,14 @@ public final class ContainerProperties {
 
   private ContainerProperties() {
     throw new IllegalStateException("You must not instantiate that class");
+  }
+
+  /**
+   * The system properties that a client reads again while it works, and not only when the application starts. An AWS client looks for its credentials with
+   * every request, so an application that outlives its test class still needs them. They hold no address, only the test values of the emulator.
+   */
+  public static Set<String> namesThatClientsReadLater() {
+    return Set.of(AWS_ACCESS_KEY, AWS_REGION, AWS_SECRET_KEY, AWS_SECRET_KEY_OF_VERSION_1);
   }
 
   /**
@@ -105,10 +118,10 @@ public final class ContainerProperties {
     properties.put("spring.cloud.aws.credentials.secret-key", container.getSecretKey());
     properties.put("spring.cloud.aws.region.static", container.getRegion());
     // An AWS client that is built without Spring Cloud AWS reads these: version 2 of the AWS SDK the secret access key, version 1 the secret key
-    properties.put("aws.accessKeyId", container.getAccessKey());
-    properties.put("aws.secretAccessKey", container.getSecretKey());
-    properties.put("aws.secretKey", container.getSecretKey());
-    properties.put("aws.region", container.getRegion());
+    properties.put(AWS_ACCESS_KEY, container.getAccessKey());
+    properties.put(AWS_SECRET_KEY, container.getSecretKey());
+    properties.put(AWS_SECRET_KEY_OF_VERSION_1, container.getSecretKey());
+    properties.put(AWS_REGION, container.getRegion());
   }
 
   private static void addDatabase(Map<String, String> properties, JdbcDatabaseContainer<?> container) {

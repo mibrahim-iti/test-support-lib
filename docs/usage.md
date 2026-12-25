@@ -348,6 +348,9 @@ With the setting:
 - Spring test classes with the same containers and the same configuration share one application context, the way Spring test classes without
   containers do.
 - A class still sees only what it asked for: `ContainerRegistry` and the properties cover the containers of the current class, not everything that runs.
+- The AWS credentials and the region of the tests stay as system properties until the JVM exits, also for later classes without an AWS service. An application
+  that still runs needs them, because an AWS client looks for its credentials with every request. In version 2.1.0 and older they went when a class ended, so
+  such a client failed with "Unable to load credentials".
 - The WireMock container is emptied when a class ends: its stubs and its recorded requests.
 
 What the tests of the service have to take care of:

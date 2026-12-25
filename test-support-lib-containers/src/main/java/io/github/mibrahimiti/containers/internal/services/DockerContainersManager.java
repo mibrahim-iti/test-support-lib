@@ -168,7 +168,7 @@ public final class DockerContainersManager {
         WireMockStubManager.reset();
       } finally {
         // Also when the WireMock container does not answer: the next test class must not find the containers of this one in use
-        RunningContainers.endUse();
+        RunningContainers.endUse(ContainerProperties.namesThatClientsReadLater());
       }
       if (contradictsAnEarlierClass) {
         throw new IllegalStateException(MIXED_SETTINGS);

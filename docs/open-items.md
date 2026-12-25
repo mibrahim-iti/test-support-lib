@@ -16,11 +16,6 @@ cannot be stopped.
 | An interrupt while containers start is only reported after every start has ended                                                 | Verified |
 | A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account       | Verified |
 
-## Security
-
-- Suspected: with kept containers the AWS credentials of the tests are taken away between two classes, while the application of the first one can still run.
-  A client that it builds only then would look for real credentials.
-
 ## Performance
 
 - By default containers stop and the Spring context is rebuilt after every test class. `test-support-lib.keep-containers=true` removes both; it is opt-in
@@ -53,6 +48,13 @@ cannot be stopped.
   property names in the two AWS guides differ and were not tried.
 - The emulator does not enforce IAM. An opt-in for AWS Emulator, which does, was considered and not built.
 - The emulator ran on amd64 and arm64 with version 2.7.0. Newer versions arrive through Renovate and are not merged automatically.
+
+## Ideas
+
+- Emulators for Azure and Google Cloud. The makers of Floci have one for each, `floci-az` and `floci-gcp`, under the same licence. Each would need container
+  types, properties and tests of its own.
+- Another container runtime than Docker, such as [Kiri](https://github.com/libracoder/kiri). It speaks the API of Docker, so the library may work with it as it
+  is. Nobody has tried that yet.
 
 ## Build
 

@@ -35,13 +35,17 @@ public final class RunningContainers {
   /**
    * Ends the use of every container without stopping it. No container is enabled afterwards; {@link #findRunning(ContainerType)} still finds them, and
    * {@link #stopAll()} stops them.
+   *
+   * @param propertiesToKeep the system properties that an application of the ended test class still needs. They stay until {@link #stopAll()}
    */
-  public static void endUse() {
+  public static void endUse(Set<String> propertiesToKeep) {
+    Assert.notNull(propertiesToKeep, "propertiesToKeep must not be null");
+
     keptAfterUse.set(true);
     enabled.clear();
     WireMockStubRegistry.clear();
     // The next test class gets the properties of the containers it asks for, not of everything that still runs
-    SystemPropertyRegistry.restore();
+    SystemPropertyRegistry.restoreExcept(propertiesToKeep);
   }
 
   /**
@@ -72,7 +76,7 @@ public final class RunningContainers {
   }
 
   /**
-   * Whether an earlier test class has ended with {@link #endUse()}, so its containers may still run and a Spring context may still hold their addresses.
+   * Whether an earlier test class has ended with {@link #endUse(Set)}, so its containers may still run and a Spring context may still hold their addresses.
    */
   public static boolean holdsKeptContainers() {
     return keptAfterUse.get();
@@ -85,7 +89,7 @@ public final class RunningContainers {
   }
 
   /**
-   * The given types whose container was kept after {@link #endUse()}, together with every other type that the same container serves: the AWS emulator
+   * The given types whose container was kept after {@link #endUse(Set)}, together with every other type that the same container serves: the AWS emulator
    * serves several, and it counts for an AWS service that no test class has used yet. A container that a test class uses at the moment, for any of its
    * types, is left out.
    */
@@ -131,7 +135,7 @@ public final class RunningContainers {
   }
 
   /**
-   * Stops every container and forgets it, including the ones that were kept after {@link #endUse()}. A container that cannot be stopped does not keep the
+   * Stops every container and forgets it, including the ones that were kept after {@link #endUse(Set)}. A container that cannot be stopped does not keep the
    * others running: all of them are stopped and forgotten first.
    *
    * @throws IllegalStateException when a container could not be stopped

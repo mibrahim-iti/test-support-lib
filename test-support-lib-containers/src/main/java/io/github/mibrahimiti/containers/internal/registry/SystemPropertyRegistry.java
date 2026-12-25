@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.registry;
 
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
@@ -22,14 +23,26 @@ public final class SystemPropertyRegistry {
    * Puts every property back to the value it had before it was first set here, and removes the ones that did not exist.
    */
   public static void restore() {
+    restoreExcept(Set.of());
+  }
+
+  /**
+   * The same as {@link #restore()} for every property but the given ones. These stay as they are until a later call puts them back as well.
+   */
+  public static void restoreExcept(Set<String> namesToKeep) {
+    Assert.notNull(namesToKeep, "namesToKeep must not be null");
+
     previousValues.forEach((name, previousValue) -> {
+      if (namesToKeep.contains(name)) {
+        return;
+      }
       if (previousValue.isPresent()) {
         System.setProperty(name, previousValue.get());
       } else {
         System.clearProperty(name);
       }
+      previousValues.remove(name);
     });
-    previousValues.clear();
   }
 
   public static void set(Map<String, String> properties) {
