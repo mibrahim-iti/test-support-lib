@@ -49,6 +49,13 @@ cannot be stopped.
 - The emulator does not enforce IAM. An opt-in for AWS Emulator, which does, was considered and not built.
 - The emulator ran on amd64 and arm64 with version 2.7.0. Newer versions arrive through Renovate and are not merged automatically.
 
+## Ideas
+
+- Emulators for Azure and Google Cloud. The makers of Floci have one for each, `floci-az` and `floci-gcp`, under the same licence. Each would need container
+  types, properties and tests of its own.
+- Another container runtime than Docker, such as [Kiri](https://github.com/libracoder/kiri). It speaks the API of Docker, so the library may work with it as it
+  is. Nobody has tried that yet.
+
 ## Build
 
 - No test covers a container that fails to start.
