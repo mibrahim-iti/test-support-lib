@@ -36,6 +36,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 30  | [A scan looks for known vulnerabilities every week](0030-a-weekly-security-scan.md)                       |
 | 31  | [Every shortcut annotation can name an image](0031-every-annotation-can-name-an-image.md)                 |
 | 32  | [Kept containers keep the AWS credentials](0032-kept-containers-keep-the-aws-credentials.md)              |
+| 33  | [A container has to answer at its own address](0033-a-container-answers-at-its-own-address.md)            |
 
 ## Adding a record
 
