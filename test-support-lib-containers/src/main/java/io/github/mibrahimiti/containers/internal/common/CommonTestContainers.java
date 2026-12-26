@@ -63,7 +63,7 @@ public final class CommonTestContainers {
   public static MySQLContainer mysql(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
-    return new MySQLContainer(image);
+    return new GreetedMySqlContainer(image);
   }
 
   public static PostgreSQLContainer postgres(DockerImageName image) {

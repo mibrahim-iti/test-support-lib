@@ -112,8 +112,9 @@ Everything above, with the shortcut annotation in the package of its kind, such 
 1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64, under the name of its container type. The setting
    `test-support-lib.images.<name>` follows from it; add it to the table in `docs/usage.md`.
 2. `internal/common/CommonTestContainers`: how the container is created.
-3. `internal/common/ServiceCheck`: what a client says first and how the service answers, unless the container only counts as started after a real request, as
-   MySQL and WireMock do. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md).
+3. `internal/common/ServiceCheck`: what a client says first and how the service answers. A container that only counts as started after a real request, as
+   WireMock does, has to notice another program while it waits: with `HealthEndpoint` when it speaks HTTP. See
+   [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and [decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
 4. `internal/services/DockerContainersManager`: its entry in `NEW_CONTAINERS`.
 5. `internal/services/ContainerProperties`: the properties of the container. When another type sets the same ones, both belong to a group in
    `TYPES_WITH_THE_SAME_PROPERTIES` of `DockerContainersManager`, and in `fits` and `sharesItsProperty` of the load test.

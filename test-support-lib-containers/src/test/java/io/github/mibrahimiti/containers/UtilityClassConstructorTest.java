@@ -17,6 +17,7 @@ class UtilityClassConstructorTest {
   @ValueSource(strings = {
       "io.github.mibrahimiti.containers.internal.common.ContainerStarter",
       "io.github.mibrahimiti.containers.internal.common.HealthEndpoint",
+      "io.github.mibrahimiti.containers.internal.common.MySqlGreeting",
       "io.github.mibrahimiti.containers.internal.common.ParallelRunner",
       "io.github.mibrahimiti.containers.internal.common.ServiceCheck",
       "io.github.mibrahimiti.containers.internal.customizers.TestContainersPropertyBuilder",

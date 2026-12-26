@@ -55,8 +55,10 @@ addresses. This shows which program listens there:
 lsof -nP -iTCP:63139 -sTCP:LISTEN
 ```
 
-It covers Artemis, Kafka, PostgreSQL, Redis and Valkey. For the others the start waits until it runs out of time; run the tests again then. See
-[decision 33](adr/0033-a-container-answers-at-its-own-address.md).
+Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. MySQL, WireMock and the AWS emulator follow with version 2.1.3, which is not released yet;
+until then their start waits until it runs out of time, and running the tests again helps. The log shows an error of Testcontainers for the first start of these
+three, also when the next one works. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and
+[decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
 
 ## Adding the dependency
 

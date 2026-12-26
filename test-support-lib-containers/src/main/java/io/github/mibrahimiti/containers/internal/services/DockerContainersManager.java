@@ -234,7 +234,7 @@ public final class DockerContainersManager {
     }
 
     // Every AWS service has the same image, the one of the emulator
-    AwsEmulatorContainer container = runningOrNewAwsEmulator(awsServices.get(0).getValue());
+    AwsEmulatorContainer container = runningOrNewAwsEmulator(awsServices.get(0).getKey(), awsServices.get(0).getValue());
     awsServices.forEach(awsService -> register(awsService.getKey(), container));
   }
 
@@ -257,7 +257,7 @@ public final class DockerContainersManager {
    * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well, also when it was kept from an
    * earlier test class.
    */
-  private static AwsEmulatorContainer runningOrNewAwsEmulator(DockerImageName image) {
+  private static AwsEmulatorContainer runningOrNewAwsEmulator(ContainerType containerType, DockerImageName image) {
     return Arrays.stream(ContainerType.values())
         .filter(ContainerType::isAwsService)
         .flatMap(awsService -> RunningContainers.findRunning(awsService).stream())
@@ -266,9 +266,7 @@ public final class DockerContainersManager {
         .findFirst()
         .orElseGet(() -> {
           startedImages.put(ContainerImage.AWS_EMULATOR, image);
-          AwsEmulatorContainer container = CommonTestContainers.awsEmulator(image);
-          container.start();
-          return container;
+          return ContainerStarter.start(containerType, CommonTestContainers.awsEmulator(image));
         });
   }
 

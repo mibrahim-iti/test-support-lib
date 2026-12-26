@@ -1,12 +1,12 @@
 package io.github.mibrahimiti.containers;
 
-import static java.nio.charset.StandardCharsets.ISO_8859_1;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -14,17 +14,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.net.InetAddress;
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.common.AddressTakenException;
 import io.github.mibrahimiti.containers.internal.common.ContainerStarter;
 import io.github.mibrahimiti.containers.internal.common.ServiceCheck;
 
@@ -36,7 +34,7 @@ class ServiceCheckTest {
   private static final String HTTP_ANSWER = "HTTP/1.1 400 Bad Request\r\n\r\n";
   private static final String REDIS_ANSWER = "+PONG\r\n";
 
-  private static GenericContainer<?> containerAt(Program first, Program... others) {
+  private static GenericContainer<?> containerAt(FakeProgram first, FakeProgram... others) {
     GenericContainer<?> container = mock(GenericContainer.class);
     Integer[] otherPorts = new Integer[others.length];
     for (int index = 0; index < others.length; index++) {
@@ -50,15 +48,15 @@ class ServiceCheckTest {
 
   @Test
   void shouldAskAgainWhenTheConnectionIsClosedAtFirst() throws IOException {
-    try (Program slowRedis = new Program("", REDIS_ANSWER)) {
+    try (FakeProgram slowRedis = new FakeProgram("", REDIS_ANSWER)) {
       assertTrue(ServiceCheck.answers(ContainerType.REDIS, containerAt(slowRedis), 10_000));
       assertEquals(2, slowRedis.connections());
     }
   }
 
   @Test
-  void shouldGiveUpWhenAnotherProgramAnswersEveryTime() throws IOException {
-    try (Program ide = new Program(HTTP_ANSWER)) {
+  void shouldGiveUpWhenAnotherFakeProgramAnswersEveryTime() throws IOException {
+    try (FakeProgram ide = new FakeProgram(HTTP_ANSWER)) {
       GenericContainer<?> container = containerAt(ide);
 
       IllegalStateException failure = assertThrowsExactly(IllegalStateException.class, () -> ContainerStarter.start(ContainerType.POSTGRES, container));
@@ -71,7 +69,7 @@ class ServiceCheckTest {
 
   @Test
   void shouldNotAcceptAnAddressWhereNothingAnswers() throws IOException {
-    try (Program closing = new Program("")) {
+    try (FakeProgram closing = new FakeProgram("")) {
       assertFalse(ServiceCheck.answers(ContainerType.REDIS, containerAt(closing), 300));
       assertTrue(closing.connections() > 1);
     }
@@ -79,16 +77,16 @@ class ServiceCheckTest {
 
   @ParameterizedTest
   @EnumSource(names = {"ARTEMIS", "KAFKA", "POSTGRES", "REDIS", "VALKEY"})
-  void shouldRecogniseAnotherProgramAtOnce(ContainerType containerType) throws IOException {
-    try (Program ide = new Program(HTTP_ANSWER)) {
+  void shouldRecogniseAnotherFakeProgramAtOnce(ContainerType containerType) throws IOException {
+    try (FakeProgram ide = new FakeProgram(HTTP_ANSWER)) {
       assertFalse(ServiceCheck.answers(containerType, containerAt(ide), 10_000));
       assertEquals(1, ide.connections());
     }
   }
 
   @Test
-  void shouldStartTheContainerAgainWhenAnotherProgramHasItsPort() throws IOException {
-    try (Program ide = new Program(HTTP_ANSWER); Program redis = new Program(REDIS_ANSWER)) {
+  void shouldStartTheContainerAgainWhenAnotherFakeProgramHasItsPort() throws IOException {
+    try (FakeProgram ide = new FakeProgram(HTTP_ANSWER); FakeProgram redis = new FakeProgram(REDIS_ANSWER)) {
       GenericContainer<?> container = containerAt(ide, redis);
 
       assertSame(container, ContainerStarter.start(ContainerType.REDIS, container));
@@ -99,6 +97,29 @@ class ServiceCheckTest {
   }
 
   @Test
+  void shouldStartTheContainerAgainWhenItsOwnWaitFindsAnotherProgram() {
+    GenericContainer<?> container = mock(GenericContainer.class);
+    IllegalStateException cause = new IllegalStateException("wrapped", new AddressTakenException("localhost:1"));
+    doThrow(new ContainerLaunchException("The start failed", cause)).doNothing().when(container).start();
+
+    assertSame(container, ContainerStarter.start(ContainerType.SQS, container));
+
+    verify(container, times(2)).start();
+    verify(container, never()).stop();
+  }
+
+  @Test
+  void shouldNotRepeatAStartThatFailsForAnotherReason() {
+    GenericContainer<?> container = mock(GenericContainer.class);
+    ContainerLaunchException failure = new ContainerLaunchException("There is no such image");
+    doThrow(failure).when(container).start();
+
+    assertSame(failure, assertThrowsExactly(ContainerLaunchException.class, () -> ContainerStarter.start(ContainerType.WIREMOCK, container)));
+
+    verify(container).start();
+  }
+
+  @Test
   void shouldStartTheContainerOnceWhenItsTypeNeedsNoCheck() {
     GenericContainer<?> container = mock(GenericContainer.class);
 
@@ -106,48 +127,5 @@ class ServiceCheckTest {
 
     verify(container).start();
     verify(container, never()).stop();
-  }
-
-  /**
-   * Listens on a port of its own and gives one answer per connection; the last one is repeated.
-   */
-  private static final class Program implements AutoCloseable {
-    private final String[] answers;
-    private final AtomicInteger connections = new AtomicInteger();
-    private final ServerSocket server = new ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"));
-
-    private Program(String... answers) throws IOException {
-      this.answers = answers;
-      Thread thread = new Thread(this::serve, "program");
-      thread.setDaemon(true);
-      thread.start();
-    }
-
-    @Override
-    public void close() throws IOException {
-      server.close();
-    }
-
-    private int connections() {
-      return connections.get();
-    }
-
-    private int port() {
-      return server.getLocalPort();
-    }
-
-    private void serve() {
-      while (!server.isClosed()) {
-        try (Socket client = server.accept()) {
-          String answer = answers[Math.min(connections.getAndIncrement(), answers.length - 1)];
-          // Four bytes are the shortest request without its end. Unread bytes would turn the close into a reset, which can overtake the answer
-          client.getInputStream().readNBytes(4);
-          client.getInputStream().skipNBytes(client.getInputStream().available());
-          client.getOutputStream().write(answer.getBytes(ISO_8859_1));
-        } catch (IOException e) {
-          // The client or the test has closed the connection
-        }
-      }
-    }
   }
 }
