@@ -18,11 +18,12 @@ Python takes port 55123 on `127.0.0.1`, then Docker starts nginx on the same por
 
 ```bash
 python3 -m http.server 55123 --bind 127.0.0.1 --directory "$(mktemp -d)" >/dev/null 2>&1 &
+server=$!
 sleep 1
-docker run -d --rm --name port-test -p 55123:80 nginx:alpine
+container=$(docker run -d --rm -p 55123:80 nginx:alpine)
 sleep 2
 curl -sI http://127.0.0.1:55123 | grep -i server
-docker stop port-test; kill %1
+docker stop "$container"; kill "$server"
 ```
 
 | Result                                         | Meaning                                                        |
