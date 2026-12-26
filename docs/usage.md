@@ -30,18 +30,18 @@ DOCKER_HOST="unix://$HOME/.kiri/run/docker.sock" mvn verify
 Kiri was faster there and needed less memory. The consumer projects `plain-junit` and `spring-boot-app` ran in turns on both, with all images downloaded and no
 other container running:
 
-|                                        | Docker Desktop   | Kiri             |
-|----------------------------------------|------------------|------------------|
-| Both projects, the middle of the runs  | 58.0 s           | 47.2 s           |
-| Both projects, fastest and slowest run | 56.2 to 59.4 s   | 46.7 to 47.4 s   |
-| An empty container, the middle of ten  | 209 ms           | 84 ms            |
-| Memory before the tests                | 539 MB           | 86 MB            |
-| Highest memory while the tests ran     | 4311 and 4388 MB | 3298 and 3385 MB |
-| Memory six minutes after the tests     | 551 and 578 MB   | 85 MB            |
+|                                        | Docker Desktop  | Kiri            |
+|----------------------------------------|-----------------|-----------------|
+| Both projects, the middle of the runs  | 58.0 s          | 47.2 s          |
+| Both projects, fastest and slowest run | 56.2 to 59.4 s  | 46.7 to 47.4 s  |
+| An empty container, the middle of ten  | 209 ms          | 84 ms           |
+| Memory before the tests                | 543 MB          | 83 MB           |
+| Highest memory while the tests ran     | 4629 to 4638 MB | 3468 to 3611 MB |
+| Memory six minutes after the tests     | 566 to 583 MB   | 83 to 84 MB     |
 
 Measured on 26 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0) 2, both with
 about 8 GB of memory. The time comes from five runs on Kiri and four on Docker Desktop, where a fifth failed because
-[another program had the port of a container](#another-program-has-the-port-of-a-container). The memory while and after the tests comes from two runs on each.
+[another program had the port of a container](#another-program-has-the-port-of-a-container). The memory while and after the tests comes from three runs on each.
 Another computer can give another result. To measure it on yours, or to compare two other runtimes, see
 [Comparing container runtimes](../compare-runtimes/README.md).
 

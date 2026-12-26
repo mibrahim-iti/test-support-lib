@@ -31,3 +31,16 @@ them again then, three times at most, as it does for the others. Any other failu
 - Testcontainers writes the failed start into the log as an error, with the output of the container, also when the next start works.
 - A program that does not speak HTTP is not noticed at the address of WireMock or the AWS emulator. The start then runs out of time, as before.
 - One more connection to MySQL when it starts.
+
+## Evidence
+
+On a Mac with Docker Desktop, `load-test/BusyPorts.java` listened on 2500 or 3000 of the 16384 ports that Docker Desktop gives to containers, and answered as an
+IDE does. The tests of these containers ran ten times next to it, and all of them passed:
+
+| Container    | Starts that met the other program | How long until the library knew |
+|--------------|-----------------------------------|---------------------------------|
+| WireMock     | 6                                 | About 3 seconds                 |
+| MySQL        | 4, two of them in a row           | About 6.5 seconds               |
+| AWS emulator | 1                                 | About 3 seconds                 |
+
+With 1600 ports, the same happened to Artemis, Kafka and PostgreSQL once each, which decision 33 covers. The library knew it a moment after their start.

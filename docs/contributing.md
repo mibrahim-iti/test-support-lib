@@ -91,6 +91,19 @@ The faults are in `load-test/Break.java`: a line of the library and what takes i
 fault has to follow. A new check in the load test deserves a fault that only this check can notice. When only two particular classes together can notice
 a fault, the generator writes them for every seed, as `writeTwins` does, and does not leave it to chance.
 
+### Another program on the port of a container
+
+On a Mac, Docker Desktop can give a container a port on which another program listens. The machines of GitHub cannot show that. `BusyPorts` behaves like an IDE
+with very many open ports, so it happens in almost every run. Start it in one terminal and the consumer projects in another:
+
+```bash
+java load-test/BusyPorts.java 2500        # how many ports; stop it with Ctrl+C
+mvn --file consumer-tests/pom.xml verify
+```
+
+All tests have to pass. When a container meets the program three times in a row, its test fails and says so; with 2500 ports that is rare. Do this after a
+change to how containers start, and for a new container.
+
 ## Adding an AWS service
 
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
