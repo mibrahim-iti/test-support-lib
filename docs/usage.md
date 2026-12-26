@@ -27,22 +27,29 @@ DOCKER_HOST="unix://$HOME/.kiri/run/docker.sock" mvn verify
   `Resolved dockerHost=` in the log of the tests. A project without a logger does not print it; `docker --context kiri images` shows which images Kiri has.
 - In an IDE, set the variable in the run configuration of the tests.
 
-Kiri was the faster one there. The consumer projects `plain-junit` and `spring-boot-app` ran five times on each, in turns, with all images downloaded:
+Kiri was faster there and needed less memory. The consumer projects `plain-junit` and `spring-boot-app` ran in turns on both, with all images downloaded and no
+other container running:
 
-|                                        | Docker Desktop | Kiri           |
-|----------------------------------------|----------------|----------------|
-| Both projects, the middle of five runs | 60.6 s         | 47.2 s         |
-| Both projects, fastest and slowest run | 59.9 to 61.3 s | 46.5 to 49.1 s |
-| An empty container, the middle of ten  | 238 ms         | 70 ms          |
+|                                        | Docker Desktop   | Kiri             |
+|----------------------------------------|------------------|------------------|
+| Both projects, the middle of the runs  | 58.0 s           | 47.2 s           |
+| Both projects, fastest and slowest run | 56.2 to 59.4 s   | 46.7 to 47.4 s   |
+| An empty container, the middle of ten  | 209 ms           | 84 ms            |
+| Memory before the tests                | 539 MB           | 86 MB            |
+| Highest memory while the tests ran     | 4311 and 4388 MB | 3298 and 3385 MB |
+| Memory six minutes after the tests     | 551 and 578 MB   | 85 MB            |
 
-Measured on 25 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0)
-2, both with about 8 GB of memory. Another computer can give another result, and memory use was not measured.
+Measured on 26 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0) 2, both with
+about 8 GB of memory. The time comes from five runs on Kiri and four on Docker Desktop, where a fifth failed because
+[another program had the port of a container](#another-program-has-the-port-of-a-container). The memory while and after the tests comes from two runs on each.
+Another computer can give another result. To measure it on yours, or to compare two other runtimes, see
+[Comparing container runtimes](../compare-runtimes/README.md).
 
 ### Another program has the port of a container
 
-An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE. The
-library notices that when the container starts, and starts it again on another port. When that does not help, it fails and names the addresses. This shows which
-program listens there:
+An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE.
+From version 2.1.2 on, the library notices that when the container starts, and starts it again on another port. When that does not help, it fails and names the
+addresses. This shows which program listens there:
 
 ```bash
 lsof -nP -iTCP:63139 -sTCP:LISTEN
@@ -59,7 +66,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.1</version>
+  <version>2.1.2</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -115,7 +122,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.1")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.2")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -179,7 +186,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.1'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.2'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

@@ -1,0 +1,27 @@
+name: Compare runtimes
+
+# The comparison itself needs two container runtimes, which the machines of GitHub do not have. This tests the script that does it
+on:
+  pull_request:
+    paths:
+      - compare-runtimes/**
+      - .github/workflows/compare-runtimes.yml
+
+permissions:
+  contents: read
+
+jobs:
+  # A Mac has an older bash and other versions of the usual programs, and most people will use the script there
+  test-script:
+    name: compare-runtimes-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest ]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+
+      - name: Test the script
+        run: compare-runtimes/test-compare.sh
