@@ -62,7 +62,10 @@ flowchart TD
   A["DockerContainersManager.init(types)"] --> B["One task per container type<br/>all AWS services share one task"]
   B --> C["ParallelRunner.run()<br/>each task on a thread of its own"]
   C --> D["Container starts and its wait strategy succeeds"]
-  D --> E["RunningContainers.register(type, container)"]
+  D --> L{"ServiceCheck: does the service<br/>answer at its address?"}
+  L -- "no, another program does" --> M["Stop it and start it again,<br/>three times at most"]
+  M --> D
+  L -- yes --> E["RunningContainers.register(type, container)"]
   E --> F["ContainerProperties.of(type)<br/>the property names and values"]
   F --> G["SystemPropertyRegistry.set()<br/>remember the old value, set the new one"]
   F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the properties of the types a Spring context is built for"]
