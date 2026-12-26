@@ -55,6 +55,8 @@ addresses. This shows which program listens there:
 lsof -nP -iTCP:63139 -sTCP:LISTEN
 ```
 
+[Does your test talk to your IDE?](port-test.md) shows step by step how to see it on your own computer, also without this library.
+
 Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. MySQL, WireMock and the AWS emulator follow with version 2.1.3, which is not released yet;
 until then their start waits until it runs out of time, and running the tests again helps. The log shows an error of Testcontainers for the first start of these
 three, also when the next one works. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and

@@ -101,6 +101,8 @@ java load-test/BusyPorts.java 2500        # how many ports; stop it with Ctrl+C
 mvn --file consumer-tests/pom.xml verify
 ```
 
+[Does your test talk to your IDE?](port-test.md) explains it for users.
+
 All tests have to pass. When a container meets the program three times in a row, its test fails and says so; with 2500 ports that is rare. Do this after a
 change to how containers start, and for a new container.
 
