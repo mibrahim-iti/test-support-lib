@@ -1239,3 +1239,7 @@ load test runs it on test methods.
 | Spring finds another image than the container runs                       | Fails the test and names both images               | Move it to `application.yaml`      |
 | The application would use another server than the container              | Fails the test and names the property              | Let it lead to the container       |
 | A `@Nested` class names another image than the class around it           | Fails the class with an `IllegalStateException`    | Name it on the outermost class     |
+| Another program has the port of a container, three times in a row        | Fails the class and names the addresses            | See the note below                 |
+
+Docker Desktop can give a container a port on which an IDE listens. The library notices that from version 2.1.2 on and starts the container again, so you see
+this message only when it happens three times. The usage guide says [how to find the program](usage.md#another-program-has-the-port-of-a-container).
