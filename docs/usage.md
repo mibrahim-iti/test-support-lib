@@ -57,9 +57,8 @@ lsof -nP -iTCP:63139 -sTCP:LISTEN
 
 [Does your test talk to your IDE?](port-test.md) shows step by step how to see it on your own computer, also without this library.
 
-Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. MySQL, WireMock and the AWS emulator follow with version 2.1.3, which is not released yet;
-until then their start waits until it runs out of time, and running the tests again helps. The log shows an error of Testcontainers for the first start of these
-three, also when the next one works. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and
+Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. From version 2.1.3 on, MySQL, WireMock and the AWS emulator are covered too; the log then shows
+an error of Testcontainers for their first start, also when the next one works. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and
 [decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
 
 ## Adding the dependency
@@ -70,7 +69,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.2</version>
+  <version>2.1.3</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -126,7 +125,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.2")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.3")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -190,7 +189,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.2'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.3'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
