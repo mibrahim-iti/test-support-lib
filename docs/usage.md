@@ -47,8 +47,8 @@ Another computer can give another result. To measure it on yours, or to compare 
 
 ### Another program has the port of a container
 
-An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE. From
-version 2.1.2 on, the library notices that when the container starts, and starts it again on another port. When that does not help, it fails and names the
+An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE.
+From version 2.1.2 on, the library notices that when the container starts, and starts it again on another port. When that does not help, it fails and names the
 addresses. This shows which program listens there:
 
 ```bash
