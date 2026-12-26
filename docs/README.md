@@ -8,6 +8,7 @@
 | [Flows](flows.md)                                             | Anyone who needs to see how it works | The life of a test class, properties, WireMock stubs and the build                                        |
 | [Decision records](adr/README.md)                             | Anyone who asks "why is it so"       | The decisions with their options and consequences                                                         |
 | [Comparing container runtimes](../compare-runtimes/README.md) | Anyone with two of them              | A script that measures time and memory of Docker Desktop, Kiri and others on your own computer            |
+| [Does your test talk to your IDE?](port-test.md)              | Anyone with tests on a Mac           | How to see that a test reaches another program instead of its container, also without this library        |
 | [Contributing](contributing.md)                               | Anyone who changes the library       | Build, gates, code style, how to add a container or a service                                             |
 | [Releasing](releasing.md)                                     | The maintainer                       | The runbook: a release step by step, what to do when a step fails, and how to renew the token and the key |
 | [Open items](open-items.md)                                   | Maintainers                          | Known gaps, with what is verified and what is only suspected                                              |
