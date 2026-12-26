@@ -68,16 +68,28 @@
       "allowedVersions": "/^5\\./"
     },
     {
-      "description": "Two Gradle projects are there for Spring Boot 3.5",
-      "matchFileNames": ["consumer-tests/gradle/spring-boot-3.5*/**"],
+      "description": "The library is built with Spring Boot 3.5, the lowest version it supports, and some consumer projects prove it. What is on 3.5 stays there",
       "matchPackageNames": ["org.springframework.boot**"],
+      "matchCurrentVersion": "/^3\\.5\\./",
       "allowedVersions": "/^3\\.5\\./"
+    },
+    {
+      "description": "Spring Cloud AWS 3 belongs to Spring Boot 3, and version 4 to Spring Boot 4",
+      "matchPackageNames": ["io.awspring.cloud**"],
+      "matchCurrentVersion": "/^3\\./",
+      "allowedVersions": "/^3\\./"
     },
     {
       "description": "Patch and minor updates merge by themselves once the build is green; major updates and 0.x versions wait for a person",
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^0/",
       "automerge": true
+    },
+    {
+      "description": "Surefire decides which tests run and in which order, also in a minor version, so a person looks at each of its updates",
+      "matchPackageNames": ["org.apache.maven.plugins:maven-surefire-plugin"],
+      "groupName": "surefire",
+      "automerge": false
     },
     {
       "description": "The documents follow the released version of the library. A person merges that, once the test of the released version is green",
