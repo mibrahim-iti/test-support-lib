@@ -238,9 +238,9 @@ speed() {
   {
     echo "| | $FIRST | $SECOND |"
     echo "|---|---|---|"
-    echo "| Tests, median of $ROUNDS runs, in seconds | $(median "$OUT/tests-$FIRST.txt") | $(median "$OUT/tests-$SECOND.txt") |"
+    echo "| Tests, median of the runs that passed, in seconds | $(median "$OUT/tests-$FIRST.txt") | $(median "$OUT/tests-$SECOND.txt") |"
     echo "| Fastest and slowest run | $(range "$OUT/tests-$FIRST.txt") | $(range "$OUT/tests-$SECOND.txt") |"
-    echo "| Runs with failed tests | $(grep -c . "$OUT/failed-$FIRST.txt" || true) | $(grep -c . "$OUT/failed-$SECOND.txt" || true) |"
+    echo "| Runs with failed tests, out of $ROUNDS | $(grep -c . "$OUT/failed-$FIRST.txt" || true) | $(grep -c . "$OUT/failed-$SECOND.txt" || true) |"
     echo "| An empty container, median of $STARTS, in milliseconds | $(median "$OUT/start-$FIRST.txt") | $(median "$OUT/start-$SECOND.txt") |"
   } >> "$OUT/result.md"
 }

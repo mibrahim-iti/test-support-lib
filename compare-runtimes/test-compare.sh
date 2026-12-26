@@ -103,14 +103,14 @@ says "compare.sh speed"
 
 run speed --rounds 3 kiri third || wrong "any two contexts can be compared"
 says "round 3, third"
-says "| Runs with failed tests | 0 | 0 |"
+says "| Runs with failed tests, out of 3 | 0 | 0 |"
 SYSTEM=Linux run speed --rounds 1 || wrong "the speed can be measured without a Mac"
 FLAKY=1 run speed --rounds 2 || wrong "a failed run does not end the measurement"
 says "with failed tests, does not count"
 says "com.example.SlowTest took 1052.3 s"
 says "failed: SlowTest.shouldConnect:23"
-says "| Tests, median of 2 runs, in seconds | - |"
-says "| Runs with failed tests | 2 | 0 |"
+says "| Tests, median of the runs that passed, in seconds | - |"
+says "| Runs with failed tests, out of 2 | 2 | 0 |"
 if WRONG=1 run speed --rounds 1; then wrong "tests on another Docker stop the measurement"; fi
 says "/var/run/docker.sock"
 
