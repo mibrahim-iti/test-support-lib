@@ -15,8 +15,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 class UtilityClassConstructorTest {
   @ParameterizedTest
   @ValueSource(strings = {
+      "io.github.mibrahimiti.containers.internal.common.ContainerStarter",
       "io.github.mibrahimiti.containers.internal.common.HealthEndpoint",
       "io.github.mibrahimiti.containers.internal.common.ParallelRunner",
+      "io.github.mibrahimiti.containers.internal.common.ServiceCheck",
       "io.github.mibrahimiti.containers.internal.customizers.TestContainersPropertyBuilder",
       "io.github.mibrahimiti.containers.internal.extensions.SpringTestClasses",
       "io.github.mibrahimiti.containers.internal.registry.RunningContainers",

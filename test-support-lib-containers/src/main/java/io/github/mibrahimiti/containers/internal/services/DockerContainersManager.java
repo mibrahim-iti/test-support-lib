@@ -22,6 +22,7 @@ import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.CommonTestContainers;
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
+import io.github.mibrahimiti.containers.internal.common.ContainerStarter;
 import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
@@ -217,7 +218,7 @@ public final class DockerContainersManager {
     // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
     GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> {
       startedImages.put(ContainerImage.of(containerType), image);
-      return start(newContainer.apply(image));
+      return ContainerStarter.start(containerType, newContainer.apply(image));
     });
     register(containerType, container);
   }
@@ -265,7 +266,9 @@ public final class DockerContainersManager {
         .findFirst()
         .orElseGet(() -> {
           startedImages.put(ContainerImage.AWS_EMULATOR, image);
-          return start(CommonTestContainers.awsEmulator(image));
+          AwsEmulatorContainer container = CommonTestContainers.awsEmulator(image);
+          container.start();
+          return container;
         });
   }
 
@@ -311,10 +314,5 @@ public final class DockerContainersManager {
       }
     });
     return types;
-  }
-
-  private static <C extends GenericContainer<?>> C start(C container) {
-    container.start();
-    return container;
   }
 }
