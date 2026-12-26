@@ -26,7 +26,7 @@ The library is on Maven Central:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.1</version>
+  <version>2.1.2</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -35,7 +35,7 @@ Or with Gradle:
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.1")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.2")
 }
 ```
 

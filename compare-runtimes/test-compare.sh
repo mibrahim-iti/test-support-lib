@@ -124,6 +124,8 @@ TAKES=2 run memory --yes --rounds 1 --wait 1 || wrong "the memory is measured"
 says "| At rest, before the tests | 2248 | 350 |"
 says "| Highest while the tests ran | 2248 | 350 |"
 says "| 1 s after the tests | 2248 | 350 |"
+TAKES=2 FLAKY=1 run memory --yes --rounds 1 --wait 1 || wrong "a failed run does not end the measurement of the memory"
+says "| Highest while the tests ran | - | 350 |"
 : > "$WORK/restarts"
 if COMES_BACK=1 run memory --yes --rounds 1 --wait 1; then wrong "a container that comes back with its runtime stops the measurement"; fi
 says "docker --context desktop-linux update --restart no docker-mongo-1"

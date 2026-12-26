@@ -165,7 +165,9 @@ maven() { # context, log file, goals
   host="$(address_of "$1")"
   log="$2"
   shift 2
-  DOCKER_HOST="$host" mvn --batch-mode --file "$ROOT/consumer-tests/pom.xml" --projects "$PROJECTS" --activate-profiles "$PROFILE" "$@" > "$log" 2>&1
+  # Without --fail-at-end a failed test in one project would keep the next one from running, and the run would look quick and small
+  DOCKER_HOST="$host" mvn --batch-mode --fail-at-end --file "$ROOT/consumer-tests/pom.xml" --projects "$PROJECTS" --activate-profiles "$PROFILE" "$@" \
+    > "$log" 2>&1
 }
 
 # Testcontainers takes another Docker when it cannot reach the one it was given, and says nothing
@@ -321,7 +323,8 @@ stop_sampler() {
 trap stop_sampler EXIT
 
 memory() {
-  local round context log samples outcome name moment
+  local round context log samples peak outcome name moment
+  touch "$OUT/peak-$FIRST.txt" "$OUT/peak-$SECOND.txt"
   restart_both
   echo "Waiting $WAIT s, so that both come to rest"
   sleep "$WAIT"
@@ -337,21 +340,23 @@ memory() {
       (while true; do memory_of "$context" >> "$samples"; sleep 1; done) &
       SAMPLER=$!
       outcome=""
-      maven "$context" "$log" --offline verify || outcome=", some tests failed"
+      # A test that waited in vain or was left out changes what the runtime had to do
+      maven "$context" "$log" --offline verify || outcome=", some tests failed, so the highest value does not count"
       stop_sampler
       require_used "$context" "$log"
-      sort -n "$samples" | tail -1 >> "$OUT/peak-$context.txt"
+      peak="$(sort -n "$samples" | tail -1)"
+      [ -n "$outcome" ] || echo "$peak" >> "$OUT/peak-$context.txt"
       wait_until_idle
       sleep "$WAIT"
       # Something that was started in the meantime would spoil this value
       require_idle
       memory_at_rest "$context" >> "$OUT/after-$context.txt"
-      echo "  round $round, $context: at most $(tail -1 "$OUT/peak-$context.txt") MB, $(tail -1 "$OUT/after-$context.txt") MB afterwards$outcome"
+      echo "  round $round, $context: at most $peak MB, $(tail -1 "$OUT/after-$context.txt") MB afterwards$outcome"
       remarks "$log"
     done
   done
   {
-    echo "| Memory in MB, median of $ROUNDS runs | $FIRST | $SECOND |"
+    echo "| Memory in MB, median of the runs that passed, out of $ROUNDS | $FIRST | $SECOND |"
     echo "|---|---|---|"
     for moment in before peak after; do
       case "$moment" in
