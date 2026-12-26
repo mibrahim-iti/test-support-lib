@@ -38,6 +38,19 @@ Kiri was the faster one there. The consumer projects `plain-junit` and `spring-b
 Measured on 25 December 2026 on one MacBook Pro with Apple silicon. Docker Desktop (engine 29.9.3) reported 14 processors and Kiri (engine 28.0.0)
 2, both with about 8 GB of memory. Another computer can give another result, and memory use was not measured.
 
+### Another program has the port of a container
+
+An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE. The
+library notices that when the container starts, and starts it again on another port. When that does not help, it fails and names the addresses. This shows which
+program listens there:
+
+```bash
+lsof -nP -iTCP:63139 -sTCP:LISTEN
+```
+
+It covers Artemis, Kafka, PostgreSQL, Redis and Valkey. For the others the start waits until it runs out of time; run the tests again then. See
+[decision 33](adr/0033-a-container-answers-at-its-own-address.md).
+
 ## Adding the dependency
 
 The library is on Maven Central, so nothing has to be set up for the download. This section is about Maven; [Gradle](#gradle) has its own below.

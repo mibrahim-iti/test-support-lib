@@ -13,6 +13,7 @@ cannot be stopped.
 | When a class ends, the containers of every class stop, so test classes must not run in parallel inside one JVM                   | Verified |
 | A Spring test class with `@TestInstance(PER_CLASS)` whose context does not start leaves its containers in use for the next class | Verified |
 | Without Spring, a `PER_CLASS` test class cannot use a container in a field initialiser or constructor: they start after it       | Verified |
+| When another program has the port of MySQL, WireMock or the AWS emulator, the start waits until it runs out of time              | Verified |
 | An interrupt while containers start is only reported after every start has ended                                                 | Verified |
 | A `@Nested` class is recognised through `@Nested`; Spring's `@NestedTestConfiguration(OVERRIDE)` is not taken into account       | Verified |
 
