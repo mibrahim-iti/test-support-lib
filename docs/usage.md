@@ -57,9 +57,9 @@ lsof -nP -iTCP:63139 -sTCP:LISTEN
 
 [Does your test talk to your IDE?](port-test.md) shows step by step how to see it on your own computer, also without this library.
 
-Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. From version 2.1.3 on, MySQL, WireMock and the AWS emulator are covered too; the log then shows
-an error of Testcontainers for their first start, also when the next one works. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and
-[decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
+Version 2.1.2 covers Artemis, Kafka, PostgreSQL, Redis and Valkey. From version 2.1.3 on, MySQL, WireMock and the AWS emulator are covered too; the log then
+shows an error of Testcontainers for their first start, also when the next one works. See
+[decision 33](adr/0033-a-container-answers-at-its-own-address.md) and [decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
 
 ## Adding the dependency
 
@@ -432,6 +432,10 @@ library, there is nothing to configure:
 In the 44 tests of our consumer project `spring-boot-app`, up to 12 contexts were open at once with kept containers, and with that library never more than one.
 The build checks this on Spring Boot 3.5 and 4.2. Without kept containers the two work together as well, but there is little to gain: a class with containers
 closes its context at its end anyway.
+
+To see how many contexts are open in your own project, and when, add [spring-test-timeline](https://github.com/seregamorph/spring-test-timeline) by the same
+author to the tests for one run. It draws the contexts, containers, threads and the memory over time into `target/spring-test-timeline.html`. In our project, 75
+threads were left at the end with kept containers alone, and 19 together with spring-test-smart-context.
 
 It decides the order of the test classes, so it does not fit a project that has set an order of its own. Its
 [documentation](https://github.com/seregamorph/spring-test-smart-context#readme) says more.
