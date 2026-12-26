@@ -23,7 +23,7 @@ public final class ServiceCheck {
   private static final int ATTEMPT_MILLIS = 2_000;
   private static final long PAUSE_NANOS = TimeUnit.MILLISECONDS.toNanos(100);
   private static final Greeting REDIS_GREETING = new Greeting(6379, "PING\r\n", 1, "[+-]");
-  // The other containers count as started only after a request to the service itself, so they need no check
+  // The other containers count as started only after a request to the service itself, which notices another program as well
   private static final Map<ContainerType, Greeting> GREETINGS = new EnumMap<>(Map.of(
       ContainerType.ARTEMIS, new Greeting(61616, "AMQP\u0003\u0001\u0000\u0000", 4, "AMQP"),
       // Asks which requests the broker knows. The answer has a length of four bytes and then the number of the request, which is 7

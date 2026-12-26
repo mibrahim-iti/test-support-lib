@@ -2,14 +2,17 @@ package io.github.mibrahimiti.containers.internal.common;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.util.Assert;
+import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
- * Starts a container at an address where the tests reach it, see {@link ServiceCheck}.
+ * Starts a container at an address where the tests reach it. {@link ServiceCheck} looks after the start whether they do; {@link HealthEndpoint} and
+ * {@link MySqlGreeting} notice it during the start.
  */
 public final class ContainerStarter {
   private static final long ANSWER_WITHIN_MILLIS = 10_000;
@@ -24,6 +27,18 @@ public final class ContainerStarter {
   }
 
   /**
+   * The address, when the start failed because another program has it. Testcontainers wraps the failures of a start several times.
+   */
+  private static Optional<String> takenAddress(Throwable failure) {
+    for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
+      if (cause instanceof AddressTakenException addressTaken) {
+        return Optional.of(addressTaken.getAddress());
+      }
+    }
+    return Optional.empty();
+  }
+
+  /**
    * Starts the container, and once more when another program answers at its address: every start gets another port.
    *
    * @return the container that was given
@@ -35,12 +50,17 @@ public final class ContainerStarter {
 
     List<String> addresses = new ArrayList<>();
     while (addresses.size() < ATTEMPTS) {
-      container.start();
-      if (ServiceCheck.answers(containerType, container, ANSWER_WITHIN_MILLIS)) {
-        return container;
+      try {
+        container.start();
+        if (ServiceCheck.answers(containerType, container, ANSWER_WITHIN_MILLIS)) {
+          return container;
+        }
+        addresses.add("%s:%d".formatted(container.getHost(), container.getFirstMappedPort()));
+        container.stop();
+      } catch (ContainerLaunchException e) {
+        // Testcontainers has stopped the container already
+        addresses.add(takenAddress(e).orElseThrow(() -> e));
       }
-      addresses.add("%s:%d".formatted(container.getHost(), container.getFirstMappedPort()));
-      container.stop();
     }
     throw new IllegalStateException(NO_ANSWER.formatted(containerType, ATTEMPTS, String.join(", ", addresses)));
   }

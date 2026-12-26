@@ -91,6 +91,19 @@ The faults are in `load-test/Break.java`: a line of the library and what takes i
 fault has to follow. A new check in the load test deserves a fault that only this check can notice. When only two particular classes together can notice
 a fault, the generator writes them for every seed, as `writeTwins` does, and does not leave it to chance.
 
+### Another program on the port of a container
+
+On a Mac, Docker Desktop can give a container a port on which another program listens. The machines of GitHub cannot show that. `BusyPorts` behaves like an IDE
+with very many open ports, so it happens in almost every run. Start it in one terminal and the consumer projects in another:
+
+```bash
+java load-test/BusyPorts.java 2500        # how many ports; stop it with Ctrl+C
+mvn --file consumer-tests/pom.xml verify
+```
+
+All tests have to pass. When a container meets the program three times in a row, its test fails and says so; with 2500 ports that is rare. Do this after a
+change to how containers start, and for a new container.
+
 ## Adding an AWS service
 
 1. `enums/ContainerType`: a constant with `true`. Where Spring Cloud AWS configures the service, its name must be the one in
@@ -112,8 +125,9 @@ Everything above, with the shortcut annotation in the package of its kind, such 
 1. `internal/common/ContainerImage`: the image with a fixed version that exists for amd64 and arm64, under the name of its container type. The setting
    `test-support-lib.images.<name>` follows from it; add it to the table in `docs/usage.md`.
 2. `internal/common/CommonTestContainers`: how the container is created.
-3. `internal/common/ServiceCheck`: what a client says first and how the service answers, unless the container only counts as started after a real request, as
-   MySQL and WireMock do. See [decision 33](adr/0033-a-container-answers-at-its-own-address.md).
+3. `internal/common/ServiceCheck`: what a client says first and how the service answers. A container that only counts as started after a real request, as
+   WireMock does, has to notice another program while it waits: with `HealthEndpoint` when it speaks HTTP. See
+   [decision 33](adr/0033-a-container-answers-at-its-own-address.md) and [decision 34](adr/0034-mysql-and-the-http-containers-notice-another-program.md).
 4. `internal/services/DockerContainersManager`: its entry in `NEW_CONTAINERS`.
 5. `internal/services/ContainerProperties`: the properties of the container. When another type sets the same ones, both belong to a group in
    `TYPES_WITH_THE_SAME_PROPERTIES` of `DockerContainersManager`, and in `fits` and `sharesItsProperty` of the load test.
