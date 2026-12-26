@@ -21,6 +21,13 @@ public final class CommonTestContainers {
   // Artemis left ActiveMQ with version 2.50, and its image got a new name. Testcontainers knows only the old one before 2.0.5, which a project can still have
   private static final String ARTEMIS_IMAGE_OF_TESTCONTAINERS = "apache/activemq-artemis";
   private static final String IMAGE_REQUIRED = "image must not be null";
+  // Testcontainers copies this script into the container after the start. Its own command runs the script as soon as the file is there, and fails for good with
+  // "Text file busy", exit code 126, when Docker is still writing. This one tries again
+  private static final String KAFKA_START = """
+      while [ ! -f %1$s ]; do sleep 0.1; done
+      %1$s
+      while [ $? -eq 126 ]; do sleep 0.1; %1$s; done
+      """.formatted("/tmp/testcontainers_start.sh");
 
   private CommonTestContainers() {
   }
@@ -47,6 +54,7 @@ public final class CommonTestContainers {
 
     // Testcontainers prepares the other internal topics for a single broker. Without these two, a share group would wait for three brokers
     return new KafkaContainer(image)
+        .withCommand("sh", "-c", KAFKA_START)
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
   }
