@@ -24,10 +24,11 @@ public final class CommonTestContainers {
   // Testcontainers copies this script into the container after the start. Its own command runs the script as soon as the file is there, and fails for good with
   // "Text file busy", exit code 126, when Docker is still writing. This one tries again
   private static final String KAFKA_START = """
-      while [ ! -f %1$s ]; do sleep 0.1; done
-      %1$s
-      while [ $? -eq 126 ]; do sleep 0.1; %1$s; done
-      """.formatted("/tmp/testcontainers_start.sh");
+      script=/tmp/testcontainers_start.sh
+      while [ ! -f $script ]; do sleep 0.1; done
+      $script
+      while [ $? -eq 126 ]; do sleep 0.1; $script; done
+      """;
 
   private CommonTestContainers() {
   }
