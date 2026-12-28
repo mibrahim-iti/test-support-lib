@@ -19,7 +19,7 @@ import io.github.mibrahimiti.containers.internal.services.ContainerProperties;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
- * The driver of MariaDB connects to the container with the address the library announces, without any option in the URL.
+ * The driver of MariaDB connects to the container with the address the library announces.
  */
 @EnableMariaDb
 class MariaDbContainerIntegrationTest {
