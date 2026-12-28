@@ -1,6 +1,6 @@
 # 17. Spring is optional in one artifact
 
-- **Status:** Accepted
+- **Status:** Accepted. [Record 38](0038-no-spring-without-spring.md) makes `spring-core` optional too
 - **Date:** 2026-12-23
 
 Replaces the second step of [record 16](0016-public-api-and-internal-classes.md), which planned separate modules for the core and for Spring.

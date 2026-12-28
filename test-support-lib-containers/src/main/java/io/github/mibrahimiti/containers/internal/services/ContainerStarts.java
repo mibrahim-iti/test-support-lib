@@ -8,13 +8,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.springframework.util.Assert;
-import org.springframework.util.StringUtils;
 import org.testcontainers.containers.ContainerFetchException;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Starts the containers of a test class together: afterwards all of them run, or none of them.
@@ -86,7 +85,7 @@ public final class ContainerStarts {
    */
   private static String reasonOf(Throwable failure) {
     return causesOf(failure).map(Throwable::getMessage)
-        .filter(StringUtils::hasText)
+        .filter(message -> !message.isBlank())
         .reduce((outer, inner) -> inner)
         .map(String::strip)
         .orElseGet(failure::toString);

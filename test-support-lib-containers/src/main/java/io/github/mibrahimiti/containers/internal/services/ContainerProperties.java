@@ -7,7 +7,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.springframework.core.env.Environment;
-import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.JdbcDatabaseContainer;
@@ -16,6 +15,7 @@ import org.testcontainers.kafka.KafkaContainer;
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

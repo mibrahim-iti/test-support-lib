@@ -1,6 +1,6 @@
 package io.github.mibrahimiti.containers.internal.model;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The status of an HTTP answer, such as 200.

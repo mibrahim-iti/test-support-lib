@@ -7,12 +7,12 @@ import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 
-import org.springframework.util.Assert;
 import org.testcontainers.containers.ContainerLaunchException;
 import org.testcontainers.containers.wait.strategy.AbstractWaitStrategy;
 import org.testcontainers.containers.wait.strategy.WaitStrategy;
 
 import io.github.mibrahimiti.containers.internal.model.UrlPath;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Waits for a container until an address in it answers. Testcontainers asks once per second, and all containers of the JVM share that limit, so a container

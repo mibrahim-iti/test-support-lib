@@ -3,9 +3,10 @@ package io.github.mibrahimiti.containers.internal.common;
 import java.net.InetSocketAddress;
 import java.util.concurrent.TimeUnit;
 
-import org.springframework.util.Assert;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.utility.DockerImageName;
+
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * MySQL that makes sure that the server answers at its address before its driver connects, see {@link MySqlGreeting}.

@@ -7,9 +7,9 @@ import java.util.Set;
 
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Remembers the Spring test classes whose application context stayed in Spring's cache because their containers were kept. When a kept container is

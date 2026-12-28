@@ -6,9 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.util.Assert;
-
 import com.github.tomakehurst.wiremock.client.MappingBuilder;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
@@ -16,9 +13,11 @@ import com.github.tomakehurst.wiremock.stubbing.StubMapping;
 import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.annotations.AnnotationReaders;
 import io.github.mibrahimiti.containers.internal.model.HttpStatus;
 import io.github.mibrahimiti.containers.internal.model.UrlPath;
 import io.github.mibrahimiti.containers.internal.registry.WireMockStubRegistry;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**
@@ -42,7 +41,7 @@ public final class WireMockStubManager {
   public static void apply(AnnotatedElement testClassOrMethod) {
     Assert.notNull(testClassOrMethod, "testClassOrMethod must not be null");
 
-    Set<WireMockStub> wireMockStubs = AnnotatedElementUtils.findMergedRepeatableAnnotations(testClassOrMethod, WireMockStub.class);
+    Set<WireMockStub> wireMockStubs = AnnotationReaders.reader().stubsOf(testClassOrMethod);
 
     if (!ContainerRegistry.isEnabled(ContainerType.WIREMOCK)) {
       if (!wireMockStubs.isEmpty()) {
@@ -70,7 +69,7 @@ public final class WireMockStubManager {
   public static void applyMethodStubs(Method testMethod) {
     Assert.notNull(testMethod, "testMethod must not be null");
 
-    Set<WireMockStub> wireMockStubs = AnnotatedElementUtils.findMergedRepeatableAnnotations(testMethod, WireMockStub.class);
+    Set<WireMockStub> wireMockStubs = AnnotationReaders.reader().stubsOf(testMethod);
     if (wireMockStubs.isEmpty()) {
       return;
     }

@@ -2,34 +2,27 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.lang.reflect.AnnotatedElement;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Nested;
-import org.springframework.core.annotation.AnnotatedElementUtils;
-import org.springframework.core.annotation.MergedAnnotation;
-import org.springframework.core.annotation.MergedAnnotations;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.annotations.FreshContainers;
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.annotations.AnnotationReaders;
+import io.github.mibrahimiti.containers.internal.annotations.EnablingAnnotation;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Reads the enabling annotations of a test class or test method. Several of them can stand next to each other, for example two shortcut annotations: together
  * they count as one {@link EnableTestContainers} that lists the container types of all of them.
  */
 public final class EnabledContainers {
-  // Every shortcut annotation has it. What an annotation of the project around @EnableTestContainers calls image can be something else
-  private static final String IMAGE = "image";
-  private static final String PACKAGE_OF_THE_ANNOTATIONS = EnableTestContainers.class.getPackageName();
   private static final String TEST_CLASS_OR_METHOD_REQUIRED = "testClassOrMethod must not be null";
   private static final String TEST_CLASS_REQUIRED = "testClass must not be null";
 
@@ -43,7 +36,7 @@ public final class EnabledContainers {
   public static boolean asksForFreshContainers(AnnotatedElement testClassOrMethod) {
     Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
-    return AnnotatedElementUtils.hasAnnotation(testClassOrMethod, FreshContainers.class);
+    return AnnotationReaders.reader().asksForFreshContainers(testClassOrMethod);
   }
 
   /**
@@ -73,8 +66,10 @@ public final class EnabledContainers {
 
     Map<ContainerType, ImageName> images = new EnumMap<>(ContainerType.class);
     // An annotation on the class itself comes before the same one inside an annotation of the project, so it can name another image
-    nearestOf(testClassOrMethod).forEach(enabling -> imageOf(enabling).map(image -> imageName(image, testClassOrMethod))
-        .ifPresent(image -> Arrays.stream(enabling.synthesize().value()).forEach(type -> images.putIfAbsent(type, image))));
+    annotationsOf(testClassOrMethod).stream().filter(enabling -> !enabling.image().isEmpty()).forEach(enabling -> {
+      ImageName image = imageName(enabling.image(), testClassOrMethod);
+      enabling.containerTypes().forEach(type -> images.putIfAbsent(type, image));
+    });
     shareTheImageOfTheEmulator(images, typesOf(testClassOrMethod), testClassOrMethod);
     return images;
   }
@@ -120,9 +115,7 @@ public final class EnabledContainers {
     Assert.notNull(testClassOrMethod, TEST_CLASS_OR_METHOD_REQUIRED);
 
     Set<ContainerType> types = EnumSet.noneOf(ContainerType.class);
-    for (EnableTestContainers annotation : annotationsOf(testClassOrMethod)) {
-      types.addAll(Arrays.asList(annotation.value()));
-    }
+    annotationsOf(testClassOrMethod).forEach(enabling -> types.addAll(enabling.containerTypes()));
     return types;
   }
 
@@ -141,8 +134,8 @@ public final class EnabledContainers {
    * Every enabling annotation at the nearest place that has one: the class or method itself, otherwise the nearest superclass, interface or overridden method.
    * An annotation further away is not added, so a subclass that declares its own containers replaces the ones of its superclass.
    */
-  private static List<EnableTestContainers> annotationsOf(AnnotatedElement testClassOrMethod) {
-    return nearestOf(testClassOrMethod).map(MergedAnnotation::synthesize).toList();
+  private static List<EnablingAnnotation> annotationsOf(AnnotatedElement testClassOrMethod) {
+    return AnnotationReaders.reader().nearestEnablingAnnotationsOf(testClassOrMethod);
   }
 
   private static ImageName imageName(String image, AnnotatedElement testClassOrMethod) {
@@ -151,27 +144,6 @@ public final class EnabledContainers {
     } catch (IllegalArgumentException e) {
       throw new IllegalStateException("The annotation on %s cannot be used. %s".formatted(testClassOrMethod, e.getMessage()), e);
     }
-  }
-
-  /**
-   * The image that the shortcut annotation around {@code @EnableTestContainers} names, such as {@code @EnableRedis(image = "redis:7.4.1")}. Empty without a
-   * shortcut annotation, because {@code @EnableTestContainers} can list several types.
-   */
-  private static Optional<String> imageOf(MergedAnnotation<EnableTestContainers> enabling) {
-    return Optional.<MergedAnnotation<?>>ofNullable(enabling.getMetaSource())
-        .filter(shortcut -> shortcut.getType().getPackageName().startsWith(PACKAGE_OF_THE_ANNOTATIONS))
-        .flatMap(shortcut -> shortcut.getValue(IMAGE, String.class))
-        .filter(image -> !image.isEmpty());
-  }
-
-  /**
-   * The enabling annotations at the place that {@link #annotationsOf(AnnotatedElement)} describes. The ones on the class or method itself come first.
-   */
-  private static Stream<MergedAnnotation<EnableTestContainers>> nearestOf(AnnotatedElement testClassOrMethod) {
-    MergedAnnotations annotations = MergedAnnotations.from(testClassOrMethod, MergedAnnotations.SearchStrategy.TYPE_HIERARCHY);
-    int nearest = annotations.stream(EnableTestContainers.class).mapToInt(MergedAnnotation::getAggregateIndex).min().orElse(0);
-
-    return annotations.stream(EnableTestContainers.class).filter(annotation -> annotation.getAggregateIndex() == nearest);
   }
 
   private static void shareTheImageOfTheEmulator(Map<ContainerType, ImageName> images, Set<ContainerType> types, AnnotatedElement testClassOrMethod) {

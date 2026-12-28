@@ -3,9 +3,10 @@ package io.github.mibrahimiti.containers.internal.common;
 import java.net.InetSocketAddress;
 import java.util.concurrent.TimeUnit;
 
-import org.springframework.util.Assert;
 import org.testcontainers.mariadb.MariaDBContainer;
 import org.testcontainers.utility.DockerImageName;
+
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * MariaDB that makes sure that the server answers at its address before its driver connects. It greets as MySQL does, see {@link MySqlGreeting}.

@@ -7,13 +7,13 @@ import java.util.Set;
 import java.util.TreeSet;
 
 import org.springframework.core.env.Environment;
-import org.springframework.util.Assert;
 import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.model.SettingName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The images a project chooses instead of those of the library, as in {@code test-support-lib.images.postgres=postgres:15.10-alpine}. An annotation can name

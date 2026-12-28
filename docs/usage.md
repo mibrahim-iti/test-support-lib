@@ -167,8 +167,7 @@ extra["testcontainers.version"] = "2.0.5"
 
 With `platform(SpringBootPlugin.BOM_COORDINATES)` instead of that plugin, nothing is needed for Testcontainers: Gradle takes the highest version that any
 dependency asks for. For the same reason the tests run on JUnit 6, which the library brings, and a library that Spring Boot manages can get newer in the
-tests when this library asks for a newer one. That happens to `spring-core` on an older patch version of Spring Boot 3.5, so keep Spring Boot up to date,
-or use the plugin.
+tests when this library asks for a newer one. With the plugin that does not happen.
 
 ### Gradle without Spring Boot
 
@@ -313,8 +312,8 @@ JMS. Two ways to deal with that:
 
 ## Without Spring
 
-The library recognises by itself that a project has no Spring. It brings `spring-core` to read its annotations and a YAML parser to read
-`test-support-lib.yml`, and nothing else of Spring.
+The library recognises by itself that a project has no Spring, and from version 2.3.0 on, which is not released yet, it brings nothing of Spring. An
+[annotation of your own](examples.md#an-annotation-of-your-own) works as well. Only `@AliasFor` in it needs `spring-core`, which the project then adds itself.
 
 Take the address of a container from `ContainerRegistry`:
 
@@ -568,6 +567,25 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   the test.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
+
+## Upgrading from 2.2.0
+
+Version 2.3.0 is not released yet. A project with Spring has nothing to do.
+
+**A project without Spring no longer gets `spring-core` from the library.** If its code uses a class of Spring, such as `@AliasFor` in an annotation of its
+own, the tests do not compile any more. Add `spring-core` to the project, in the version you want:
+
+```xml
+<dependency>
+  <groupId>org.springframework</groupId>
+  <artifactId>spring-core</artifactId>
+  <version>7.1.1</version>
+  <scope>test</scope>
+</dependency>
+```
+
+Commons Codec, Commons IO and Commons Lang come in versions without the vulnerabilities that were known when 2.3.0 was made. A project that raised them itself
+because of version 2.2.0 can take that away.
 
 ## Upgrading from 2.1.3
 

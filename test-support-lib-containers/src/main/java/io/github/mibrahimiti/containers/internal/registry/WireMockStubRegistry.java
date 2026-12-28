@@ -4,9 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.springframework.util.Assert;
-
 import io.github.mibrahimiti.containers.annotations.http.WireMockStub;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The {@code @WireMockStub} annotations that the current test class and test method have declared.

@@ -7,7 +7,6 @@ import java.util.Set;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestContext;
 import org.springframework.test.context.TestExecutionListener;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
@@ -17,6 +16,7 @@ import io.github.mibrahimiti.containers.internal.services.KeepContainers;
 import io.github.mibrahimiti.containers.internal.services.KeptApplicationContexts;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Starts and stops the containers of a Spring test class. Spring runs it for every Spring test class by default; a class with {@code @TestExecutionListeners}

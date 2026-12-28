@@ -432,13 +432,14 @@ public @interface TeamRedis {
 @TeamRedis(version = "redis:8.0.2")    // redis:8.0.2
 ```
 
-`@AliasFor` is `org.springframework.core.annotation.AliasFor`. It comes with the library, so this works in a project without Spring as well. The element can
-have any name, `version` is only an example.
+`@AliasFor` is `org.springframework.core.annotation.AliasFor`. A project without Spring has to add `spring-core` for it, see
+[upgrading from 2.2.0](usage.md#upgrading-from-220). It can also do without: an annotation of the library next to the one of the team wins. The element can have
+any name, `version` is only an example.
 
 In the build:
 [`TeamAnnotationIntegrationTest`](../test-support-lib-containers/src/test/java/io/github/mibrahimiti/containers/TeamAnnotationIntegrationTest.java) with Spring
-and a WireMock container, and [`TeamRedisTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/TeamRedisTest.java) with
-[`TeamRedis`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/TeamRedis.java), both without Spring.
+and a WireMock container, [`TeamContainersTest`](../consumer-tests/plain-junit/src/test/java/com/example/consumer/plain/TeamContainersTest.java) without Spring,
+and [`TeamRedisTest`](../consumer-tests/plain-junit-spring-core/src/test/java/com/example/consumer/alias/TeamRedisTest.java) with `@AliasFor` and `spring-core`.
 
 ## A base class
 

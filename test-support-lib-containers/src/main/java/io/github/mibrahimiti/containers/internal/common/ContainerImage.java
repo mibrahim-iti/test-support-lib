@@ -2,10 +2,9 @@ package io.github.mibrahimiti.containers.internal.common;
 
 import java.util.Locale;
 
-import org.springframework.util.Assert;
-
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The Docker images of the containers, unless a project chooses another one. Every image is pinned to a fixed version, so a new release of an image cannot

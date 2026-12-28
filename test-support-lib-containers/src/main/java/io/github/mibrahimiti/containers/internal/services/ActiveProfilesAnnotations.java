@@ -7,10 +7,10 @@ import java.util.List;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestContextAnnotationUtils;
 import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDescriptor;
-import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Reads {@link ActiveProfiles}. It is a class of its own because it needs spring-test: a project without Spring does not have that, so nothing may load this

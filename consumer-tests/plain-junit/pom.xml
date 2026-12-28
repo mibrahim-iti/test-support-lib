@@ -138,7 +138,7 @@
           <showWarnings>true</showWarnings>
         </configuration>
       </plugin>
-      <!-- The library must not bring the test support of Spring into a project without Spring -->
+      <!-- The library must not bring anything of Spring into a project without Spring -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -155,10 +155,6 @@
                     <exclude>org.springframework.boot</exclude>
                     <exclude>org.springframework</exclude>
                   </excludes>
-                  <includes>
-                    <include>org.springframework:spring-core</include>
-                    <include>org.springframework:spring-jcl</include>
-                  </includes>
                 </bannedDependencies>
               </rules>
             </configuration>
