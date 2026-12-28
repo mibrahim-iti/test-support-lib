@@ -62,14 +62,14 @@
     },
     {
       "description": "The consumer projects without Spring prove the lowest JUnit version the library supports, so their JUnit 5.12 stays as it is",
-      "matchFileNames": ["consumer-tests/plain-junit/pom.xml", "consumer-tests/gradle/plain-junit-5/build.gradle"],
+      "matchFileNames": ["consumer-tests/pom.xml", "consumer-tests/gradle/plain-junit-5/build.gradle"],
       "matchPackageNames": ["org.junit:junit-bom"],
       "matchCurrentVersion": "/^5\\.12\\./",
       "enabled": false
     },
     {
-      "description": "The same project also runs on the latest JUnit 5, which must not become JUnit 6",
-      "matchFileNames": ["consumer-tests/plain-junit/pom.xml"],
+      "description": "The project without Spring also runs on the latest JUnit 5, which must not become JUnit 6",
+      "matchFileNames": ["consumer-tests/pom.xml"],
       "matchPackageNames": ["org.junit:junit-bom"],
       "matchCurrentVersion": "/^5\\./",
       "allowedVersions": "/^5\\./"

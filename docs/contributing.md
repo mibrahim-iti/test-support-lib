@@ -147,6 +147,14 @@ machines of GitHub are too uneven, so look at the table when a change touches ho
 mvn --file load-test/pom.xml test -Dtest=StartTimes   # writes load-test/target/start-times.txt: name, start and stop in milliseconds
 ```
 
+## Versions of dependencies
+
+Every version is a property of a parent, sorted by name: `pom.xml` for the library and `consumer-tests/pom.xml` for the projects that use it. A module names
+what it needs without a version. In the consumer projects the BOMs and the drivers keep a `${...}` of the parent instead: what this parent manages would win
+over Spring Boot, and the projects have to prove what Spring Boot brings.
+
+Renovate goes by the file in which a version is written. When one moves, look at `matchFileNames` in `renovate.json`.
+
 ## Changing an image version
 
 Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does both for you: it reads the enum and the table, and
