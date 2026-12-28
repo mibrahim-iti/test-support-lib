@@ -40,8 +40,13 @@ jobs:
       - name: Measure the library of main
         run: |
           mvn --batch-mode --no-transfer-progress --file before/pom.xml install -DskipTests -Dspotbugs.skip=true
-          mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartTimes
-          mv load-test/target/start-times.txt before.txt
+          # A pull request that adds a container type measures one that main does not have, so its measurement does not compile with the library of main
+          if mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test-compile; then
+            mvn --batch-mode --no-transfer-progress --file load-test/pom.xml test -Dtest=StartTimes
+            mv load-test/target/start-times.txt before.txt
+          else
+            echo "::notice::The measurement does not compile with the library of main, so there are no times to compare with"
+          fi
 
       - name: Measure the library of the pull request
         run: |
@@ -50,6 +55,7 @@ jobs:
 
       - name: Compare
         run: |
+          if [ ! -f before.txt ]; then awk -F '|' '{ print $1 "|-|-" }' load-test/target/start-times.txt > before.txt; fi
           {
             echo "Milliseconds, the middle one of seven"
             echo

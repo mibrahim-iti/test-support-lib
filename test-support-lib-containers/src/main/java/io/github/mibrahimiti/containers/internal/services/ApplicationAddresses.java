@@ -26,8 +26,8 @@ public final class ApplicationAddresses {
   // The library replaces the URL itself. It is here for a URL that was added after that, for example by @DynamicPropertySource
   private static final Names OF_REDIS = new Names("spring.data.redis.host and spring.data.redis.port", List.of(ContainerProperties.REDIS_URL,
       "spring.data.redis.cluster.nodes", "spring.data.redis.masterreplica.nodes", "spring.data.redis.sentinel.nodes"));
-  private static final Map<ContainerType, Names> NAMES = Map.of(ContainerType.KAFKA, OF_KAFKA, ContainerType.MYSQL, OF_A_DATABASE, ContainerType.POSTGRES,
-      OF_A_DATABASE, ContainerType.REDIS, OF_REDIS, ContainerType.VALKEY, OF_REDIS);
+  private static final Map<ContainerType, Names> NAMES = Map.of(ContainerType.KAFKA, OF_KAFKA, ContainerType.MARIADB, OF_A_DATABASE, ContainerType.MYSQL,
+      OF_A_DATABASE, ContainerType.POSTGRES, OF_A_DATABASE, ContainerType.REDIS, OF_REDIS, ContainerType.VALKEY, OF_REDIS);
   // Names the properties and not their values, because a URL can contain a password
   private static final String OTHER_SERVER = """
       The application would not use the %s container but the server in %s, and the test could change data there. Remove the property for the test, or let it \

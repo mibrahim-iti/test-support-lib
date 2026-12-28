@@ -38,6 +38,11 @@
       "description": "Image of Kafka with its version, instead of the one that the library has tested."
     },
     {
+      "name": "test-support-lib.images.mariadb",
+      "type": "java.lang.String",
+      "description": "Image of MariaDB with its version, instead of the one that the library has tested."
+    },
+    {
       "name": "test-support-lib.images.mysql",
       "type": "java.lang.String",
       "description": "Image of MySQL with its version, instead of the one that the library has tested."

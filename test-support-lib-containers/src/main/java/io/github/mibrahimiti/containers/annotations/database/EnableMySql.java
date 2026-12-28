@@ -11,8 +11,8 @@ import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
  * Starts a MySQL container, the same as {@code @EnableTestContainers(ContainerType.MYSQL)}.
- * Next to other enabling annotations it adds its container to theirs, but not next to {@link EnablePostgres}: both set the same properties. The project needs
- * the JDBC driver of MySQL, {@code com.mysql:mysql-connector-j}.
+ * Next to other enabling annotations it adds its container to theirs, but not next to {@link EnableMariaDb} or {@link EnablePostgres}: they set the same
+ * properties. The project needs the JDBC driver of MySQL, {@code com.mysql:mysql-connector-j}.
  *
  * @see EnableTestContainers
  */

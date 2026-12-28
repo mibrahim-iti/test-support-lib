@@ -28,7 +28,7 @@ An application with PostgreSQL and SQS. With Spring Boot and Spring Cloud AWS:
 class OrderServiceTest {
   @Container
   @ServiceConnection
-  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18.7-alpine");
+  static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:19.0-alpine");
 
   @Container
   @ServiceConnection

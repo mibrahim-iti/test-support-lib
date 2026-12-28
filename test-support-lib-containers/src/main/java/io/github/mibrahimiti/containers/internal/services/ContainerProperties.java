@@ -61,6 +61,7 @@ public final class ContainerProperties {
     switch (containerType) {
       case ARTEMIS -> addArtemis(properties, ContainerRegistry.getArtemis());
       case KAFKA -> addKafka(properties, ContainerRegistry.getKafka());
+      case MARIADB -> addDatabase(properties, ContainerRegistry.getMariaDb());
       case MYSQL -> addDatabase(properties, ContainerRegistry.getMySql());
       case POSTGRES -> addDatabase(properties, ContainerRegistry.getPostgres());
       case REDIS, VALKEY -> addRedis(properties, ContainerRegistry.get(containerType));

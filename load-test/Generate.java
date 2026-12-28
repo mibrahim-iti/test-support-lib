@@ -94,6 +94,7 @@ public final class Generate {
         }
       }
       """;
+  private static final String MARIADB = "MARIADB";
   private static final String MYSQL = "MYSQL";
   private static final String NESTED_CLASSES = """
 
@@ -143,6 +144,7 @@ public final class Generate {
       Map.entry("KAFKA", "EnableKafkaContainer"),
       Map.entry("KINESIS", "EnableKinesis"),
       Map.entry("KMS", "EnableKms"),
+      Map.entry(MARIADB, "EnableMariaDb"),
       Map.entry(MYSQL, "EnableMySql"),
       Map.entry(POSTGRES, "EnablePostgres"),
       Map.entry(REDIS, "EnableRedis"),
@@ -154,7 +156,7 @@ public final class Generate {
       Map.entry(WIREMOCK, "EnableWireMock"));
   // The containers that take longest to start or need the most memory appear once, and so do most AWS services, which share one container; the others twice
   private static final List<String> TYPES = List.of(POSTGRES, POSTGRES, REDIS, REDIS, VALKEY, VALKEY, WIREMOCK, WIREMOCK, "SQS", "SQS",
-      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", MYSQL);
+      "S3", "S3", "STS", "KMS", "KINESIS", "EVENTBRIDGE", "STEP_FUNCTIONS", "ARTEMIS", "KAFKA", MARIADB, MYSQL);
   private static final String WIREMOCK_TESTS = """
 
         @Test
@@ -253,7 +255,7 @@ public final class Generate {
 
   private static boolean fits(String type, List<String> types) {
     // The types of a group are announced through the same properties and cannot run for the same test
-    boolean sameProperties = Stream.of(Set.of(REDIS, VALKEY), Set.of(MYSQL, POSTGRES))
+    boolean sameProperties = Stream.of(Set.of(REDIS, VALKEY), Set.of(MARIADB, MYSQL, POSTGRES))
         .anyMatch(group -> group.contains(type) && types.stream().anyMatch(group::contains));
     return !types.contains(type) && !sameProperties;
   }

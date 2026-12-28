@@ -44,6 +44,7 @@ import software.amazon.awssdk.services.sts.StsClient;
  */
 public final class Probe {
   private static final int ARTEMIS_PORT = 61616;
+  private static final Set<ContainerType> DATABASES = EnumSet.of(ContainerType.MARIADB, ContainerType.MYSQL, ContainerType.POSTGRES);
   private static final int KAFKA_PORT = 9092;
   private static final int REDIS_PORT = 6379;
   // The paths that the scenarios which ran so far have stubbed in WireMock
@@ -118,7 +119,7 @@ public final class Probe {
         assertNull(environment.getProperty(property), "The application context knows %s although nobody asked for %s".formatted(property, type));
       }
     }
-    if (expected.contains(ContainerType.MYSQL) || expected.contains(ContainerType.POSTGRES)) {
+    if (DATABASES.stream().anyMatch(expected::contains)) {
       // A context that was built for a container that has stopped fails here
       assertEquals(1, context.getBean(JdbcTemplate.class).queryForObject("select 1", Integer.class));
     }
@@ -145,6 +146,7 @@ public final class Probe {
             kms.listKeys();
           }
         }
+        case MARIADB -> selectOne(ContainerRegistry.getMariaDb());
         case MYSQL -> selectOne(ContainerRegistry.getMySql());
         case POSTGRES -> selectOne(ContainerRegistry.getPostgres());
         case REDIS, VALKEY -> ping(ContainerRegistry.get(type));
@@ -203,7 +205,7 @@ public final class Probe {
     return switch (type) {
       case ARTEMIS -> "spring.artemis.broker-url";
       case KAFKA -> "spring.kafka.bootstrap-servers";
-      case MYSQL, POSTGRES -> "spring.datasource.url";
+      case MARIADB, MYSQL, POSTGRES -> "spring.datasource.url";
       case REDIS, VALKEY -> "spring.data.redis.port";
       case WIREMOCK -> "wiremock.server.base-url";
       default -> throw new IllegalArgumentException("No property is known for " + type);
@@ -219,10 +221,10 @@ public final class Probe {
   }
 
   /**
-   * Whether another type of the same group is there: Redis and Valkey have the same properties, and so have the two databases.
+   * Whether another type of the same group is there: Redis and Valkey have the same properties, and so have the databases.
    */
   private static boolean sharesItsProperty(ContainerType type, Set<ContainerType> expected, Set<ContainerType> mayAlsoRun) {
-    return Stream.of(EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY), EnumSet.of(ContainerType.MYSQL, ContainerType.POSTGRES))
+    return Stream.of(EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY), DATABASES)
         .filter(group -> group.contains(type))
         .flatMap(Set::stream)
         .anyMatch(other -> expected.contains(other) || mayAlsoRun.contains(other));

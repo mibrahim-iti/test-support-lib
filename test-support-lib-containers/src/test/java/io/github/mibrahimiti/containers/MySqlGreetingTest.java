@@ -14,8 +14,8 @@ import io.github.mibrahimiti.containers.internal.common.AddressTakenException;
 import io.github.mibrahimiti.containers.internal.common.MySqlGreeting;
 
 /**
- * MySQL speaks first, so an IDE at its address stays silent, and the driver would wait for ever. That the real MySQL passes is shown by every test that
- * starts it.
+ * MySQL and MariaDB speak first, so an IDE at their address stays silent, and the driver would wait for ever. That the real servers pass is shown by every
+ * test that starts them.
  */
 class MySqlGreetingTest {
   private static final String IS_LISTENING = "ready for connections. Version: '9.7.4'  socket: '/var/run/mysqld/mysqld.sock'  port: 3306";
@@ -23,8 +23,8 @@ class MySqlGreetingTest {
   private static final int LONG_ENOUGH = 30_000;
 
   @ParameterizedTest
-  @ValueSource(strings = {"J\u0000\u0000\u0000\n9.7.4", "E\u0000\u0000\u0000\u00ffj\u0004Host is blocked"})
-  void shouldAcceptWhatMySqlSays(String greeting) throws IOException {
+  @ValueSource(strings = {"J\u0000\u0000\u0000\n9.7.4", "X\u0000\u0000\u0000\n12.3.4-MariaDB", "E\u0000\u0000\u0000\u00ffj\u0004Host is blocked"})
+  void shouldAcceptWhatTheServerSays(String greeting) throws IOException {
     try (FakeProgram mySql = FakeProgram.thatGreets("", greeting)) {
       MySqlGreeting.await(mySql.address(), () -> IS_LISTENING, LONG_ENOUGH);
 

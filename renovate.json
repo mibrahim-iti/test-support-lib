@@ -125,6 +125,12 @@
       "allowedVersions": "/^9\\.7\\.\\d+$/"
     },
     {
+      "description": "MariaDB stays on its long-term support version, for the same reason",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["mariadb"],
+      "allowedVersions": "/^12\\.3\\.\\d+$/"
+    },
+    {
       "description": "The WireMock image and the WireMock client move together",
       "matchPackageNames": ["wiremock/wiremock", "org.wiremock:wiremock-standalone"],
       "groupName": "wiremock"

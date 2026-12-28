@@ -21,6 +21,7 @@ import io.github.mibrahimiti.containers.annotations.aws.EnableKms;
 import io.github.mibrahimiti.containers.annotations.aws.EnableS3;
 import io.github.mibrahimiti.containers.annotations.aws.EnableSqs;
 import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
+import io.github.mibrahimiti.containers.annotations.database.EnableMariaDb;
 import io.github.mibrahimiti.containers.annotations.database.EnableMySql;
 import io.github.mibrahimiti.containers.annotations.database.EnablePostgres;
 import io.github.mibrahimiti.containers.annotations.http.EnableWireMock;
@@ -121,6 +122,13 @@ class OwnImageIntegrationTest {
   }
 
   @Test
+  void shouldRunAnotherVersionOfMariaDb() {
+    DockerContainersManager.init(OlderMariaDb.class);
+
+    assertRuns("mariadb:11.8.10", ContainerRegistry.getMariaDb());
+  }
+
+  @Test
   void shouldRunAnotherVersionOfMySql() {
     DockerContainersManager.init(OlderMySql.class);
 
@@ -169,6 +177,10 @@ class OwnImageIntegrationTest {
 
   @EnableKms(image = "floci/floci:2.7.0")
   static class NewerEmulator {
+  }
+
+  @EnableMariaDb(image = "mariadb:11.8.10")
+  static class OlderMariaDb {
   }
 
   @EnableMySql(image = "mysql:8.4.13")

@@ -33,8 +33,8 @@ cannot be stopped.
 ## For services that use the library
 
 - A service cannot add environment variables or a container type of its own without changing the library.
-- A test class cannot use PostgreSQL and MySQL together, because both are announced as the one data source of the application. An application with two databases
-  would need names of its own for the second one.
+- A test class cannot use two of PostgreSQL, MySQL and MariaDB together, because each is announced as the one data source of the application. An application
+  with two databases would need names of its own for the second one.
 - With kept containers, test classes that alternate between two versions of an image restart the container each time. Keeping one per version would avoid that.
 - Everything the library needs is a compile dependency, so a service gets WireMock and the database modules of Testcontainers whether it uses them or not.
 - Java does not stop a service from importing a class of `io.github.mibrahimiti.containers.internal`; only the name warns.
@@ -61,5 +61,5 @@ cannot be stopped.
 
 - The build runs one or two older versions of a container, not every version that somebody can choose.
 - The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
-- The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
+- The load test covers PostgreSQL, MySQL, MariaDB, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
   parallel, does not mix kept and not kept classes in one run, and its Spring application has a data source as its only client.

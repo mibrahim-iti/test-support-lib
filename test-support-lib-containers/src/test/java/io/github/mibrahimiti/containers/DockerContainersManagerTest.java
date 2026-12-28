@@ -46,7 +46,7 @@ class DockerContainersManagerTest {
   }
 
   @ParameterizedTest
-  @CsvSource({"REDIS, VALKEY", "POSTGRES, MYSQL"})
+  @CsvSource({"REDIS, VALKEY", "POSTGRES, MYSQL", "POSTGRES, MARIADB", "MYSQL, MARIADB"})
   void shouldRejectTypesWithTheSamePropertiesBeforeStartingAnything(ContainerType first, ContainerType second) {
     Set<ContainerType> containerTypes = EnumSet.of(first, second, ContainerType.WIREMOCK);
 

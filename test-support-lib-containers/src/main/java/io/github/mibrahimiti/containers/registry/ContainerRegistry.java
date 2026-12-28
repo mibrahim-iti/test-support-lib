@@ -4,6 +4,7 @@ import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.mariadb.MariaDBContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
@@ -80,6 +81,10 @@ public final class ContainerRegistry {
 
   public static AwsEmulatorContainer getLambda() {
     return getAwsEmulator(ContainerType.LAMBDA);
+  }
+
+  public static MariaDBContainer getMariaDb() {
+    return (MariaDBContainer) get(ContainerType.MARIADB);
   }
 
   public static MySQLContainer getMySql() {
