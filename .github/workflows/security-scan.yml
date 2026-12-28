@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "41 6 * * 1"
   workflow_dispatch:
+  # A release runs it first, see release.yml. The images say nothing about a release, so it leaves them out
+  workflow_call:
+    inputs:
+      dependencies-only:
+        type: boolean
   pull_request:
     paths:
       - security/**
@@ -45,15 +50,20 @@ jobs:
           go install "github.com/google/osv-scanner/v2/cmd/osv-scanner@$OSV_SCANNER_VERSION"
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-      # With the versions that Maven really chooses, and without what only the tests of the library need
+      # Through a project that has only the library. The build of the library itself chooses other versions than a user gets
       - name: List what a user of the library gets
-        run: >-
-          mvn --batch-mode --no-transfer-progress --projects test-support-lib-containers
-          "org.cyclonedx:cyclonedx-maven-plugin:$CYCLONEDX_VERSION:makeBom" -DincludeTestScope=false -DoutputFormat=json -DoutputName=library.cdx
+        run: |
+          mvn --batch-mode --no-transfer-progress install -DskipTests -Dspotbugs.skip=true
+          mvn --batch-mode --no-transfer-progress --file security/consumer/pom.xml \
+            "org.cyclonedx:cyclonedx-maven-plugin:$CYCLONEDX_VERSION:makeBom" -DoutputFormat=json -DoutputName=library.cdx
 
-      - name: Look at the dependencies
-        run: security/scan.sh dependencies test-support-lib-containers/target/library.cdx.json
+      - name: Look at the dependencies with OSV-Scanner
+        run: security/scan.sh dependencies security/consumer/target/library.cdx.json
+
+      - name: Look at the dependencies in the CVE list
+        if: ${{ !cancelled() }}
+        run: security/scan.sh cve-list security/consumer/target/library.cdx.json
 
       - name: Look at the images
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.dependencies-only }}
         run: security/scan.sh images

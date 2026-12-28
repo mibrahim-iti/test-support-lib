@@ -6,19 +6,21 @@ How a version of the library gets to Maven Central. For the maintainer; a user o
 
 1. Open [Actions, Release](https://github.com/mibrahim-iti/test-support-lib/actions/workflows/release.yml), choose "Run workflow" on `main` with the mode
    `trial`, and look at the version in its summary.
-2. Is a change in there that no comparison of the API can see, such as another behaviour or a new major version of Testcontainers? Choose the least to raise
+2. Open a project without Spring that uses the library in IntelliJ, with `1.0.0-SNAPSHOT` after a `mvn install -DskipTests` here. Does the `pom.xml` show a
+   vulnerability? The security scan runs before the release as well, but IntelliJ has a list of its own.
+3. Is a change in there that no comparison of the API can see, such as another behaviour or a new major version of Testcontainers? Choose the least to raise
    with `at-least`.
-3. Run it again with the mode `release`. The job `bundle` builds and tests the library, and the job `sign` signs it and sends it to Maven Central, which
-   checks it and holds it.
-4. When it is "Validated", publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published
+4. Run it again with the mode `release`. The job `security` looks for known vulnerabilities, the job `bundle` builds and tests the library, and the job `sign`
+   signs it and sends it to Maven Central, which checks it and holds it.
+5. When it is "Validated", publish it on [central.sonatype.com](https://central.sonatype.com/publishing/deployments), or drop it there. **A published
    version can never be changed or removed.**
-5. The workflow waits up to five and a half hours for the version to appear on Maven Central. Then it makes the
+6. The workflow waits up to five and a half hours for the version to appear on Maven Central. Then it makes the
    [release on GitHub](https://github.com/mibrahim-iti/test-support-lib/releases) and its tag by itself. If the version appears later, re-run the job
    `github-release`. If you dropped the version on Central, cancel the run. The notes list every pull request; write above them what a user has to know, with
    a link to "Upgrading from" in the usage guide. The title and the notes can still be changed, the tag and the files cannot.
-6. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
+7. Renovate proposes the new version for the README and the usage guide. That pull request runs "Test the released version": the consumer projects with the
    library from Maven Central.
-7. The documents say which version a feature comes with, and that it "is not released yet". Find these sentences with
+8. The documents say which version a feature comes with, and that it "is not released yet". Find these sentences with
    `git grep -n -A1 "not released" -- '*.md' ':!docs/adr'` and take the second half away. Check that the version in them is the one that was released.
 
 It can take some time before a published version can be downloaded everywhere.

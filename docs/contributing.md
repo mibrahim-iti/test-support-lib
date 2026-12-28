@@ -157,15 +157,23 @@ table of the security scan shows it: the number of vulnerabilities of that image
 
 ## Known vulnerabilities
 
-The workflow "Security scan" looks every Monday for known vulnerabilities, see [decision 30](adr/0030-a-weekly-security-scan.md). When it fails, its summary
-names the package and the version with the fix. Update the package. If the library cannot be affected, add the vulnerability to `security/osv-scanner.toml`,
-with the reason and a date after which it is looked at again. The table of the images is for information.
+The workflow "Security scan" looks for known vulnerabilities every Monday, on a pull request that changes a dependency, and before a release, which stops when
+something is found. See [decision 30](adr/0030-a-weekly-security-scan.md) and [decision 37](adr/0037-the-scan-sees-what-a-user-gets.md). When it fails, its
+summary names the package and the version with the fix. Update the package. If the library cannot be affected, add the vulnerability to
+`security/osv-scanner.toml`, with the reason and a date after which it is looked at again. The table of the images is for information.
 
-`security/test-scan.sh` tests the script without a scanner. To run the scan itself, install [OSV-Scanner](https://google.github.io/osv-scanner/):
+A newer version of something that Testcontainers brings has to be a dependency of the library itself. A version that only the parent manages does not reach a
+user.
+
+`security/test-scan.sh` tests the script without a scanner. To look at what a user gets in the CVE list, which needs no scanner and downloads the list first:
 
 ```bash
-security/scan.sh images
+mvn install -DskipTests
+mvn --file security/consumer/pom.xml org.cyclonedx:cyclonedx-maven-plugin:2.9.3:makeBom -DoutputFormat=json -DoutputName=library.cdx
+security/scan.sh cve-list security/consumer/target/library.cdx.json
 ```
+
+The other two commands of the script need [OSV-Scanner](https://google.github.io/osv-scanner/).
 
 ## Pull requests
 

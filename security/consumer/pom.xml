@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    A project that has only the library, for the security scan. What comes with it, and in which version, is what a user gets. The build of the library itself
+    chooses other versions, because its parent manages them. -Dtest-support-lib.version=2.2.0 looks at a released version.
+  -->
+  <groupId>com.example.consumer</groupId>
+  <artifactId>only-the-library</artifactId>
+  <version>1.0.0</version>
+
+  <properties>
+    <test-support-lib.version>1.0.0-SNAPSHOT</test-support-lib.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.mibrahim-iti</groupId>
+      <artifactId>test-support-lib-containers</artifactId>
+      <version>${test-support-lib.version}</version>
+    </dependency>
+  </dependencies>
+</project>

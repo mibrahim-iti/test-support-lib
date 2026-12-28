@@ -57,6 +57,12 @@ jobs:
       - name: Test the reminder for the token and the key
         run: release/test-expiry.sh
 
+  # Nothing is signed or sent when a user of the library would get a known vulnerability with it
+  security:
+    uses: ./.github/workflows/security-scan.yml
+    with:
+      dependencies-only: true
+
   # Builds and tests. Plugins and tests of others run here, so this job has no secrets
   bundle:
     runs-on: ubuntu-latest
@@ -117,7 +123,7 @@ jobs:
 
   # Signs and sends. Only this repository, gpg and curl run here, no Maven and nothing that Maven downloads
   sign:
-    needs: bundle
+    needs: [bundle, security]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # The secrets are in this environment, so a trial and a pull request do not get them
