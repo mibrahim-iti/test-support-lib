@@ -82,7 +82,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.3</version>
+  <version>2.2.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -138,7 +138,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.3")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.2.0")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -202,7 +202,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.1.3'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.2.0'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -248,8 +248,7 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0, which
-is not released yet.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0 or newer.
 
 The annotation for Kafka is not called `@EnableKafka`, because Spring for Apache Kafka has one with that name. Spring's annotation switches on
 `@KafkaListener` and starts no broker.
@@ -572,7 +571,7 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
 
 ## Upgrading from 2.1.3
 
-No test has to be changed for version 2.2.0, which is not released yet, but some can behave differently:
+No test has to be changed for version 2.2.0, but some can behave differently:
 
 - **PostgreSQL is a new major version.** A test that names no image now runs 19 instead of 18:
 

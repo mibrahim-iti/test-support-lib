@@ -26,7 +26,7 @@ The library is on Maven Central:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.3</version>
+  <version>2.2.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -35,7 +35,7 @@ Or with Gradle:
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.3")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.2.0")
 }
 ```
 
@@ -122,8 +122,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.7.0`              |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.7.0`              |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0, which
-is not released yet.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0 or newer.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum, and Renovate proposes newer ones as pull requests. The
