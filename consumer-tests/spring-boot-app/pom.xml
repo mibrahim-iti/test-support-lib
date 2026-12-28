@@ -179,7 +179,7 @@
           <dependency>
             <groupId>io.awspring.cloud</groupId>
             <artifactId>spring-cloud-aws-dependencies</artifactId>
-            <version>4.0.0</version>
+            <version>4.2.2</version>
             <type>pom</type>
             <scope>import</scope>
           </dependency>
@@ -190,6 +190,11 @@
         <dependency>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-starter-kafka</artifactId>
+        </dependency>
+        <!-- Spring Cloud AWS 4.2 needs Jackson for SQS and does not bring it along -->
+        <dependency>
+          <groupId>org.springframework.boot</groupId>
+          <artifactId>spring-boot-starter-jackson</artifactId>
         </dependency>
       </dependencies>
     </profile>
