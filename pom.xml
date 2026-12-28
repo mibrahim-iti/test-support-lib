@@ -72,7 +72,9 @@
     <maven-dependency-plugin.version>3.11.0</maven-dependency-plugin.version>
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-source-plugin.version>3.5.0</maven-source-plugin.version>
+    <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
     <semver-check-maven-plugin.version>1.1.3</semver-check-maven-plugin.version>
+    <spotbugs-maven-plugin.version>4.10.5.0</spotbugs-maven-plugin.version>
     <jacoco-maven-plugin.version>0.8.16</jacoco-maven-plugin.version>
 
     <!-- The default for -DskipTests, which also leaves out the coverage -->
@@ -164,7 +166,7 @@
         <plugin>
           <groupId>org.apache.maven.plugins</groupId>
           <artifactId>maven-surefire-plugin</artifactId>
-          <version>3.7.0</version>
+          <version>${maven-surefire-plugin.version}</version>
           <configuration>
             <useModulePath>false</useModulePath>
             <!-- @{argLine} is the JaCoCo agent. Mockito runs as an agent as well, because attaching itself at runtime stops working in a future JDK -->
@@ -257,7 +259,7 @@
       <plugin>
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
-        <version>4.10.5.0</version>
+        <version>${spotbugs-maven-plugin.version}</version>
         <configuration>
           <effort>Max</effort>
           <threshold>Low</threshold>

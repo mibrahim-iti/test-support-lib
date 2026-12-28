@@ -14,14 +14,6 @@
   <!-- A repository without Spring Boot: plain JUnit tests that reach the containers with plain clients -->
   <artifactId>plain-junit</artifactId>
 
-  <properties>
-    <aws-sdk.version>2.61.7</aws-sdk.version>
-    <kafka.version>4.4.0</kafka.version>
-    <mariadb.version>4.0.0</mariadb.version>
-    <mysql.version>26.10.0</mysql.version>
-    <postgresql.version>42.7.15</postgresql.version>
-  </properties>
-
   <dependencyManagement>
     <dependencies>
       <dependency>
@@ -38,8 +30,6 @@
     <dependency>
       <groupId>io.github.mibrahim-iti</groupId>
       <artifactId>test-support-lib-containers</artifactId>
-      <version>${test-support-lib.version}</version>
-      <scope>test</scope>
     </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
@@ -96,7 +86,7 @@
           <dependency>
             <groupId>org.junit</groupId>
             <artifactId>junit-bom</artifactId>
-            <version>5.12.2</version>
+            <version>${junit-5-lowest.version}</version>
             <type>pom</type>
             <scope>import</scope>
           </dependency>
@@ -112,7 +102,7 @@
           <dependency>
             <groupId>org.junit</groupId>
             <artifactId>junit-bom</artifactId>
-            <version>6.1.3</version>
+            <version>${junit-6.version}</version>
             <type>pom</type>
             <scope>import</scope>
           </dependency>
@@ -128,7 +118,7 @@
           <dependency>
             <groupId>org.junit</groupId>
             <artifactId>junit-bom</artifactId>
-            <version>5.14.5</version>
+            <version>${junit-5-latest.version}</version>
             <type>pom</type>
             <scope>import</scope>
           </dependency>
@@ -152,7 +142,6 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>3.7.0</version>
         <executions>
           <execution>
             <id>no-spring</id>
