@@ -65,6 +65,24 @@
       <artifactId>snakeyaml</artifactId>
     </dependency>
 
+    <!-- Testcontainers brings older versions of these, with known vulnerabilities. Nothing here uses the classes they are about, but every project with the
+         library would see a warning. A version that is only managed in the parent does not reach these projects, so each is a dependency of its own -->
+    <dependency>
+      <groupId>commons-codec</groupId>
+      <artifactId>commons-codec</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>commons-io</groupId>
+      <artifactId>commons-io</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-lang3</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
     <!-- The Spring part of the library. A project with Spring has these itself; a project without Spring must not get them -->
     <dependency>
       <groupId>org.springframework</groupId>
