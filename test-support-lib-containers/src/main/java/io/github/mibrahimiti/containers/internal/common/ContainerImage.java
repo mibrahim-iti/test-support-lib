@@ -18,7 +18,7 @@ public enum ContainerImage {
   MYSQL("mysql", "9.7.4"),
   POSTGRES("postgres", "18.7-alpine"),
   REDIS("redis", "8.12.2"),
-  VALKEY("valkey/valkey", "9.1.5"),
+  VALKEY("valkey/valkey", "9.2.2"),
   // Not the alpine variant: it exists for amd64 only and does not start on arm64, which is what Apple Silicon needs
   WIREMOCK("wiremock/wiremock", "3.13.3");
 
