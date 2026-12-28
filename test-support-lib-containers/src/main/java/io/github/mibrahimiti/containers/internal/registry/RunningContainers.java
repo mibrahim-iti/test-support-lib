@@ -106,7 +106,7 @@ public final class RunningContainers {
     return keptTypes;
   }
 
-  public static synchronized void register(ContainerType type, GenericContainer<?> container) {
+  public static void register(ContainerType type, GenericContainer<?> container) {
     Assert.notNull(type, "type must not be null");
     Assert.notNull(container, "container must not be null");
 
