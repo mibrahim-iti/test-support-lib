@@ -165,6 +165,8 @@
                   <excludes>
                     <exclude>org.springframework.boot</exclude>
                     <exclude>org.springframework</exclude>
+                    <!-- The library brings a newer one than Testcontainers does, because of CVE-2026-119078 -->
+                    <exclude>commons-codec:commons-codec:(,1.23.0)</exclude>
                   </excludes>
                   <includes>
                     <include>org.springframework:spring-core</include>

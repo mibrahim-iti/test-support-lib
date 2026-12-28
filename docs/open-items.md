@@ -60,6 +60,8 @@ cannot be stopped.
 ## Build
 
 - The build runs one or two older versions of a container, not every version that somebody can choose.
+- The security scan looks at the versions that the build of the library chooses. The parent manages newer versions of Commons Compress, IO and Lang, and Maven
+  does not hand those on to a project that uses the library: it gets the ones that Testcontainers asks for.
 - The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
 - The load test covers PostgreSQL, MySQL, MariaDB, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
   parallel, does not mix kept and not kept classes in one run, and its Spring application has a data source as its only client.
