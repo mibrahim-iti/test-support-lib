@@ -29,6 +29,7 @@ class UtilityClassConstructorTest {
       "io.github.mibrahimiti.containers.internal.services.ApplicationAddresses",
       "io.github.mibrahimiti.containers.internal.services.ApplicationFiles",
       "io.github.mibrahimiti.containers.internal.services.ContainerProperties",
+      "io.github.mibrahimiti.containers.internal.services.ContainerStarts",
       "io.github.mibrahimiti.containers.internal.services.DatabaseDrivers",
       "io.github.mibrahimiti.containers.internal.services.DockerContainersManager",
       "io.github.mibrahimiti.containers.internal.services.EnabledContainers",

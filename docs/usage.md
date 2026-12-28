@@ -45,6 +45,19 @@ about 8 GB of memory. The time comes from five runs on Kiri and four on Docker D
 Another computer can give another result. To measure it on yours, or to compare two other runtimes, see
 [Comparing container runtimes](../compare-runtimes/README.md).
 
+### A container does not start
+
+The test class fails, and the message names every container that did not start, with its image and the reason:
+
+```text
+1 of 2 containers did not start:
+- POSTGRES with postgres:99: Status 404: {"message":"manifest for postgres:99 not found"}. Check the name and the version of the image, and whether this
+  computer can reach its registry
+```
+
+The other new containers of that class stop again, and the next test class runs as usual. When Docker is not running, the message says so once, and not for
+every container.
+
 ### Another program has the port of a container
 
 An IDE listens on many ports of `127.0.0.1`, and on a Mac Docker Desktop can give a container one of the same numbers. The tests would then talk to the IDE.

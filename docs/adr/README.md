@@ -38,6 +38,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 32  | [Kept containers keep the AWS credentials](0032-kept-containers-keep-the-aws-credentials.md)                     |
 | 33  | [A container has to answer at its own address](0033-a-container-answers-at-its-own-address.md)                   |
 | 34  | [MySQL and HTTP containers notice another program](0034-mysql-and-the-http-containers-notice-another-program.md) |
+| 35  | [A test class gets all its containers or none](0035-all-containers-of-a-test-class-or-none.md)                   |
 
 ## Adding a record
 

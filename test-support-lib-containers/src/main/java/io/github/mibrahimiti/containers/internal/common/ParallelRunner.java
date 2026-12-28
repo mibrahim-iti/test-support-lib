@@ -1,6 +1,8 @@
 package io.github.mibrahimiti.containers.internal.common;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
@@ -11,42 +13,29 @@ import org.springframework.util.Assert;
  * container: the caller then waits as long as the slowest task takes and not as long as all tasks take together.
  */
 public final class ParallelRunner {
-  private static final String TASKS_REQUIRED = "tasks must not be null";
-
   private ParallelRunner() {
     throw new IllegalStateException("You must not instantiate that class");
   }
 
   /**
-   * Runs the tasks and returns when every task has ended, also when the calling thread is interrupted while it waits; it stays interrupted then.
+   * Runs the tasks and returns when every task has ended. A task that fails does not stop the others. An interrupt of the calling thread does not end the
+   * wait; the thread stays interrupted then.
    *
-   * @return what went wrong, in the order of the tasks. Empty when no task failed
+   * @return the tasks that failed, each with its failure, in the order of the tasks. Empty when no task failed
    */
-  public static List<Throwable> failuresOf(List<Runnable> tasks) {
-    Assert.notNull(tasks, TASKS_REQUIRED);
+  public static <T extends Runnable> Map<T, Throwable> failuresOf(List<T> tasks) {
+    Assert.notNull(tasks, "tasks must not be null");
 
     List<CompletableFuture<Optional<Throwable>>> outcomes = tasks.stream()
         .map(task -> CompletableFuture.supplyAsync(() -> outcomeOf(task), ParallelRunner::startThread))
         .toList();
-    // Unlike get(), join() goes on waiting after an interrupt and keeps the interrupt flag, so no task still runs when this method returns
-    return outcomes.stream().flatMap(outcome -> outcome.join().stream()).toList();
-  }
-
-  /**
-   * Runs the tasks and returns when every task has ended. A task that fails does not stop the others.
-   *
-   * @throws IllegalStateException when a task failed, with the failure of the first such task in the list as its cause, or when the calling thread is
-   *     interrupted while it waits
-   */
-  public static void run(List<Runnable> tasks) {
-    Assert.notNull(tasks, TASKS_REQUIRED);
-
-    failuresOf(tasks).stream().findFirst().ifPresent(failure -> {
-      throw new IllegalStateException("A task failed: " + failure, failure);
-    });
-    if (Thread.currentThread().isInterrupted()) {
-      throw new IllegalStateException("Interrupted while the tasks were running");
+    Map<T, Throwable> failures = new LinkedHashMap<>();
+    for (int i = 0; i < outcomes.size(); i++) {
+      T task = tasks.get(i);
+      // Unlike get(), join() goes on waiting after an interrupt and keeps the interrupt flag, so no task still runs when this method returns
+      outcomes.get(i).join().ifPresent(failure -> failures.put(task, failure));
     }
+    return failures;
   }
 
   private static Optional<Throwable> outcomeOf(Runnable task) {
