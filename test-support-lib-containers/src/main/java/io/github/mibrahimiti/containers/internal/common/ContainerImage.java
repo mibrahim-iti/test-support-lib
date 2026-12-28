@@ -16,7 +16,7 @@ public enum ContainerImage {
   AWS_EMULATOR("floci/floci", "2.7.0"),
   KAFKA("apache/kafka-native", "4.4.0"),
   MYSQL("mysql", "9.7.4"),
-  POSTGRES("postgres", "18.7-alpine"),
+  POSTGRES("postgres", "19.0-alpine"),
   REDIS("redis", "8.12.2"),
   VALKEY("valkey/valkey", "9.2.2"),
   // Not the alpine variant: it exists for amd64 only and does not start on arm64, which is what Apple Silicon needs

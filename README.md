@@ -98,7 +98,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 
 | Container type    | Shortcut annotation     | Image                            |
 |-------------------|-------------------------|----------------------------------|
-| `POSTGRES`        | `@EnablePostgres`       | `postgres:18.7-alpine`           |
+| `POSTGRES`        | `@EnablePostgres`       | `postgres:19.0-alpine`           |
 | `MYSQL`           | `@EnableMySql`          | `mysql:9.7.4`                    |
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.2`                   |
 | `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.2.2`            |
