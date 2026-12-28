@@ -15,7 +15,7 @@
   <artifactId>plain-junit</artifactId>
 
   <properties>
-    <aws-sdk.version>2.44.8</aws-sdk.version>
+    <aws-sdk.version>2.61.7</aws-sdk.version>
     <kafka.version>4.4.0</kafka.version>
     <mysql.version>26.10.0</mysql.version>
     <postgresql.version>42.7.15</postgresql.version>
