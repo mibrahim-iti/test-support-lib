@@ -39,14 +39,14 @@ You need Java 17 or newer and a running Docker. Then:
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.1.3</version>
+  <version>2.2.0</version>
   <scope>test</scope>
 </dependency>
 ```
 
 ```kotlin
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.1.3")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.2.0")
 }
 ```
 
@@ -156,7 +156,7 @@ Spring, [`MySqlTest`](../consumer-tests/plain-junit/src/test/java/com/example/co
 
 ## MariaDB
 
-`@EnableMariaDb` needs version 2.2.0, which is not released yet. Everything is the same as for [MySQL](#mysql), with another annotation and another driver:
+`@EnableMariaDb` needs version 2.2.0 or newer. Everything is the same as for [MySQL](#mysql), with another annotation and another driver:
 
 ```java
 @SpringBootTest
