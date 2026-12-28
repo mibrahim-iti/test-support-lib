@@ -27,5 +27,6 @@ library, on a day nobody changed anything.
 ## Consequences
 
 - An update is a pull request that the whole build checks: both architectures and the consumer projects.
-- The image table in the README is written by hand and can be behind the enum.
+- The image table in the README repeats the versions of the enum. It was kept by hand until Valkey 9.2.2, and that update left it behind. Now Renovate changes
+  both, and a test compares them.
 - Automatic merging is only as safe as the tests: for PostgreSQL, Redis and Valkey they prove that the container starts and answers a simple request.

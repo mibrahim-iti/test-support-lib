@@ -101,7 +101,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `POSTGRES`        | `@EnablePostgres`       | `postgres:18.7-alpine`           |
 | `MYSQL`           | `@EnableMySql`          | `mysql:9.7.4`                    |
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.2`                   |
-| `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.1.5`            |
+| `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.2.2`            |
 | `ARTEMIS`         | `@EnableArtemis`        | `apache/artemis:2.58.0`          |
 | `KAFKA`           | `@EnableKafkaContainer` | `apache/kafka-native:4.4.0`      |
 | `WIREMOCK`        | `@EnableWireMock`       | `wiremock/wiremock:3.13.3`       |
@@ -123,8 +123,9 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 `KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
-that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum; Renovate proposes newer ones as pull requests, so
-this table can be behind the enum.
+that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum, and Renovate proposes newer ones as pull requests. The
+table shows the newest code; an older version of the library can start older images, and the README of its
+[tag](https://github.com/mibrahim-iti/test-support-lib/tags) names them.
 
 Without a word from you, a test runs the image of this table. You only name one when you need another version, for one test or for the whole project:
 

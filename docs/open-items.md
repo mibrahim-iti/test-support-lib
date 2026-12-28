@@ -64,4 +64,3 @@ cannot be stopped.
 - The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
 - The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
   parallel, does not mix kept and not kept classes in one run, and its Spring application has a data source as its only client.
-- The image table in the README is kept by hand.
