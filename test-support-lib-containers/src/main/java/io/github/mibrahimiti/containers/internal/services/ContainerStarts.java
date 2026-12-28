@@ -84,7 +84,7 @@ public final class ContainerStarts {
    * The message of the innermost failure that has one. Testcontainers wraps the reason several times, and the outer messages only say that a start failed.
    */
   private static String reasonOf(Throwable failure) {
-    return causesOf(failure).map(Throwable::getMessage)
+    return causesOf(failure).flatMap(cause -> Stream.ofNullable(cause.getMessage()))
         .filter(message -> !message.isBlank())
         .reduce((outer, inner) -> inner)
         .map(String::strip)
