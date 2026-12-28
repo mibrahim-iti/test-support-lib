@@ -40,6 +40,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 34  | [MySQL and HTTP containers notice another program](0034-mysql-and-the-http-containers-notice-another-program.md) |
 | 35  | [A test class gets all its containers or none](0035-all-containers-of-a-test-class-or-none.md)                   |
 | 36  | [MariaDB is a type of its own and shares the greeting of MySQL](0036-mariadb.md)                                 |
+| 37  | [The security scan sees what a user gets, and a release waits for it](0037-the-scan-sees-what-a-user-gets.md)    |
 
 ## Adding a record
 
