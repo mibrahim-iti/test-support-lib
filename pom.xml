@@ -131,7 +131,7 @@
         <version>${jspecify.version}</version>
       </dependency>
 
-      <!-- Newer versions of libraries that only come in through other dependencies -->
+      <!-- Newer versions of libraries that Testcontainers brings. The library names them as its own dependencies, so a project gets them as well -->
       <dependency>
         <groupId>commons-codec</groupId>
         <artifactId>commons-codec</artifactId>

@@ -34,4 +34,6 @@ vulnerable WireMock and old images by hand.
 - Libraries that are packed inside another one, as in `wiremock-standalone`, are only found when the vulnerability names the outer one.
 - A vulnerability that GitHub has not reviewed yet names no package in its database, so the scan does not find it. CVE-2026-119078 in Commons Codec was one: an
   IDE showed it on 28 December 2026, seven weeks after it became known.
+- A newer version of something that Testcontainers brings has to be a dependency of the library itself. Managed in the parent only, it is what the scan sees and
+  not what a user gets. That hid three vulnerabilities of Commons Lang 3.18.0.
 - A finding says that a version is affected, not that the library is. Somebody has to look.
