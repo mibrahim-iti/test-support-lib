@@ -47,7 +47,7 @@ public final class DockerContainersManager {
   private static final Thread SHUTDOWN_HOOK = new Thread(RunningContainers::stopAll, "test-containers-shutdown");
   // An application has one data source and one cache under these names, so the containers of a group cannot serve the same test
   private static final List<Set<ContainerType>> TYPES_WITH_THE_SAME_PROPERTIES =
-      List.of(EnumSet.of(ContainerType.MYSQL, ContainerType.POSTGRES), EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY));
+      List.of(EnumSet.of(ContainerType.MARIADB, ContainerType.MYSQL, ContainerType.POSTGRES), EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY));
   // What was started last for each image of the library, which can be another version. It is also read without the lock
   private static final Map<ContainerImage, DockerImageName> startedImages = new ConcurrentHashMap<>();
   private static final ReentrantLock lock = new ReentrantLock(true);
@@ -57,6 +57,7 @@ public final class DockerContainersManager {
 
     NEW_CONTAINERS.put(ContainerType.ARTEMIS, CommonTestContainers::artemis);
     NEW_CONTAINERS.put(ContainerType.KAFKA, CommonTestContainers::kafka);
+    NEW_CONTAINERS.put(ContainerType.MARIADB, CommonTestContainers::mariadb);
     NEW_CONTAINERS.put(ContainerType.MYSQL, CommonTestContainers::mysql);
     NEW_CONTAINERS.put(ContainerType.POSTGRES, CommonTestContainers::postgres);
     NEW_CONTAINERS.put(ContainerType.REDIS, CommonTestContainers::redis);

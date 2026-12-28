@@ -11,11 +11,11 @@ import java.util.function.Supplier;
 import org.springframework.util.Assert;
 
 /**
- * Waits for the greeting of MySQL, which speaks first. Its driver waits for that without a limit, so with another program at the address, which waits for the
- * client in turn, a test run would hang.
+ * Waits for the greeting of MySQL or MariaDB, which speak first. Their drivers wait for that without a limit, so with another program at the address, which
+ * waits for the client in turn, a test run would hang.
  */
 public final class MySqlGreeting {
-  // MySQL listens inside the container before it is set up, and says "port: 0" then
+  // The server listens inside the container before it is set up, and says "port: 0" then
   private static final String IS_LISTENING = "port: 3306";
   private static final long PAUSE_NANOS = TimeUnit.MILLISECONDS.toNanos(100);
   private static final int SILENCE_MILLIS = 2_000;
@@ -29,9 +29,9 @@ public final class MySqlGreeting {
   }
 
   /**
-   * Returns when MySQL has greeted, or when the time is over, which says nothing about the address.
+   * Returns when the server has greeted, or when the time is over, which says nothing about the address.
    *
-   * @param log what the container has written so far. Silence only counts when MySQL says there that it listens
+   * @param log what the container has written so far. Silence only counts when the server says there that it listens
    * @throws AddressTakenException when another program is at the address
    */
   public static void await(InetSocketAddress address, Supplier<String> log, long timeoutMillis) {

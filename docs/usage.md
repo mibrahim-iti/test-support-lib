@@ -227,6 +227,7 @@ class OrderServiceTest {
 |-------------------|-------------------------|------------------|
 | `POSTGRES`        | `@EnablePostgres`       | PostgreSQL       |
 | `MYSQL`           | `@EnableMySql`          | MySQL            |
+| `MARIADB`         | `@EnableMariaDb`        | MariaDB          |
 | `REDIS`           | `@EnableRedis`          | Redis            |
 | `VALKEY`          | `@EnableValkey`         | Valkey           |
 | `ARTEMIS`         | `@EnableArtemis`        | Apache Artemis   |
@@ -247,7 +248,8 @@ class OrderServiceTest {
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | The AWS emulator |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | The AWS emulator |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0, which
+is not released yet.
 
 The annotation for Kafka is not called `@EnableKafka`, because Spring for Apache Kafka has one with that name. Spring's annotation switches on
 `@KafkaListener` and starts no broker.
@@ -266,9 +268,10 @@ Rules:
 - A `@Nested` class uses the containers of the class around it. It can add containers and stubs of its own with an annotation on the nested class. All of
   them stop when the outermost class with an enabling annotation ends, not when the nested class ends.
 - On a Spring test class, a `@Nested` class that adds no containers shares the application context of the class around it.
-- `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time. The same holds for `POSTGRES` and `MYSQL`.
-- `MYSQL` needs the JDBC driver of MySQL in the project, `com.mysql:mysql-connector-j`: Testcontainers waits for the database with it. The library does not
-  bring the driver, and says so when it is missing.
+- `REDIS` and `VALKEY` use the same properties, so only one of them can run at a time. The same holds for `POSTGRES`, `MYSQL` and
+  `MARIADB`.
+- `MYSQL` and `MARIADB` need their JDBC driver in the project, `com.mysql:mysql-connector-j` or `org.mariadb.jdbc:mariadb-java-client`: Testcontainers waits
+  for the database with it. The library does not bring the drivers, and says so when one is missing.
 
 ## In a Spring Boot service
 
@@ -342,8 +345,8 @@ On a plain JUnit class the annotations can also stand on single methods. The con
 
 ### The registry
 
-`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getMySql()`, `getArtemis()`, `getKafka()`,
-`getWireMock()`, and for the AWS services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`,
+`ContainerRegistry` has one method per container type that has a class of its own: `getPostgres()`, `getMySql()`, `getMariaDb()`, `getArtemis()`,
+`getKafka()`, `getWireMock()`, and for the AWS services `getDynamoDb()`, `getSqs()`, `getS3()`, `getSns()`, `getSecretsManager()`, `getParameterStore()`,
 `getSts()`, `getSes()`, `getCognito()`, `getEventBridge()`, `getKinesis()`, `getKms()`, `getLambda()` and `getStepFunctions()`. The AWS methods all
 return the same `AwsEmulatorContainer`, which gives the endpoint, the region and the credentials.
 
@@ -424,7 +427,7 @@ What the tests of the service have to take care of:
   after themselves, use names of their own, or ask for fresh containers.
 - A shared application context keeps working between classes: a message listener of the application still consumes from its queue while another class
   runs.
-- `REDIS` and `VALKEY` can both stay alive, and so can `POSTGRES` and `MYSQL`; a single class can still use only one of the two.
+- `REDIS` and `VALKEY` can both stay alive, and so can `POSTGRES`, `MYSQL` and `MARIADB`; a single class can still use only one of them.
 - Spring keeps up to 32 application contexts, and each has a connection pool of its own on the same kept database. A service whose test classes ask
   for many different sets of containers can run out of database connections; a small pool for tests, such as
   `spring.datasource.hikari.maximum-pool-size: 2`, avoids that, or [fewer contexts at the same time](#fewer-application-contexts-at-the-same-time).
@@ -544,6 +547,7 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
 |----------------------------------------|-------------------|
 | `test-support-lib.images.postgres`     | `POSTGRES`        |
 | `test-support-lib.images.mysql`        | `MYSQL`           |
+| `test-support-lib.images.mariadb`      | `MARIADB`         |
 | `test-support-lib.images.redis`        | `REDIS`           |
 | `test-support-lib.images.valkey`       | `VALKEY`          |
 | `test-support-lib.images.artemis`      | `ARTEMIS`         |
@@ -558,13 +562,37 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
   An image without a version is refused, because Docker would take the newest one.
 - The library is tested with the versions in the README. Another version usually works, and whether it does is up to the project that chooses it. For
   `aws-emulator` that means another version of Floci; other emulators are not supported. For `kafka` it means `apache/kafka-native` or `apache/kafka`;
-  the image of Confluent starts in another way. For `mysql` it does not mean MariaDB. For `artemis`, versions up to 2.44.0 are in the image
+  the image of Confluent starts in another way. MariaDB does not start as `mysql`, nor MySQL as `mariadb`. For `artemis`, versions up to 2.44.0 are in the image
   `apache/activemq-artemis` and newer ones in `apache/artemis`; both work.
 - A `@Nested` class uses the container of the class around it, so it cannot name another image for it.
 - One emulator serves every AWS service. `@EnableSqs(image = "floci/floci:2.4.0")` next to `@EnableS3` runs that version for both, and two different ones fail
   the test.
 - With [kept containers](#keeping-containers-for-the-whole-test-run) one container per type is kept. A class that asks for another version replaces it,
   which costs a container start and, with Spring, a new application context. So keep the number of versions in one project small.
+
+## Upgrading from 2.1.3
+
+No test has to be changed for version 2.2.0, which is not released yet, but some can behave differently:
+
+- **PostgreSQL is a new major version.** A test that names no image now runs 19 instead of 18:
+
+  | Container  | 2.1.3 | 2.2.0 |
+  |------------|-------|-------|
+  | PostgreSQL | 18.7  | 19.0  |
+  | Valkey     | 9.1.5 | 9.2.2 |
+
+  To stay on the version that production runs, [name it](#other-image-versions) for the whole project in `src/test/resources/application.yaml`:
+
+  ```yaml
+  test-support-lib:
+    images:
+      postgres: postgres:18.7-alpine
+  ```
+
+- **A container that does not start fails the test class with a new message.** It names every container with its image and the reason, and the other new
+  containers of that class stop at once. See [a container does not start](#a-container-does-not-start).
+
+New: [`@EnableMariaDb`](examples.md#mariadb).
 
 ## Upgrading from 2.0.0
 

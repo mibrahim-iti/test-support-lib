@@ -1,5 +1,7 @@
 package io.github.mibrahimiti.containers.internal.services;
 
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.util.Assert;
@@ -8,14 +10,15 @@ import org.springframework.util.ClassUtils;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 
 /**
- * Testcontainers waits for MySQL with a JDBC connection, so the container cannot start without the driver. The library does not bring it: its licence is the
- * GPL with an exception for open source, and the project that uses MySQL has it already.
+ * Testcontainers waits for MariaDB and MySQL with a JDBC connection, so these containers cannot start without the driver. The library does not bring the
+ * drivers: their licences are the LGPL and the GPL with an exception for open source, and the project that uses the database has its driver already.
  */
 final class DatabaseDrivers {
-  private static final String MYSQL_DRIVER = "com.mysql.cj.jdbc.Driver";
-  private static final String MYSQL_DRIVER_IS_MISSING = """
-      The MYSQL container needs the JDBC driver of MySQL, which is not on the test classpath. \
-      Add com.mysql:mysql-connector-j to the project, with test scope if only the tests use it\
+  private static final Map<ContainerType, Driver> DRIVERS = new EnumMap<>(Map.of(
+      ContainerType.MARIADB, new Driver("org.mariadb.jdbc.Driver", "org.mariadb.jdbc:mariadb-java-client"),
+      ContainerType.MYSQL, new Driver("com.mysql.cj.jdbc.Driver", "com.mysql:mysql-connector-j")));
+  private static final String DRIVER_IS_MISSING = """
+      The %s container needs its JDBC driver, which is not on the test classpath. Add %s to the project, with test scope if only the tests use it\
       """;
 
   private DatabaseDrivers() {
@@ -29,8 +32,16 @@ final class DatabaseDrivers {
     Assert.notNull(containerTypes, "containerTypes must not be null");
     Assert.notNull(classpath, "classpath must not be null");
 
-    if (containerTypes.contains(ContainerType.MYSQL) && !ClassUtils.isPresent(MYSQL_DRIVER, classpath)) {
-      throw new IllegalStateException(MYSQL_DRIVER_IS_MISSING);
-    }
+    DRIVERS.forEach((containerType, driver) -> {
+      if (containerTypes.contains(containerType) && !ClassUtils.isPresent(driver.className(), classpath)) {
+        throw new IllegalStateException(DRIVER_IS_MISSING.formatted(containerType, driver.artifact()));
+      }
+    });
+  }
+
+  /**
+   * @param artifact what a project adds to its build, without the version
+   */
+  private record Driver(String className, String artifact) {
   }
 }

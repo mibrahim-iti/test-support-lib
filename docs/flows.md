@@ -84,7 +84,7 @@ Before the first task runs, `init()` decides which image each container gets, an
 
 ```mermaid
 flowchart TD
-  A["DockerContainersManager.init(types)"] --> B{"Two types with the same properties,<br/>or no JDBC driver for MySQL?"}
+  A["DockerContainersManager.init(types)"] --> B{"Two types with the same properties,<br/>or no JDBC driver for the database?"}
   B -- yes --> C["IllegalStateException, nothing has started"]
   B -- no --> D{"Does the annotation name an image?"}
   D -- yes --> E["That image"]

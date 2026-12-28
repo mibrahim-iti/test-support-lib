@@ -37,8 +37,8 @@ class StartTimes {
 
   private static Map<String, Set<ContainerType>> scenarios() {
     Map<String, Set<ContainerType>> scenarios = new LinkedHashMap<>();
-    for (ContainerType type : EnumSet.of(ContainerType.ARTEMIS, ContainerType.KAFKA, ContainerType.MYSQL, ContainerType.POSTGRES, ContainerType.REDIS,
-        ContainerType.SQS, ContainerType.VALKEY, ContainerType.WIREMOCK)) {
+    for (ContainerType type : EnumSet.of(ContainerType.ARTEMIS, ContainerType.KAFKA, ContainerType.MARIADB, ContainerType.MYSQL, ContainerType.POSTGRES,
+        ContainerType.REDIS, ContainerType.SQS, ContainerType.VALKEY, ContainerType.WIREMOCK)) {
       scenarios.put(type.name(), EnumSet.of(type));
     }
     scenarios.put("POSTGRES, REDIS, SQS and WIREMOCK", EnumSet.of(ContainerType.POSTGRES, ContainerType.REDIS, ContainerType.SQS, ContainerType.WIREMOCK));

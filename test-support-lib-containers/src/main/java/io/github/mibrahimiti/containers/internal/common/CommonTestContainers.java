@@ -7,6 +7,7 @@ import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.kafka.KafkaContainer;
+import org.testcontainers.mariadb.MariaDBContainer;
 import org.testcontainers.mysql.MySQLContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -58,6 +59,12 @@ public final class CommonTestContainers {
         .withCommand("sh", "-c", KAFKA_START)
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
+  }
+
+  public static MariaDBContainer mariadb(DockerImageName image) {
+    Assert.notNull(image, IMAGE_REQUIRED);
+
+    return new GreetedMariaDbContainer(image);
   }
 
   public static MySQLContainer mysql(DockerImageName image) {

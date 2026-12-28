@@ -3,7 +3,7 @@
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.mibrahim-iti/test-support-lib-containers)](https://central.sonatype.com/artifact/io.github.mibrahim-iti/test-support-lib-containers)
 
 A library that starts the containers an integration test needs, announces them to the application and cleans up afterwards. One annotation covers
-PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and fourteen AWS services, on Spring Boot test classes and on plain JUnit classes.
+PostgreSQL, MySQL, MariaDB, Redis, Valkey, Artemis, Kafka, WireMock and fourteen AWS services, on Spring Boot test classes and on plain JUnit classes.
 
 ## Features
 
@@ -81,7 +81,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 - Use the annotations of test-support-lib (`io.github.mibrahim-iti:test-support-lib-containers`) for every container a test needs, such as
   `@EnablePostgres`, `@EnableRedis`, `@EnableSqs` or `@EnableWireMock`. Several can stand on one test class.
 - For Kafka use `@EnableKafkaContainer`. `@EnableKafka` belongs to Spring and starts no broker.
-- One test class can use PostgreSQL or MySQL, not both, and Redis or Valkey, not both. MySQL needs `com.mysql:mysql-connector-j` in the project.
+- One test class can use one of PostgreSQL, MySQL and MariaDB, and one of Redis and Valkey. MySQL needs `com.mysql:mysql-connector-j` in the project, and
+  MariaDB `org.mariadb.jdbc:mariadb-java-client`.
 - In version 1.0.0 all annotations are in `io.github.mibrahimiti.containers.annotations`. Since version 2.0.0 the shortcuts are in packages below it:
   `aws`, `cache`, `database`, `http` and `messaging`.
 - Do not start containers by hand, and do not set their addresses: the library sets the properties for Spring Boot and Spring Cloud AWS.
@@ -100,6 +101,7 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 |-------------------|-------------------------|----------------------------------|
 | `POSTGRES`        | `@EnablePostgres`       | `postgres:19.0-alpine`           |
 | `MYSQL`           | `@EnableMySql`          | `mysql:9.7.4`                    |
+| `MARIADB`         | `@EnableMariaDb`        | `mariadb:12.3.4`                 |
 | `REDIS`           | `@EnableRedis`          | `redis:8.12.2`                   |
 | `VALKEY`          | `@EnableValkey`         | `valkey/valkey:9.2.2`            |
 | `ARTEMIS`         | `@EnableArtemis`        | `apache/artemis:2.58.0`          |
@@ -120,7 +122,8 @@ new, so most agents do not know it yet. Copy this into the `AGENTS.md` or `CLAUD
 | `EVENTBRIDGE`     | `@EnableEventBridge`    | `floci/floci:2.7.0`              |
 | `STEP_FUNCTIONS`  | `@EnableStepFunctions`  | `floci/floci:2.7.0`              |
 
-`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer.
+`KAFKA`, `MYSQL`, `KMS`, `KINESIS`, `EVENTBRIDGE` and `STEP_FUNCTIONS` need version 2.0.0 or newer. `MARIADB` needs version 2.2.0, which
+is not released yet.
 
 The AWS services are served by one [Floci](https://github.com/floci-io/floci) container, a free AWS emulator under the MIT licence. It accepts requests
 that AWS would reject for missing permissions. The versions are pinned in the `ContainerImage` enum, and Renovate proposes newer ones as pull requests. The
