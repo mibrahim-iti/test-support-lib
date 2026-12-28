@@ -282,6 +282,9 @@ The same works for `StringRedisTemplate`, `JmsTemplate`, and for `SqsTemplate`, 
 Manager and Parameter Store clients of Spring Cloud AWS. See the tests in
 [`spring-boot-app`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring).
 
+Does the context fail with "Sqs integration requires a Jackson 2 or Jackson 3 library on the classpath"? Spring Cloud AWS 4.2 needs Jackson for SQS and does
+not bring it along. Add `spring-boot-starter-jackson` to the application.
+
 Spring Cloud AWS does not configure Cognito, EventBridge, Kinesis, KMS, Lambda, Step Functions and STS, and for SES only the older `SesClient`. For
 these the library sets `sts.endpoint` and `sts.region`, and the same for the others, such as `kms` and `lambda`. An application that builds these
 clients itself reads the endpoint from a property, for example `@Value("${sts.endpoint}")`, and needs nothing else: the AWS SDK takes the credentials
