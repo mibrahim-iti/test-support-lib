@@ -16,6 +16,8 @@ Testcontainers, so `@EnableMySql(image = "mariadb:...")` fails. [Decision 25](00
 - The driver `mariadb-java-client` is not a dependency of the library. When it is missing, the library says so before it starts anything, as for MySQL.
 - MariaDB greets a client in the protocol of MySQL and writes the same line into its log when it listens. So `MySqlGreeting` also notices another program at the
   address of MariaDB, see [decision 34](0034-mysql-and-the-http-containers-notice-another-program.md).
+- The address of the container has `sslMode=disable`. Version 4 of the driver wants an encrypted connection by default, and MariaDB 10.11 has no certificate for
+  one, so the container would not start. Version 3.5 does not encrypt by default either.
 
 ## Options considered
 
@@ -23,9 +25,17 @@ Testcontainers, so `@EnableMySql(image = "mariadb:...")` fails. [Decision 25](00
   test would also not say which database it runs.
 - The driver as a dependency: its licence, the LGPL, is easier to live with than the one of MySQL, but every user of the library would get a driver that most
   do not need.
+- Tell people to use version 3.5 of the driver with an older MariaDB: the library makes the address, so it can avoid the problem.
+- `sslMode=allow`, which encrypts when the server can: only version 4 of the driver knows it.
 - MariaDB 13: newer, but its versions are maintained only until the next one appears.
 
 ## Consequences
 
 - The library has one more module of Testcontainers, `testcontainers-mariadb`, as a dependency.
 - The next long-term version of MariaDB needs a change in `renovate.json`.
+- A test does not show whether the application can reach a MariaDB over an encrypted connection.
+
+## Evidence
+
+Tried on 28 December 2026 with MariaDB 10.11.14: version 4.0.0 of the driver fails with "Trying to connect with ssl, but ssl not enabled in the server", and
+connects with `sslMode=disable`. `OlderMariaDbTest` of the consumer project without Spring runs MariaDB 10.11.

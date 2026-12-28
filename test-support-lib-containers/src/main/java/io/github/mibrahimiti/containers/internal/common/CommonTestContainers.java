@@ -61,10 +61,12 @@ public final class CommonTestContainers {
         .withEnv("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1");
   }
 
+  @SuppressWarnings("resource")
   public static MariaDBContainer mariadb(DockerImageName image) {
     Assert.notNull(image, IMAGE_REQUIRED);
 
-    return new GreetedMariaDbContainer(image);
+    // From version 4 on, the driver wants an encrypted connection unless the address says otherwise, and MariaDB 10.11 has no certificate for that
+    return new GreetedMariaDbContainer(image).withUrlParam("sslMode", "disable");
   }
 
   public static MySQLContainer mysql(DockerImageName image) {

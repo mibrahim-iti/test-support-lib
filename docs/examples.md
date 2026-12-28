@@ -176,6 +176,8 @@ class MariaDbIntegrationTest {
 ```
 
 - The project needs the JDBC driver, `org.mariadb.jdbc:mariadb-java-client`. The address starts with `jdbc:mariadb:`, which the driver of MySQL does not accept.
+- The address ends with `?sslMode=disable`. From version 4 on, the driver wants an encrypted connection by default, and an older MariaDB such as 10.11 does not
+  offer one. With this option, versions 3.5 and 4 of the driver work with every MariaDB.
 - The container runs the long-term version of MariaDB. `@EnableMariaDb(image = "mariadb:11.8.10")` runs another one.
 
 In the build: [`MariaDbIntegrationTest`](../consumer-tests/spring-boot-app/src/test/java/com/example/consumer/spring/MariaDbIntegrationTest.java) and, without
