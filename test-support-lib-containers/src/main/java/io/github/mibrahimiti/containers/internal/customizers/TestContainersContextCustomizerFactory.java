@@ -6,10 +6,10 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.test.context.ContextConfigurationAttributes;
 import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.ContextCustomizerFactory;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Registered in META-INF/spring.factories. Creates a customizer for every test class that carries {@link EnableTestContainers}, directly or through a composed

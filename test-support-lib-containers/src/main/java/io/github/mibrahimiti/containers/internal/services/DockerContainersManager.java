@@ -14,7 +14,6 @@ import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
 import org.springframework.core.env.Environment;
-import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
@@ -25,6 +24,7 @@ import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 import io.github.mibrahimiti.containers.internal.registry.SystemPropertyRegistry;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 public final class DockerContainersManager {

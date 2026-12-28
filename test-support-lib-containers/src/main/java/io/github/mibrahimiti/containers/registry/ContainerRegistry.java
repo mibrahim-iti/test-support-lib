@@ -1,6 +1,5 @@
 package io.github.mibrahimiti.containers.registry;
 
-import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.kafka.KafkaContainer;
@@ -13,6 +12,7 @@ import io.github.mibrahimiti.containers.common.WireMockContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.exceptions.ContainerNotEnabledException;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Gives a test the containers it has enabled, and their addresses. It only answers; starting and stopping is the work of the library.

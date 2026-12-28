@@ -10,10 +10,10 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
 
-import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Finds out whether the service of a container answers at its address, or another program of this computer. An IDE listens on many ports of 127.0.0.1, and

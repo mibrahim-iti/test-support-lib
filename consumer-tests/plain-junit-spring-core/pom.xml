@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.example.consumer</groupId>
+    <artifactId>consumer-tests</artifactId>
+    <version>1.0.0</version>
+  </parent>
+
+  <!-- A repository that has spring-core and nothing else of Spring, because its own annotation uses @AliasFor. The library does not bring spring-core -->
+  <artifactId>plain-junit-spring-core</artifactId>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.github.mibrahim-iti</groupId>
+      <artifactId>test-support-lib-containers</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework</groupId>
+      <artifactId>spring-core</artifactId>
+      <version>${spring-core.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+</project>

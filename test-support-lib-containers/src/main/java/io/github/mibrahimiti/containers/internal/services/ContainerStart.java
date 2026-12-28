@@ -3,13 +3,13 @@ package io.github.mibrahimiti.containers.internal.services;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.ContainerStarter;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The start of one container that a test class needs and that does not run yet.

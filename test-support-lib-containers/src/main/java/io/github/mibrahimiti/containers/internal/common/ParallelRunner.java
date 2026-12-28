@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Runs tasks side by side, each on a thread of its own, and waits until all of them have ended. It suits tasks that mostly wait, such as starting a

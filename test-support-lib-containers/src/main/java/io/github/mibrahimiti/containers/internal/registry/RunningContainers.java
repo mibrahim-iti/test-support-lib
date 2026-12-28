@@ -13,11 +13,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The containers that run at the moment and the ones among them that a test class uses. Tests ask {@code ContainerRegistry}, which only reads from here.

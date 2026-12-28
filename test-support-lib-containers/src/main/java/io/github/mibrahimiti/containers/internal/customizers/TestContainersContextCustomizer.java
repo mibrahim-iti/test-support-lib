@@ -10,13 +10,13 @@ import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.test.context.ContextCustomizer;
 import org.springframework.test.context.MergedContextConfiguration;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.services.ApplicationAddresses;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Makes the container types and images of a test class part of the key Spring uses to cache application contexts, so test classes that ask for different

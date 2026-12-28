@@ -4,10 +4,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import java.util.Set;
 
-import org.springframework.util.Assert;
-import org.springframework.util.ClassUtils;
-
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.support.Assert;
+import io.github.mibrahimiti.containers.internal.support.Classpath;
 
 /**
  * Testcontainers waits for MariaDB and MySQL with a JDBC connection, so these containers cannot start without the driver. The library does not bring the
@@ -33,7 +32,7 @@ final class DatabaseDrivers {
     Assert.notNull(classpath, "classpath must not be null");
 
     DRIVERS.forEach((containerType, driver) -> {
-      if (containerTypes.contains(containerType) && !ClassUtils.isPresent(driver.className(), classpath)) {
+      if (containerTypes.contains(containerType) && !Classpath.has(driver.className(), classpath)) {
         throw new IllegalStateException(DRIVER_IS_MISSING.formatted(containerType, driver.artifact()));
       }
     });

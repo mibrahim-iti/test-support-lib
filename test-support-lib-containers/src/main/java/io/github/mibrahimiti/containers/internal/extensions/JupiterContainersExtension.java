@@ -12,14 +12,14 @@ import org.junit.jupiter.api.extension.TestInstanceFactoryContext;
 import org.junit.jupiter.api.extension.TestInstancePreConstructCallback;
 import org.junit.platform.commons.support.AnnotationSupport;
 import org.junit.platform.commons.support.HierarchyTraversalMode;
-import org.springframework.util.Assert;
-import org.springframework.util.ClassUtils;
 
 import io.github.mibrahimiti.containers.annotations.EnableTestContainers;
 import io.github.mibrahimiti.containers.internal.services.DockerContainersManager;
 import io.github.mibrahimiti.containers.internal.services.EnabledContainers;
 import io.github.mibrahimiti.containers.internal.services.LibrarySettings;
 import io.github.mibrahimiti.containers.internal.services.WireMockStubManager;
+import io.github.mibrahimiti.containers.internal.support.Assert;
+import io.github.mibrahimiti.containers.internal.support.Classpath;
 
 public class JupiterContainersExtension
     implements TestInstancePreConstructCallback, BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback {
@@ -34,7 +34,7 @@ public class JupiterContainersExtension
 
   // The classes of Spring that the Spring part of this extension needs. They come from spring-test, which a project without Spring does not have
   private static final boolean SPRING_IS_PRESENT =
-      ClassUtils.isPresent("org.springframework.test.context.junit.jupiter.SpringExtension", JupiterContainersExtension.class.getClassLoader());
+      Classpath.has("org.springframework.test.context.junit.jupiter.SpringExtension", JupiterContainersExtension.class.getClassLoader());
 
   /**
    * Whether containers run for the whole class: its own, or the ones of a class around a {@code @Nested} class.

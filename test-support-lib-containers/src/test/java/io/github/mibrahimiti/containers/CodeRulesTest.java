@@ -51,7 +51,9 @@ class CodeRulesTest {
   }
 
   private static Object instanceOf(Class<?> type) throws ReflectiveOperationException {
-    return type.getDeclaredConstructor().newInstance();
+    Constructor<?> constructor = type.getDeclaredConstructor();
+    constructor.setAccessible(true);
+    return constructor.newInstance();
   }
 
   private static void invoke(Executable executable, Object[] arguments) throws ReflectiveOperationException {

@@ -2,7 +2,6 @@ package io.github.mibrahimiti.containers.internal.common;
 
 import java.time.Duration;
 
-import org.springframework.util.Assert;
 import org.testcontainers.activemq.ArtemisContainer;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -14,6 +13,7 @@ import org.testcontainers.utility.DockerImageName;
 
 import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.common.WireMockContainer;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * How each container is created. Which image it runs is decided by the caller.

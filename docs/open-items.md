@@ -61,7 +61,7 @@ cannot be stopped.
 
 - The build runs one or two older versions of a container, not every version that somebody can choose.
 - The security scan does not find a vulnerability whose entry names a product and no Maven package, as those of the Spring Framework do, until GitHub has
-  reviewed it. A project without Spring gets `spring-core` 6.2 with the library, and the makers of Spring give no free fixes for 6.2 any more.
+  reviewed it.
 - The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
 - The load test covers PostgreSQL, MySQL, MariaDB, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in
   parallel, does not mix kept and not kept classes in one run, and its Spring application has a data source as its only client.

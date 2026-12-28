@@ -1,4 +1,4 @@
-package com.example.consumer.plain;
+package com.example.consumer.alias;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

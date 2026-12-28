@@ -1,6 +1,6 @@
 package io.github.mibrahimiti.containers.internal.model;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The name of a setting of the library, such as {@code test-support-lib.images.postgres}.

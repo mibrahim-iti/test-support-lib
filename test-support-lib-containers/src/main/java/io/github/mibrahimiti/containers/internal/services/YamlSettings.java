@@ -10,11 +10,12 @@ import java.util.Properties;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
-import org.springframework.util.Assert;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 import org.yaml.snakeyaml.error.YAMLException;
+
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Reads a YAML file as properties, the way Spring Boot reads {@code application.yml}: nested names are joined with a dot, and a later document of the file

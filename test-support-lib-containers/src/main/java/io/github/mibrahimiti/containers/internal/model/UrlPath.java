@@ -1,6 +1,6 @@
 package io.github.mibrahimiti.containers.internal.model;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The path of a stub, with a query if it has one, such as {@code /api/greeting?name=Anna}.

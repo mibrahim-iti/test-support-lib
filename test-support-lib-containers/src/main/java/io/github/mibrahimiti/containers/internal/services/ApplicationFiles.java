@@ -11,13 +11,12 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Stream;
 
-import org.springframework.core.env.Profiles;
-import org.springframework.util.Assert;
-import org.springframework.util.ClassUtils;
-import org.springframework.util.StringUtils;
-
+import io.github.mibrahimiti.containers.internal.model.ProfileExpression;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
+import io.github.mibrahimiti.containers.internal.support.Classpath;
 
 /**
  * Reads {@code application.yaml} and the files of the active profiles, such as {@code application-test.yaml}, from the root of the test classpath, for a
@@ -36,7 +35,7 @@ final class ApplicationFiles {
   private static final String INCLUDED_PROFILES_VARIABLE = "SPRING_PROFILES_INCLUDE";
   private static final String PROFILE_GROUP = "spring.profiles.group.";
   private static final boolean SPRING_TEST_IS_PRESENT =
-      ClassUtils.isPresent("org.springframework.test.context.ActiveProfiles", ApplicationFiles.class.getClassLoader());
+      Classpath.has("org.springframework.test.context.ActiveProfiles", ApplicationFiles.class.getClassLoader());
   private static final Map<List<List<ProfileName>>, Properties> settingsByProfiles = new ConcurrentHashMap<>();
 
   private ApplicationFiles() {
@@ -89,7 +88,7 @@ final class ApplicationFiles {
 
   private static void addWithGroup(ProfileName profile, Properties settings, Set<ProfileName> profiles) {
     if (profiles.add(profile)) {
-      split(settings.getProperty(PROFILE_GROUP + profile, "")).forEach(member -> addWithGroup(member, settings, profiles));
+      profilesIn(settings.getProperty(PROFILE_GROUP + profile, "")).forEach(member -> addWithGroup(member, settings, profiles));
     }
   }
 
@@ -100,13 +99,13 @@ final class ApplicationFiles {
     if (document.stringPropertyNames().stream().anyMatch(name -> name.startsWith(CONDITION) && !name.equals(CONDITION_ON_PROFILE))) {
       return false;
     }
-    String[] expressions = StringUtils.tokenizeToStringArray(document.getProperty(CONDITION_ON_PROFILE, ""), ",");
+    List<ProfileExpression> conditions = split(document.getProperty(CONDITION_ON_PROFILE, "")).map(ProfileExpression::new).toList();
     // An empty condition holds, as in Spring Boot
-    return expressions.length == 0 || Profiles.of(expressions).matches(profile -> profiles.contains(new ProfileName(profile)));
+    return conditions.isEmpty() || conditions.stream().anyMatch(condition -> condition.asPredicate().test(profiles));
   }
 
   private static List<ProfileName> fromSystem(String property, String environmentVariable) {
-    return split(System.getProperty(property, System.getenv().getOrDefault(environmentVariable, "")));
+    return profilesIn(System.getProperty(property, System.getenv().getOrDefault(environmentVariable, "")));
   }
 
   /**
@@ -114,12 +113,16 @@ final class ApplicationFiles {
    */
   private static List<ProfileName> profiles(Properties settings, List<ProfileName> activeProfiles, List<ProfileName> includedProfiles) {
     List<ProfileName> named = new ArrayList<>(includedProfiles);
-    named.addAll(split(settings.getProperty(INCLUDED_PROFILES, "")));
-    named.addAll(activeProfiles.isEmpty() ? split(settings.getProperty(ACTIVE_PROFILES, "")) : activeProfiles);
+    named.addAll(profilesIn(settings.getProperty(INCLUDED_PROFILES, "")));
+    named.addAll(activeProfiles.isEmpty() ? profilesIn(settings.getProperty(ACTIVE_PROFILES, "")) : activeProfiles);
 
     Set<ProfileName> profiles = new LinkedHashSet<>();
     named.forEach(profile -> addWithGroup(profile, settings, profiles));
-    return profiles.isEmpty() ? split(settings.getProperty(DEFAULT_PROFILES, "default")) : List.copyOf(profiles);
+    return profiles.isEmpty() ? profilesIn(settings.getProperty(DEFAULT_PROFILES, "default")) : List.copyOf(profiles);
+  }
+
+  private static List<ProfileName> profilesIn(String commaSeparated) {
+    return split(commaSeparated).map(ProfileName::new).toList();
   }
 
   private static Properties readAll(ClassLoader classpath, String name, List<ProfileName> profiles) {
@@ -148,7 +151,7 @@ final class ApplicationFiles {
     }
   }
 
-  private static List<ProfileName> split(String profiles) {
-    return Arrays.stream(StringUtils.tokenizeToStringArray(profiles, ",")).map(ProfileName::new).toList();
+  private static Stream<String> split(String commaSeparated) {
+    return Arrays.stream(commaSeparated.split(",")).map(String::trim).filter(part -> !part.isEmpty());
   }
 }

@@ -41,6 +41,7 @@ One file per decision that shaped the library. Each says what the situation was,
 | 35  | [A test class gets all its containers or none](0035-all-containers-of-a-test-class-or-none.md)                   |
 | 36  | [MariaDB is a type of its own and shares the greeting of MySQL](0036-mariadb.md)                                 |
 | 37  | [The security scan sees what a user gets, and a release waits for it](0037-the-scan-sees-what-a-user-gets.md)    |
+| 38  | [A project without Spring gets nothing of Spring](0038-no-spring-without-spring.md)                              |
 
 ## Adding a record
 

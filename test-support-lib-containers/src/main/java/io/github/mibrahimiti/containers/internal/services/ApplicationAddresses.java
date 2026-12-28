@@ -8,10 +8,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 import org.springframework.core.env.Environment;
-import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 import io.github.mibrahimiti.containers.registry.ContainerRegistry;
 
 /**

@@ -1,4 +1,4 @@
-package com.example.consumer.plain;
+package com.example.consumer.alias;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -11,7 +11,7 @@ import io.github.mibrahimiti.containers.annotations.cache.EnableRedis;
 
 /**
  * An annotation that a team writes itself: the Redis version of the team in one place, which a single test can still change. {@code @AliasFor} is in
- * {@code spring-core}, which the library brings along, so the project needs no Spring for it.
+ * {@code spring-core}, the only part of Spring that this project has.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE, ElementType.METHOD})

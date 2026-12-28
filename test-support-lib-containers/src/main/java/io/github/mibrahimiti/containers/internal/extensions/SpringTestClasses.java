@@ -9,8 +9,8 @@ import org.springframework.test.context.TestContextAnnotationUtils;
 import org.springframework.test.context.TestContextAnnotationUtils.AnnotationDescriptor;
 import org.springframework.test.context.TestExecutionListeners;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.util.Assert;
 
+import io.github.mibrahimiti.containers.internal.support.Assert;
 import io.github.mibrahimiti.containers.listeners.ContainersTestExecutionListener;
 
 /**

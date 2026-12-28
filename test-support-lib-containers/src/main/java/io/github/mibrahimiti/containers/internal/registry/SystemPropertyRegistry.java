@@ -6,7 +6,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * Sets system properties for the running containers and remembers what was there before, so the properties can be put back when the containers stop. Without

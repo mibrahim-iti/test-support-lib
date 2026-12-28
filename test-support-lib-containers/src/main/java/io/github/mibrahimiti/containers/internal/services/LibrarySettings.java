@@ -11,9 +11,9 @@ import java.util.TreeSet;
 
 import org.jspecify.annotations.Nullable;
 import org.springframework.core.env.Environment;
-import org.springframework.util.Assert;
 
 import io.github.mibrahimiti.containers.internal.model.SettingName;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The settings a service can give the library. They are looked up in this order, and the first place that has a value decides:

@@ -2,7 +2,7 @@ package io.github.mibrahimiti.containers.internal.model;
 
 import java.util.regex.Pattern;
 
-import org.springframework.util.Assert;
+import io.github.mibrahimiti.containers.internal.support.Assert;
 
 /**
  * The full name of a Docker image with its version, such as {@code postgres:15.10-alpine}. Without a version Docker takes the newest image, and the tests would
