@@ -2,6 +2,7 @@ package io.github.mibrahimiti.containers.internal.services;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -13,7 +14,6 @@ import org.testcontainers.containers.ContainerFetchException;
 
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
-import io.github.mibrahimiti.containers.internal.common.ParallelRunner.Failure;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
 
 /**
@@ -42,10 +42,11 @@ public final class ContainerStarts {
   public static void run(List<ContainerStart> starts) {
     Assert.notNull(starts, "starts must not be null");
 
-    List<Failure<ContainerStart>> failures = ParallelRunner.failuresOf(starts);
+    Map<ContainerStart, Throwable> failures = ParallelRunner.failuresOf(starts);
     if (!failures.isEmpty()) {
-      IllegalStateException failure = new IllegalStateException(messageOf(failures, starts.size()), failures.get(0).cause());
-      failures.stream().skip(1).map(Failure::cause).forEach(failure::addSuppressed);
+      List<Throwable> reasons = List.copyOf(failures.values());
+      IllegalStateException failure = new IllegalStateException(messageOf(failures, starts.size()), reasons.get(0));
+      reasons.stream().skip(1).forEach(failure::addSuppressed);
       throw stopped(starts, failure);
     }
     if (Thread.currentThread().isInterrupted()) {
@@ -60,23 +61,24 @@ public final class ContainerStarts {
     return Stream.iterate(failure, Objects::nonNull, Throwable::getCause);
   }
 
-  private static boolean isWithoutDocker(Failure<ContainerStart> failure) {
-    String reason = reasonOf(failure.cause());
+  private static boolean isWithoutDocker(Throwable failure) {
+    String reason = reasonOf(failure);
     return NO_DOCKER_TEXTS.stream().anyMatch(reason::contains);
   }
 
-  private static String lineOf(Failure<ContainerStart> failure) {
-    String types = failure.task().containerTypes().stream().map(ContainerType::name).collect(Collectors.joining(", "));
-    String advice = causesOf(failure.cause()).anyMatch(ContainerFetchException.class::isInstance) ? CHECK_THE_IMAGE : "";
-    return "- %s with %s: %s%s".formatted(types, failure.task().image(), reasonOf(failure.cause()), advice);
+  private static String lineOf(ContainerStart start, Throwable failure) {
+    String types = start.containerTypes().stream().map(ContainerType::name).collect(Collectors.joining(", "));
+    String advice = causesOf(failure).anyMatch(ContainerFetchException.class::isInstance) ? CHECK_THE_IMAGE : "";
+    return "- %s with %s: %s%s".formatted(types, start.image(), reasonOf(failure), advice);
   }
 
-  private static String messageOf(List<Failure<ContainerStart>> failures, int starts) {
-    if (failures.stream().allMatch(ContainerStarts::isWithoutDocker)) {
+  private static String messageOf(Map<ContainerStart, Throwable> failures, int starts) {
+    if (failures.values().stream().allMatch(ContainerStarts::isWithoutDocker)) {
       return NO_DOCKER;
     }
-    String lines = failures.stream().map(ContainerStarts::lineOf).collect(Collectors.joining("\n"));
-    return "%d of %d containers did not start:\n%s".formatted(failures.size(), starts, lines);
+    String summary = "%d of %d containers did not start:".formatted(failures.size(), starts);
+    return Stream.concat(Stream.of(summary), failures.entrySet().stream().map(failure -> lineOf(failure.getKey(), failure.getValue())))
+        .collect(Collectors.joining("\n"));
   }
 
   /**

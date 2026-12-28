@@ -197,6 +197,6 @@ public final class RunningContainers {
         }
       });
     }
-    return ParallelRunner.failuresOf(stops).stream().map(ParallelRunner.Failure::cause).toList();
+    return List.copyOf(ParallelRunner.failuresOf(stops).values());
   }
 }

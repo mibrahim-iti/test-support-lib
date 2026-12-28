@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
@@ -18,7 +19,7 @@ import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 class ParallelRunnerTest {
   @Test
   void shouldDoNothingForNoTasks() {
-    assertEquals(List.of(), ParallelRunner.failuresOf(List.of()));
+    assertEquals(Map.of(), ParallelRunner.failuresOf(List.of()));
   }
 
   @Test
@@ -30,7 +31,7 @@ class ParallelRunnerTest {
     };
     List<Runnable> tasks = List.of(finished::incrementAndGet, failingTask, finished::incrementAndGet);
 
-    assertEquals(List.of(new ParallelRunner.Failure<>(failingTask, failure)), ParallelRunner.failuresOf(tasks));
+    assertEquals(Map.of(failingTask, failure), ParallelRunner.failuresOf(tasks));
     assertEquals(2, finished.get());
   }
 
@@ -43,7 +44,7 @@ class ParallelRunnerTest {
     };
     Thread.currentThread().interrupt();
     try {
-      assertEquals(List.of(), ParallelRunner.failuresOf(List.of(slowTask)));
+      assertEquals(Map.of(), ParallelRunner.failuresOf(List.of(slowTask)));
       assertTrue(Thread.currentThread().isInterrupted());
       assertEquals(1, finished.get(), "The runner returned before the task had ended");
     } finally {
@@ -68,7 +69,7 @@ class ParallelRunnerTest {
       }
     };
 
-    assertEquals(List.of(), ParallelRunner.failuresOf(List.of(task, task)));
+    assertEquals(Map.of(), ParallelRunner.failuresOf(List.of(task, task)));
 
     assertEquals(List.of(true, true), List.copyOf(daemon));
   }

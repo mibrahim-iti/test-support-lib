@@ -52,7 +52,7 @@ git checkout --quiet .
 expect 9.0.1 patch "no change"
 
 change internal/common/ParallelRunner.java 'startThread' 'startDaemonThread'
-change internal/common/ParallelRunner.java 'public static void run(' 'public static void added() {\n  }\n\n  public static void run('
+change internal/common/ParallelRunner.java 'private ParallelRunner() {' 'public static void added() {\n  }\n\n  private ParallelRunner() {'
 expect 9.0.1 patch "a change in an internal class"
 
 change registry/ContainerRegistry.java '  public static boolean isEnabled(' \
