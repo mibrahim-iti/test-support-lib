@@ -149,8 +149,8 @@ mvn --file load-test/pom.xml test -Dtest=StartTimes   # writes load-test/target/
 
 ## Changing an image version
 
-Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does the first for you: it reads the enum and proposes
-updates as pull requests. The arm64 job shows whether the new image exists for both architectures.
+Change the version in `internal/common/ContainerImage` and in the table of the README. Renovate does both for you: it reads the enum and the table, and
+proposes updates as pull requests. `ReadmeImageTableTest` fails when the two differ. The arm64 job shows whether the new image exists for both architectures.
 
 Renovate follows the name of an image. When a project gives its image another name, no update comes any more and nothing says so, as with Artemis in 2026. The
 table of the security scan shows it: the number of vulnerabilities of that image only grows.

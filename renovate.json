@@ -15,6 +15,13 @@
     },
     {
       "customType": "regex",
+      "description": "The same images in the table of the README, so both change in one pull request. ReadmeImageTableTest compares them",
+      "managerFilePatterns": ["/^README\\.md$/"],
+      "matchStrings": ["\\| `[A-Z0-9_]+` +\\| `@\\w+` +\\| `(?<depName>[^:`]+):(?<currentValue>[^`]+)`"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
       "description": "The Testcontainers version that two consumer projects on Spring Boot 3.5 set through a property of Spring Boot",
       "managerFilePatterns": ["/(^|/)spring-boot-parent-app/pom\\.xml$/", "/(^|/)gradle/spring-boot-3\\.5/build\\.gradle\\.kts$/"],
       "matchStrings": [
