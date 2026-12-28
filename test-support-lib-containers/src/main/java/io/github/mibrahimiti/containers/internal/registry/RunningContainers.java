@@ -33,6 +33,16 @@ public final class RunningContainers {
   }
 
   /**
+   * Remembers a container that has just started, so that {@link #stopAll()} stops it. No test class uses it before {@link #register}.
+   */
+  public static void add(ContainerType type, GenericContainer<?> container) {
+    Assert.notNull(type, "type must not be null");
+    Assert.notNull(container, "container must not be null");
+
+    containers.put(type, container);
+  }
+
+  /**
    * Ends the use of every container without stopping it. No container is enabled afterwards; {@link #findRunning(ContainerType)} still finds them, and
    * {@link #stopAll()} stops them.
    *
@@ -107,10 +117,7 @@ public final class RunningContainers {
   }
 
   public static void register(ContainerType type, GenericContainer<?> container) {
-    Assert.notNull(type, "type must not be null");
-    Assert.notNull(container, "container must not be null");
-
-    containers.put(type, container);
+    add(type, container);
     enabled.put(type, Boolean.TRUE);
   }
 
@@ -190,6 +197,6 @@ public final class RunningContainers {
         }
       });
     }
-    return ParallelRunner.failuresOf(stops);
+    return ParallelRunner.failuresOf(stops).stream().map(ParallelRunner.Failure::cause).toList();
   }
 }

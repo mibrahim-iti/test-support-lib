@@ -60,12 +60,14 @@ The containers live for one method. A class may carry the annotations on the cla
 ```mermaid
 flowchart TD
   A["DockerContainersManager.init(types)"] --> B["One task per container type<br/>all AWS services share one task"]
-  B --> C["ParallelRunner.run()<br/>each task on a thread of its own"]
+  B --> C["ContainerStarts.run()<br/>each task on a thread of its own"]
   C --> D["Container starts and its wait strategy succeeds"]
   D --> L{"ServiceCheck: does the service<br/>answer at its address?"}
   L -- "no, another program does" --> M["Stop it and start it again,<br/>three times at most"]
   M --> D
-  L -- yes --> E["RunningContainers.register(type, container)"]
+  L -- yes --> N{"Did every container start?"}
+  N -- no --> O["Stop the ones that did, and fail<br/>with the reason of each that did not"]
+  N -- yes --> E["RunningContainers.register(type, container)"]
   E --> F["ContainerProperties.of(type)<br/>the property names and values"]
   F --> G["SystemPropertyRegistry.set()<br/>remember the old value, set the new one"]
   F --> H["TestContainersPropertyBuilder.buildProperties()<br/>the properties of the types a Spring context is built for"]
@@ -74,8 +76,9 @@ flowchart TD
   J --> K["SystemPropertyRegistry.restore()<br/>old values back, new ones removed"]
 ```
 
-If a start fails, the other starts still finish. Then `init` throws an `IllegalStateException` with the failure as its cause, and the cleanup of the
-test class stops what did start.
+If a start fails, the other starts still finish. Then `ContainerStarts` stops the containers that this call has started and throws an
+`IllegalStateException` that names every container that did not start. No container was in use yet, so the next test class begins as if nothing had
+happened. See [decision 35](adr/0035-all-containers-of-a-test-class-or-none.md).
 
 Before the first task runs, `init()` decides which image each container gets, and refuses what cannot work:
 

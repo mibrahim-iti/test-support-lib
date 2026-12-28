@@ -91,6 +91,13 @@
       <artifactId>junit-jupiter</artifactId>
     </dependency>
 
+    <!-- Runs a test class inside a test, to see what JUnit does when a container does not start -->
+    <dependency>
+      <groupId>org.junit.platform</groupId>
+      <artifactId>junit-platform-testkit</artifactId>
+      <scope>test</scope>
+    </dependency>
+
     <!-- Only the tests use the client of Kafka: an application brings its own -->
     <dependency>
       <groupId>org.apache.kafka</groupId>

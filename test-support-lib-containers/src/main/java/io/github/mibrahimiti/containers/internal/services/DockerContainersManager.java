@@ -18,12 +18,9 @@ import org.springframework.util.Assert;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
 
-import io.github.mibrahimiti.containers.common.AwsEmulatorContainer;
 import io.github.mibrahimiti.containers.enums.ContainerType;
 import io.github.mibrahimiti.containers.internal.common.CommonTestContainers;
 import io.github.mibrahimiti.containers.internal.common.ContainerImage;
-import io.github.mibrahimiti.containers.internal.common.ContainerStarter;
-import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 import io.github.mibrahimiti.containers.internal.model.ImageName;
 import io.github.mibrahimiti.containers.internal.model.ProfileName;
 import io.github.mibrahimiti.containers.internal.registry.RunningContainers;
@@ -51,7 +48,7 @@ public final class DockerContainersManager {
   // An application has one data source and one cache under these names, so the containers of a group cannot serve the same test
   private static final List<Set<ContainerType>> TYPES_WITH_THE_SAME_PROPERTIES =
       List.of(EnumSet.of(ContainerType.MYSQL, ContainerType.POSTGRES), EnumSet.of(ContainerType.REDIS, ContainerType.VALKEY));
-  // What was started last for each image of the library, which can be another version. The containers start on threads of their own
+  // What was started last for each image of the library, which can be another version. It is also read without the lock
   private static final Map<ContainerImage, DockerImageName> startedImages = new ConcurrentHashMap<>();
   private static final ReentrantLock lock = new ReentrantLock(true);
 
@@ -95,12 +92,15 @@ public final class DockerContainersManager {
    * container that was kept after {@link #endUse(KeepContainers)} is used again and not started a second time, unless it runs another image than the one
    * asked for. Then a new container replaces it.
    *
+   * <p>When one container does not start, none of the given containers is in use afterwards, and the ones that this call has started are stopped again.
+   *
    * @param images          the images that annotations name for some of the types, see {@link ImageSettings}
    * @param profilesOfTest  the profiles that the test names itself, because their files can set images as well
    * @param freshContainers {@code true} to replace a kept container by a new one, so the test class gets containers that no earlier class has used. The
    *                        Spring contexts that were built with a replaced container are discarded. A container that is in use at the moment stays.
    * @throws IllegalStateException when two types with the same properties would run at the same time, when the project has no driver for a database, when an
-   *                               annotation names another image for a container that is in use, or when a replaced container could not be stopped
+   *                               annotation names another image for a container that is in use, when a replaced container could not be stopped, or
+   *                               when a container does not start
    */
   public static void init(Set<ContainerType> containerTypes, Map<ContainerType, ImageName> images, List<ProfileName> profilesOfTest, boolean freshContainers) {
     Assert.notNull(containerTypes, CONTAINER_TYPES_REQUIRED);
@@ -121,13 +121,13 @@ public final class DockerContainersManager {
       rejectAnotherImageForAContainerInUse(images.keySet(), chosenImages);
       replaceKeptContainers(freshContainers ? containerTypes : typesThatRunAnotherImage(chosenImages));
 
-      List<Runnable> starts = new ArrayList<>();
-      chosenImages.forEach((containerType, image) -> Optional.ofNullable(NEW_CONTAINERS.get(containerType))
-          .ifPresent(newContainer -> starts.add(() -> init(containerType, newContainer, image))));
-      starts.add(() -> initAwsEmulator(chosenImages));
+      chosenImages.keySet().removeIf(ContainerRegistry::isEnabled);
+      List<ContainerStart> starts = missingContainers(chosenImages);
+      ContainerStarts.run(starts);
 
-      // The containers start side by side, so the wait is as long as the slowest start and not as long as all starts together
-      ParallelRunner.run(starts);
+      // Only now, when every container runs: a start that failed leaves nothing in use, so the next test class begins as if it had not happened
+      starts.forEach(start -> startedImages.put(ContainerImage.of(start.containerTypes().get(0)), start.image()));
+      chosenImages.keySet().forEach(DockerContainersManager::use);
     } finally {
       lock.unlock();
     }
@@ -210,32 +210,18 @@ public final class DockerContainersManager {
     return images.containsKey(containerType) ? ImageSettings.imageOfAnnotation(image, images.get(containerType)) : ImageSettings.imageOf(image, profilesOfTest);
   }
 
-  private static void init(ContainerType containerType, Function<DockerImageName, GenericContainer<?>> newContainer, DockerImageName image) {
-    if (ContainerRegistry.isEnabled(containerType)) {
-      return;
+  /**
+   * The running container that serves the type, whether a test class uses it or not. One emulator serves every AWS service, so it can have started for
+   * another one. A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one.
+   */
+  private static Optional<GenericContainer<?>> containerFor(ContainerType containerType) {
+    if (!containerType.isAwsService()) {
+      return RunningContainers.findRunning(containerType);
     }
-
-    // A kept container has the address that a reused Spring context was built with, so it must be this one and not a new one
-    GenericContainer<?> container = RunningContainers.findRunning(containerType).orElseGet(() -> {
-      startedImages.put(ContainerImage.of(containerType), image);
-      return ContainerStarter.start(containerType, newContainer.apply(image));
-    });
-    register(containerType, container);
-  }
-
-  // Nothing closes the container here: it has to outlive this method and stops when its test class ends, or when the JVM exits
-  @SuppressWarnings("resource")
-  private static void initAwsEmulator(Map<ContainerType, DockerImageName> chosenImages) {
-    List<Map.Entry<ContainerType, DockerImageName>> awsServices = chosenImages.entrySet().stream()
-        .filter(chosen -> chosen.getKey().isAwsService() && !ContainerRegistry.isEnabled(chosen.getKey()))
-        .toList();
-    if (awsServices.isEmpty()) {
-      return;
-    }
-
-    // Every AWS service has the same image, the one of the emulator
-    AwsEmulatorContainer container = runningOrNewAwsEmulator(awsServices.get(0).getKey(), awsServices.get(0).getValue());
-    awsServices.forEach(awsService -> register(awsService.getKey(), container));
+    return Arrays.stream(ContainerType.values())
+        .filter(ContainerType::isAwsService)
+        .flatMap(awsService -> RunningContainers.findRunning(awsService).stream())
+        .findFirst();
   }
 
   /**
@@ -245,34 +231,31 @@ public final class DockerContainersManager {
     return Arrays.stream(ContainerType.values()).filter(containerType -> ContainerImage.of(containerType) == image).anyMatch(ContainerRegistry::isEnabled);
   }
 
+  /**
+   * The starts that are needed to have a container for each type. The AWS services share one.
+   */
+  private static List<ContainerStart> missingContainers(Map<ContainerType, DockerImageName> chosenImages) {
+    List<ContainerStart> starts = new ArrayList<>();
+    List<ContainerType> awsServices = new ArrayList<>();
+    chosenImages.forEach((containerType, image) -> {
+      if (containerFor(containerType).isEmpty()) {
+        Optional.ofNullable(NEW_CONTAINERS.get(containerType)).ifPresentOrElse(
+            newContainer -> starts.add(new ContainerStart(List.of(containerType), image, () -> newContainer.apply(image))),
+            () -> awsServices.add(containerType));
+      }
+    });
+    // Every AWS service has the same image, the one of the emulator
+    awsServices.stream().findFirst().map(chosenImages::get)
+        .ifPresent(image -> starts.add(new ContainerStart(awsServices, image, () -> CommonTestContainers.awsEmulator(image))));
+    return starts;
+  }
+
   private static void replaceKeptContainers(Set<ContainerType> containerTypes) {
     Set<ContainerType> replacedTypes = RunningContainers.keptTypesServedWith(containerTypes);
 
     // The contexts close first, while the containers they are connected to still run
     KeptApplicationContexts.discard(replacedTypes);
     RunningContainers.stop(replacedTypes);
-  }
-
-  /**
-   * One emulator serves every AWS service, so an emulator that already runs for one service is used for the next one as well, also when it was kept from an
-   * earlier test class.
-   */
-  private static AwsEmulatorContainer runningOrNewAwsEmulator(ContainerType containerType, DockerImageName image) {
-    return Arrays.stream(ContainerType.values())
-        .filter(ContainerType::isAwsService)
-        .flatMap(awsService -> RunningContainers.findRunning(awsService).stream())
-        .filter(AwsEmulatorContainer.class::isInstance)
-        .map(AwsEmulatorContainer.class::cast)
-        .findFirst()
-        .orElseGet(() -> {
-          startedImages.put(ContainerImage.AWS_EMULATOR, image);
-          return ContainerStarter.start(containerType, CommonTestContainers.awsEmulator(image));
-        });
-  }
-
-  private static void register(ContainerType containerType, GenericContainer<?> container) {
-    RunningContainers.register(containerType, container);
-    SystemPropertyRegistry.set(ContainerProperties.of(containerType));
   }
 
   /**
@@ -312,5 +295,12 @@ public final class DockerContainersManager {
       }
     });
     return types;
+  }
+
+  private static void use(ContainerType containerType) {
+    GenericContainer<?> container = containerFor(containerType)
+        .orElseThrow(() -> new IllegalStateException("The container for %s stopped right after its start".formatted(containerType)));
+    RunningContainers.register(containerType, container);
+    SystemPropertyRegistry.set(ContainerProperties.of(containerType));
   }
 }

@@ -59,7 +59,6 @@ cannot be stopped.
 
 ## Build
 
-- No test covers a container that fails to start.
 - The build runs one or two older versions of a container, not every version that somebody can choose.
 - The load test does not ask for another image version. The integration tests cover a kept container that is replaced because of its version.
 - The load test covers PostgreSQL, MySQL, Redis, Valkey, Artemis, Kafka, WireMock and seven AWS services. It does not run test classes in

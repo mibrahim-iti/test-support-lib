@@ -1,8 +1,6 @@
 package io.github.mibrahimiti.containers;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -20,18 +18,19 @@ import io.github.mibrahimiti.containers.internal.common.ParallelRunner;
 class ParallelRunnerTest {
   @Test
   void shouldDoNothingForNoTasks() {
-    ParallelRunner.run(List.of());
+    assertEquals(List.of(), ParallelRunner.failuresOf(List.of()));
   }
 
   @Test
   void shouldFinishTheOtherTasksWhenOneFails() {
     IllegalArgumentException failure = new IllegalArgumentException("failed on purpose");
     AtomicInteger finished = new AtomicInteger();
-    List<Runnable> tasks = List.of(finished::incrementAndGet, () -> {
+    Runnable failingTask = () -> {
       throw failure;
-    }, finished::incrementAndGet);
+    };
+    List<Runnable> tasks = List.of(finished::incrementAndGet, failingTask, finished::incrementAndGet);
 
-    assertSame(failure, assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(tasks)).getCause());
+    assertEquals(List.of(new ParallelRunner.Failure<>(failingTask, failure)), ParallelRunner.failuresOf(tasks));
     assertEquals(2, finished.get());
   }
 
@@ -44,7 +43,7 @@ class ParallelRunnerTest {
     };
     Thread.currentThread().interrupt();
     try {
-      assertThrowsExactly(IllegalStateException.class, () -> ParallelRunner.run(List.of(slowTask)));
+      assertEquals(List.of(), ParallelRunner.failuresOf(List.of(slowTask)));
       assertTrue(Thread.currentThread().isInterrupted());
       assertEquals(1, finished.get(), "The runner returned before the task had ended");
     } finally {
@@ -69,7 +68,7 @@ class ParallelRunnerTest {
       }
     };
 
-    ParallelRunner.run(List.of(task, task));
+    assertEquals(List.of(), ParallelRunner.failuresOf(List.of(task, task)));
 
     assertEquals(List.of(true, true), List.copyOf(daemon));
   }
