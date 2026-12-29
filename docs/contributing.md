@@ -49,9 +49,9 @@ The jobs on GitHub keep what Maven downloads, see [`set-up-maven`](../.github/ac
 - A method never returns `null`. When there may be nothing to return, it returns an `Optional` or an empty collection. The one exception is a method of a
   framework that asks for `null`.
 - A method or constructor does not take an `Optional`. An overload or an enum says the same without a wrapper.
-- A method that other classes can call checks its input first, with `Assert` of Spring: `Assert.notNull(image, "image must not be null")`. A private method
-  relies on that. `CodeRulesTest` checks these three rules for every class of the library, and that every package has a
-  `package-info.java` with `@NullMarked`.
+- A method that other classes can call checks its input first, with `Assert` in `internal/support`: `Assert.notNull(image, "image must not be null")`. Do not
+  use the one of Spring, a project without Spring does not have it. A private method relies on that. `CodeRulesTest` checks these three rules for every class
+  of the library, and that every package has a `package-info.java` with `@NullMarked`.
 - With `@NullMarked` everything is meant to be there. What can be missing, such as a field that is filled later, is marked with `@Nullable` of JSpecify.
   [NullAway](https://github.com/uber/NullAway) checks that when the library is compiled, see [decision 26](adr/0026-nullaway.md). When it reports a value
   that a map or a library may not have, handle the missing value; do not silence the check.
