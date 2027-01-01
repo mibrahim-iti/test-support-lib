@@ -82,7 +82,7 @@ The library is on Maven Central, so nothing has to be set up for the download. T
 <dependency>
   <groupId>io.github.mibrahim-iti</groupId>
   <artifactId>test-support-lib-containers</artifactId>
-  <version>2.2.0</version>
+  <version>2.3.0</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -138,7 +138,7 @@ The examples are for `build.gradle.kts`. The same for `build.gradle` is [at the 
 repositories { mavenCentral() }
 
 dependencies {
-  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.2.0")
+  testImplementation("io.github.mibrahim-iti:test-support-lib-containers:2.3.0")
   testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
@@ -201,7 +201,7 @@ Gradle also skips tests whose files did not change. `./gradlew test --rerun` run
 ext['testcontainers.version'] = '2.0.5' // only for Spring Boot 3.5 with io.spring.dependency-management
 
 dependencies {
-  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.2.0'
+  testImplementation 'io.github.mibrahim-iti:test-support-lib-containers:2.3.0'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
@@ -312,7 +312,7 @@ JMS. Two ways to deal with that:
 
 ## Without Spring
 
-The library recognises by itself that a project has no Spring, and from version 2.3.0 on, which is not released yet, it brings nothing of Spring. An
+The library recognises by itself that a project has no Spring. From version 2.3.0 on, it brings nothing of Spring. An
 [annotation of your own](examples.md#an-annotation-of-your-own) works as well. Only `@AliasFor` in it needs `spring-core`, which the project then adds itself.
 
 Take the address of a container from `ContainerRegistry`:
@@ -573,7 +573,7 @@ An IDE that knows Spring Boot completes the names of these settings in `applicat
 
 ## Upgrading from 2.2.0
 
-Version 2.3.0 is not released yet. A project with Spring has nothing to do.
+For version 2.3.0, a project with Spring has nothing to do.
 
 **A project without Spring no longer gets `spring-core` from the library.** If its code uses a class of Spring, such as `@AliasFor` in an annotation of its
 own, the tests do not compile any more. Add `spring-core` to the project, in the version you want:
