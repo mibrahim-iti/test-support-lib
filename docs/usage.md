@@ -441,7 +441,7 @@ library, there is nothing to configure:
 <dependency>
   <groupId>com.github.seregamorph</groupId>
   <artifactId>spring-test-smart-context</artifactId>
-  <version>1.5</version>
+  <version>1.6</version>
   <scope>test</scope>
 </dependency>
 ```
@@ -449,6 +449,9 @@ library, there is nothing to configure:
 In the 44 tests of our consumer project `spring-boot-app`, up to 12 contexts were open at once with kept containers, and with that library never more than one.
 The build checks this on Spring Boot 3.5 and 4.2. Without kept containers the two work together as well, but there is little to gain: a class with containers
 closes its context at its end anyway.
+
+From 1.6 on, it also warns about a class whose own `@TestExecutionListeners` replaces the listeners of Spring, because such a class keeps its context open. In
+this library, such a class fails when it asks for containers, see [a listener of your own](examples.md#a-listener-of-your-own).
 
 To see how many contexts are open in your own project, and when, add [spring-test-timeline](https://github.com/seregamorph/spring-test-timeline) by the same
 author to the tests for one run. It draws the contexts, containers, threads and the memory over time into `target/spring-test-timeline.html`. In our project, 75

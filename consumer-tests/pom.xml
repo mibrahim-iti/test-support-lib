@@ -45,7 +45,7 @@
     <spring-cloud-aws-3.version>3.4.2</spring-cloud-aws-3.version>
     <spring-cloud-aws-4.version>4.2.2</spring-cloud-aws-4.version>
     <spring-core.version>7.1.1</spring-core.version>
-    <spring-test-smart-context.version>1.5</spring-test-smart-context.version>
+    <spring-test-smart-context.version>1.6</spring-test-smart-context.version>
     <test-support-lib.version>1.0.0-SNAPSHOT</test-support-lib.version>
     <testcontainers.version>2.0.5</testcontainers.version>
 
